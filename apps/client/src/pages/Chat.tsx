@@ -10,6 +10,7 @@ import { Empty, ErrorBox, Field, Modal, Spinner } from '../components/ui';
 
 export default function Chat() {
   const { id } = useParams();
+  const base = useAuth((s) => s.user?.role) === 'RENTAL_OWNER' ? '/owner/chat' : '/chat';
   const { t } = useTranslation();
   const list = useQuery({ queryKey: ['conversations'], queryFn: async () => (await api.get('/conversations')).data as any[] });
   return (
@@ -19,19 +20,19 @@ export default function Chat() {
         {list.isLoading && <Spinner />}
         {list.data && !list.data.length && <Empty />}
         {list.data?.map((c) => (
-          <Link key={c.id} to={`/chat/${c.id}`} className={`card block ${c.id === id ? 'ring-2 ring-brand-600' : ''}`}>
+          <Link key={c.id} to={`${base}/${c.id}`} className={`card block ${c.id === id ? 'ring-2 ring-brand-600' : ''}`}>
             <div className="flex justify-between"><b>{c.counterpart.name}</b>{c.unread > 0 && <span className="rounded-full bg-red-600 px-2 text-xs text-white">{c.unread}</span>}</div>
             <div className="text-xs text-slate-500">{c.car ? `${c.car.brand} ${c.car.model}` : ''}</div>
             <div className="truncate text-sm">{c.lastMessage?.type === 'OFFER' ? `🏷 ${t('chat.offer')}` : c.lastMessage?.body ?? (c.lastMessage ? '📷' : '')}</div>
           </Link>
         ))}
       </aside>
-      <section className={id ? '' : 'hidden md:block'}>{id ? <Thread key={id} id={id} conv={list.data?.find((c) => c.id === id)} /> : <p className="p-8 text-center text-slate-500">…</p>}</section>
+      <section className={id ? '' : 'hidden md:block'}>{id ? <Thread key={id} id={id} base={base} conv={list.data?.find((c) => c.id === id)} /> : <p className="p-8 text-center text-slate-500">…</p>}</section>
     </div>
   );
 }
 
-function Thread({ id, conv }: { id: string; conv?: any }) {
+function Thread({ id, conv, base }: { id: string; conv?: any; base: string }) {
   const { t } = useTranslation();
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -61,7 +62,7 @@ function Thread({ id, conv }: { id: string; conv?: any }) {
   return (
     <div className="card flex h-[70vh] flex-col p-0">
       <div className="flex items-center justify-between border-b p-3 dark:border-slate-700">
-        <button className="md:hidden" onClick={() => nav('/chat')}>‹</button>
+        <button className="md:hidden" onClick={() => nav(base)}>‹</button>
         <b>{conv?.counterpart.name}</b>
         <div className="flex gap-2">
           {me.role === 'CUSTOMER' && conv?.car && <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setModal('request')}>{t('car.requestOffer')}</button>}

@@ -13,11 +13,13 @@ import { registerPush, setupBackButton } from '../lib/platform';
 export default function Layout() {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const path = useLocation().pathname;
-  const wide = path === '/' || path.startsWith('/admin');
   const qc = useQueryClient();
   const { user, logout, accessToken } = useAuth();
   const { theme, setTheme, lang, setLang } = useUi();
+  const path = useLocation().pathname;
+  const role0 = user?.role;
+  const inShell = (role0 === 'PLATFORM_ADMIN' && path.startsWith('/admin')) || (role0 === 'RENTAL_OWNER' && /^\/(owner|chat|notifications|bookings\/)/.test(path));
+  const wide = path === '/' || path === '/login' || path === '/register' || inShell; // landing sections and sidebar shells manage their own container
 
   const unread = useQuery({ queryKey: ['unread'], queryFn: async () => (await api.get('/notifications/unread-count')).data, enabled: !!user, refetchInterval: 60_000 });
 
@@ -35,14 +37,14 @@ export default function Layout() {
 
   const role = user?.role;
   const links: [string, string][] =
-    role === 'RENTAL_OWNER' ? [['/owner', t('nav.dashboard')], ['/owner/cars', t('nav.cars')], ['/owner/orders', t('nav.orders')], ['/owner/map', t('nav.map')], ['/chat', t('nav.messages')], ['/owner/store', t('nav.store')]]
+    role === 'RENTAL_OWNER' ? [] // owners navigate with the sidebar (OwnerLayout)
     : role === 'PLATFORM_ADMIN' ? [] // admins navigate with the sidebar (AdminLayout)
     : [['/', t('nav.home')], ['/browse', t('nav.browse')], ...(user ? [['/bookings', t('nav.bookings')], ['/chat', t('nav.messages')], ['/profile', t('nav.profile')]] as [string, string][] : [])];
 
   return (
     <div className="flex min-h-screen flex-col">
       <header className="hero sticky top-0 z-30 text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+        <div className="container-x flex items-center gap-3 py-3">
           <NavLink to="/" className="text-lg font-extrabold tracking-tight"><Logo size={34} /></NavLink>
           <nav className="ms-4 hidden flex-1 gap-1 overflow-x-auto md:flex">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-white text-brand-700 font-semibold' : 'text-white/85 hover:bg-white/15'}`}>{label}</NavLink>)}
@@ -55,7 +57,7 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main className={wide ? 'w-full flex-1' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-5'}><Outlet /></main>
+      <main className={wide ? 'w-full flex-1' : 'container-x flex-1 py-5'}><Outlet /></main>
       <Footer />
       <nav hidden={links.length === 0} className="fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-slate-700 dark:bg-slate-900 md:hidden">
         {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `flex-1 whitespace-nowrap px-3 py-3 text-center text-xs ${isActive ? 'font-bold text-brand-600 border-t-2 border-brand-600' : 'text-slate-500'}`}>{label}</NavLink>)}

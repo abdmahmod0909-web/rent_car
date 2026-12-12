@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import AdminLayout from './components/AdminLayout';
+import OwnerLayout from './components/OwnerLayout';
 import { Spinner } from './components/ui';
 import { Role, useAuth } from './store/auth';
 
@@ -22,6 +23,7 @@ const OwnerStore = L(() => import('./pages/owner/StoreProfile'));
 const OwnerCars = L(() => import('./pages/owner/Cars'));
 const OwnerOrders = L(() => import('./pages/owner/Orders'));
 const OwnerOrderDetail = L(() => import('./pages/customer/BookingDetail'));
+const OwnerStats = L(() => import('./pages/owner/Stats'));
 const OwnerMap = L(() => import('./pages/owner/LiveMap'));
 const AdminHome = L(() => import('./pages/admin/Overview'));
 const AdminLists = L(() => import('./pages/admin/Lists'));
@@ -34,6 +36,11 @@ function Guard({ roles, children }: { roles?: Role[]; children: JSX.Element }) {
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
   return children;
+}
+/** Owners see the sidebar shell on pages they share with customers (chat, notifications, booking detail). */
+function RoleShell() {
+  const role = useAuth((s) => s.user?.role);
+  return role === 'RENTAL_OWNER' ? <OwnerLayout /> : <Outlet />;
 }
 function Home() {
   const role = useAuth((s) => s.user?.role);
@@ -55,17 +62,24 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/cars/:id/book" element={<Guard roles={C}><BookingWizard /></Guard>} />
           <Route path="/bookings" element={<Guard roles={C}><MyBookings /></Guard>} />
-          <Route path="/bookings/:id" element={<Guard><BookingDetail /></Guard>} />
           <Route path="/profile" element={<Guard roles={C}><Profile /></Guard>} />
-          <Route path="/chat" element={<Guard><Chat /></Guard>} />
-          <Route path="/chat/:id" element={<Guard><Chat /></Guard>} />
-          <Route path="/notifications" element={<Guard><Notifications /></Guard>} />
-          <Route path="/owner" element={<Guard roles={O}><OwnerDashboard /></Guard>} />
-          <Route path="/owner/store" element={<Guard roles={O}><OwnerStore /></Guard>} />
-          <Route path="/owner/cars" element={<Guard roles={O}><OwnerCars /></Guard>} />
-          <Route path="/owner/orders" element={<Guard roles={O}><OwnerOrders /></Guard>} />
-          <Route path="/owner/orders/:id" element={<Guard roles={O}><OwnerOrderDetail /></Guard>} />
-          <Route path="/owner/map" element={<Guard roles={O}><OwnerMap /></Guard>} />
+          <Route element={<Guard><RoleShell /></Guard>}>
+            <Route path="/bookings/:id" element={<BookingDetail />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/chat/:id" element={<Chat />} />
+            <Route path="/notifications" element={<Notifications />} />
+          </Route>
+          <Route element={<Guard roles={O}><OwnerLayout /></Guard>}>
+            <Route path="/owner" element={<OwnerDashboard />} />
+            <Route path="/owner/stats" element={<OwnerStats />} />
+            <Route path="/owner/store" element={<OwnerStore />} />
+            <Route path="/owner/cars" element={<OwnerCars />} />
+            <Route path="/owner/orders" element={<OwnerOrders />} />
+            <Route path="/owner/orders/:id" element={<OwnerOrderDetail />} />
+            <Route path="/owner/map" element={<OwnerMap />} />
+            <Route path="/owner/chat" element={<Chat />} />
+            <Route path="/owner/chat/:id" element={<Chat />} />
+          </Route>
           <Route element={<Guard roles={A}><AdminLayout /></Guard>}>
             <Route path="/admin" element={<AdminHome />} />
             <Route path="/admin/contract" element={<AdminContract />} />

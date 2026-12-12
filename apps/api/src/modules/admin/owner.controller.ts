@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { toFils } from '@rentgo/shared';
 import { AuthUser, CurrentUser, Roles } from '../../common/decorators';
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -13,6 +13,60 @@ const n = (d: { toString(): string } | null | undefined) => Number(d?.toString()
 @Controller('owner')
 export class OwnerController {
   constructor(private readonly prisma: PrismaService, private readonly stores: StoresService, private readonly payments: PaymentsService) {}
+
+  /** Store statistics for a period: revenue/bookings per day, comparison with the previous period, top cars, status mix, repeat customers. */
+  @Get('stats')
+  async stats(@CurrentUser() u: AuthUser, @Query('days') daysRaw?: string) {
+    const days = Math.min(Math.max(Math.floor(Number(daysRaw)) || 30, 7), 365);
+    const storeId = await this.stores.requireStoreId(u.id);
+    const DAY = 86_400_000;
+    const since = new Date(Date.now() - days * DAY);
+    const prevSince = new Date(since.getTime() - days * DAY);
+    const [rows, prevAgg, statusGroups, reviews, store] = await Promise.all([
+      this.prisma.booking.findMany({
+        where: { storeId, createdAt: { gte: since } },
+        select: { createdAt: true, status: true, startAt: true, endAt: true, carId: true, customerId: true, car: { select: { brand: true, model: true } }, priceBreakdown: { select: { total: true, storeNet: true } } },
+      }),
+      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...PAID] }, createdAt: { gte: prevSince, lt: since } } }, _sum: { storeNet: true }, _count: true }),
+      this.prisma.booking.groupBy({ by: ['status'], where: { storeId }, _count: true }),
+      this.prisma.review.aggregate({ where: { storeId, target: 'STORE' }, _avg: { rating: true }, _count: true }),
+      this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { ratingAvg: true, ratingCount: true } }),
+    ]);
+    const series = new Map<string, { date: string; revenue: number; bookings: number; requests: number }>();
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(Date.now() - i * DAY).toISOString().slice(0, 10);
+      series.set(d, { date: d, revenue: 0, bookings: 0, requests: 0 });
+    }
+    const cars = new Map<string, { carId: string; name: string; bookings: number; revenue: number }>();
+    const perCustomer = new Map<string, number>();
+    let gross = 0, net = 0, paid = 0, rentalMs = 0, cancelled = 0;
+    for (const b of rows) {
+      const row = series.get(b.createdAt.toISOString().slice(0, 10));
+      if (row) row.requests++;
+      if (b.status === 'CANCELLED' || b.status === 'REJECTED') cancelled++;
+      if (!(PAID as readonly string[]).includes(b.status) || !b.priceBreakdown) continue;
+      paid++; gross += n(b.priceBreakdown.total); net += n(b.priceBreakdown.storeNet); rentalMs += b.endAt.getTime() - b.startAt.getTime();
+      if (row) { row.bookings++; row.revenue += n(b.priceBreakdown.storeNet); }
+      const c = cars.get(b.carId) ?? { carId: b.carId, name: `${b.car.brand} ${b.car.model}`, bookings: 0, revenue: 0 };
+      c.bookings++; c.revenue += n(b.priceBreakdown.storeNet); cars.set(b.carId, c);
+      perCustomer.set(b.customerId, (perCustomer.get(b.customerId) ?? 0) + 1);
+    }
+    const prevNet = n(prevAgg._sum.storeNet);
+    return {
+      currency: 'JOD', days,
+      totals: {
+        net, gross, bookings: paid, requests: rows.length, cancelled,
+        cancellationRate: rows.length ? cancelled / rows.length : 0,
+        avgBookingValue: paid ? gross / paid : 0, avgRentalDays: paid ? rentalMs / paid / DAY : 0,
+        customers: perCustomer.size, repeatCustomers: [...perCustomer.values()].filter((c) => c > 1).length,
+      },
+      previous: { net: prevNet, bookings: prevAgg._count, netChange: prevNet ? (net - prevNet) / prevNet : null },
+      series: [...series.values()],
+      topCars: [...cars.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 5),
+      statusBreakdown: Object.fromEntries(statusGroups.map((g) => [g.status, g._count])),
+      rating: { average: reviews._avg.rating ?? store.ratingAvg, count: reviews._count || store.ratingCount },
+    };
+  }
 
   @Get('dashboard')
   async dashboard(@CurrentUser() u: AuthUser) {

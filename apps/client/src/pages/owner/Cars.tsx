@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import FileInput from '../../components/FileInput';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
@@ -11,7 +12,9 @@ const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()),
 export default function Cars() {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<any | null>(null);
-  const [tab, setTab] = useState<'cars' | 'discounts'>('cars');
+  const [sp, setSp] = useSearchParams();
+  const tab: 'cars' | 'discounts' = sp.get('tab') === 'discounts' ? 'discounts' : 'cars';
+  const setTab = (v: 'cars' | 'discounts') => setSp(v === 'cars' ? {} : { tab: v });
   const cars = useQuery({ queryKey: ['my-cars'], queryFn: async () => (await api.get('/cars/mine')).data as any[] });
   return (
     <div className="space-y-4">

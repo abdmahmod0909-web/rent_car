@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../store/auth';
 import { api, errMsg, jod } from '../../lib/api';
 import { ErrorBox, Field, Modal, Spinner, StatusBadge } from '../../components/ui';
 import Photos from '../../components/Photos';
@@ -29,7 +30,7 @@ export default function BookingDetail() {
     mutationFn: async (kind: 'review' | 'dispute') => kind === 'review' ? api.post(`/bookings/${id}/reviews`, { rating, comment: text || undefined }) : api.post(`/bookings/${id}/dispute`, { reason: text }),
     onSuccess: () => { setModal(null); setText(''); refresh(); }, onError: setErr,
   });
-  const chat = useMutation({ mutationFn: async () => (await api.post('/conversations', { bookingId: id })).data, onSuccess: (c) => nav(`/chat/${c.id}`) });
+  const chat = useMutation({ mutationFn: async () => (await api.post('/conversations', { bookingId: id })).data, onSuccess: (c) => nav(`${useAuth.getState().user?.role === 'RENTAL_OWNER' ? '/owner/chat' : '/chat'}/${c.id}`) });
   if (q.isLoading) return <Spinner />;
   if (q.error) return <ErrorBox error={q.error} />;
   const b = q.data;

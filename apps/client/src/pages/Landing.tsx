@@ -25,7 +25,7 @@ export default function Landing() {
       <section className="hero relative overflow-hidden px-4 pb-32 pt-16 text-white sm:rounded-b-[3rem]">
         <div className="hero-glow absolute inset-0" />
         <div className="absolute -bottom-24 -end-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-2">
+        <div className="container-x relative grid items-center gap-8 md:grid-cols-2">
           <div className="space-y-5">
             <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-sm font-semibold">✨ {t('landing.hero.badge')}</span>
             <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">{t('landing.hero.title')}</h1>
@@ -43,22 +43,22 @@ export default function Landing() {
       </section>
 
       {/* Search card overlapping hero */}
-      <form onSubmit={go} className="card relative z-10 mx-auto -mt-32 grid w-[calc(100%-2rem)] max-w-5xl gap-3 p-5 shadow-xl sm:grid-cols-[1.2fr_1fr_1fr_auto]">
+      <div className="container-x relative z-10 -mt-32"><form onSubmit={go} className="card grid gap-3 p-5 shadow-xl sm:grid-cols-[1.2fr_1fr_1fr_auto]">
         <select className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}><option value="">{t('common.city')}</option>{areas.data?.map((a) => <option key={a.id} value={a.nameEn}>{a.nameEn}</option>)}</select>
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
         <button className="btn-primary px-8">🔍 {t('landing.hero.search')}</button>
-      </form>
+      </form></div>
 
       {/* Stats (real numbers from the API where available) */}
-      <section className="mx-auto grid max-w-5xl grid-cols-2 gap-4 px-4 text-center md:grid-cols-4">
+      <section className="container-x grid grid-cols-2 gap-4 text-center md:grid-cols-4">
         {[[cars.data ? String(cars.data.total) : '–', t('landing.stats.cars')], [areas.data ? String(areas.data.length) : '–', t('landing.stats.stores')], ['🔒', t('landing.stats.secure')], ['💬', t('landing.stats.support')]].map(([v, l]) => (
           <div key={l} className="card"><div className="text-3xl font-extrabold text-brand-600">{v}</div><div className="text-sm text-slate-500">{l}</div></div>
         ))}
       </section>
 
       {/* How it works */}
-      <section className="mx-auto w-full max-w-7xl space-y-6 px-4">
+      <section className="container-x space-y-6">
         <h2 className="text-center text-3xl font-extrabold">{t('landing.how.title')}</h2>
         <div className="grid gap-4 md:grid-cols-4">
           {['s1', 's2', 's3', 's4'].map((k, i) => (
@@ -71,7 +71,7 @@ export default function Landing() {
       </section>
 
       {/* Services */}
-      <section className="mx-auto w-full max-w-7xl space-y-6 px-4">
+      <section className="container-x space-y-6">
         <h2 className="text-center text-3xl font-extrabold">{t('landing.svc.title')}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map(([icon, k]) => (
@@ -85,7 +85,7 @@ export default function Landing() {
 
       {/* Featured cars (real data) */}
       {!!cars.data?.items?.length && (
-        <section className="mx-auto w-full max-w-7xl space-y-6 px-4">
+        <section className="container-x space-y-6">
           <div className="flex items-end justify-between"><h2 className="text-3xl font-extrabold">{t('landing.feat.title')}</h2><Link to="/browse" className="font-semibold text-brand-600">{t('landing.feat.all')} →</Link></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cars.data.items.map((c: any) => (
@@ -99,7 +99,8 @@ export default function Landing() {
       )}
 
       {/* Owners CTA */}
-      <section className="hero relative mx-auto w-[calc(100%-2rem)] max-w-7xl overflow-hidden rounded-3xl p-8 text-white sm:p-12">
+      <div className="container-x">
+      <section className="hero relative overflow-hidden rounded-3xl p-8 text-white sm:p-12">
         <div className="hero-glow absolute inset-0" />
         <div className="relative grid items-center gap-6 md:grid-cols-2">
           <div className="space-y-3"><h2 className="text-3xl font-extrabold">{t('landing.own.title')}</h2><p className="text-white/85">{t('landing.own.sub')}</p>
@@ -107,6 +108,7 @@ export default function Landing() {
           <ul className="space-y-2">{['b1', 'b2', 'b3', 'b4'].map((k) => <li key={k} className="flex items-center gap-3 rounded-xl bg-white/15 p-3"><span>✅</span>{t(`landing.own.${k}`)}</li>)}</ul>
         </div>
       </section>
+      </div>
 
       {/* FAQ */}
       <section className="mx-auto max-w-3xl space-y-4 px-4">

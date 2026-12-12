@@ -25,7 +25,7 @@ export default function CarDetail() {
   });
   const chat = useMutation({
     mutationFn: async () => (await api.post('/conversations', { carId: id })).data,
-    onSuccess: (c) => nav(`/chat/${c.id}`),
+    onSuccess: (c) => nav(`${useAuth.getState().user?.role === 'RENTAL_OWNER' ? '/owner/chat' : '/chat'}/${c.id}`),
   });
   if (car.isLoading) return <Spinner />;
   if (car.error) return <ErrorBox error={car.error} />;
