@@ -24,10 +24,10 @@ export const DEFAULT_TEMPLATE_EN = `
 <h2>1. Parties</h2>
 <p><strong>Lessor (Rental Company):</strong> {{lessor_name}}, Commercial Reg. No. {{lessor_cr}}, {{lessor_address}}, Tel {{lessor_phone}}.</p>
 <p><strong>Lessee (Renter):</strong> {{lessee_name}}, ID/Passport No. {{lessee_id}}, Driving License No. {{lessee_license}} (valid until {{lessee_license_expiry}}), Tel {{lessee_phone}}, Email {{lessee_email}}.</p>
-<p>The booking is made through the RentGo platform, which acts as an intermediary and is not a party to the rental itself except as stated in clause 14.</p>
+<p>The booking is made through the Rentee platform, which acts as an intermediary and is not a party to the rental itself except as stated in clause 14.</p>
 
 <h2>2. Vehicle</h2>
-<p>{{car_desc}}, colour {{car_color}}, plate number {{car_plate}} (the "Vehicle"). Its condition at handover is recorded by the time-stamped photographs taken in the RentGo app by the parties (front, back, left, right, interior). Those photographs form part of this Agreement.</p>
+<p>{{car_desc}}, colour {{car_color}}, plate number {{car_plate}} (the "Vehicle"). Its condition at handover is recorded by the time-stamped photographs taken in the Rentee app by the parties (front, back, left, right, interior). Those photographs form part of this Agreement.</p>
 
 <h2>3. Rental period and handover</h2>
 <p>From {{start}} to {{end}}. Handover: {{pickup_terms}}. Return: {{return_terms}}.</p>
@@ -41,7 +41,7 @@ export const DEFAULT_TEMPLATE_EN = `
 <p>The Lessee may drive the Vehicle only within the following area: <strong>{{area}}</strong>. The Vehicle may not be used for racing, towing, carrying passengers or goods for hire, illegal purposes, or driven by anyone who is not the Lessee unless the Lessor agreed in writing. Only the Lessee holding a valid license may drive.</p>
 
 <h2>6. Location tracking and consent</h2>
-<p>The Lessee expressly consents that, during the rental period only, the RentGo mobile app records the location of the Vehicle/device about every {{tracking_interval}} seconds and when it moves significantly, to (a) verify that the Vehicle stays inside the permitted area, (b) locate the Vehicle if it is lost, stolen or involved in an accident, and (c) resolve disputes. The Lessor and RentGo may see this data; it is not sold or used for advertising. Tracking stops automatically when the rental ends and data is deleted after {{retention_days}} days unless needed for an open dispute or required by law. If the Vehicle leaves the permitted area or tracking is switched off, the Lessor will be notified and may contact the Lessee; repeated or unexplained breaches may be treated as a breach of this Agreement. Switching off location sharing in order to hide the Vehicle's position is a breach.</p>
+<p>The Lessee expressly consents that, during the rental period only, the Rentee mobile app records the location of the Vehicle/device about every {{tracking_interval}} seconds and when it moves significantly, to (a) verify that the Vehicle stays inside the permitted area, (b) locate the Vehicle if it is lost, stolen or involved in an accident, and (c) resolve disputes. The Lessor and Rentee may see this data; it is not sold or used for advertising. Tracking stops automatically when the rental ends and data is deleted after {{retention_days}} days unless needed for an open dispute or required by law. If the Vehicle leaves the permitted area or tracking is switched off, the Lessor will be notified and may contact the Lessee; repeated or unexplained breaches may be treated as a breach of this Agreement. Switching off location sharing in order to hide the Vehicle's position is a breach.</p>
 
 <h2>7. Mileage and fuel</h2>
 <p>Mileage: {{mileage_policy}}. Fuel: {{fuel_policy}}.</p>
@@ -57,7 +57,7 @@ export const DEFAULT_TEMPLATE_EN = `
 <p>The Lessee is responsible for traffic fines, tolls and parking charges incurred during the rental period. The Lessor may pass on the fine amount with proof, and may charge a reasonable, disclosed administration fee only if one was stated before booking.</p>
 
 <h2>11. Damage and photo evidence</h2>
-<p>The handover photographs and the return photographs are the primary evidence of the Vehicle's condition. Damage that is not visible in the handover photographs and appears in the return photographs is presumed to have occurred during the rental, unless the Lessee shows otherwise. Either party may raise a dispute through the RentGo app; RentGo may review the photographs, contract, chat and tracking record to help resolve it, without replacing the courts.</p>
+<p>The handover photographs and the return photographs are the primary evidence of the Vehicle's condition. Damage that is not visible in the handover photographs and appears in the return photographs is presumed to have occurred during the rental, unless the Lessee shows otherwise. Either party may raise a dispute through the Rentee app; Rentee may review the photographs, contract, chat and tracking record to help resolve it, without replacing the courts.</p>
 
 <h2>12. Cancellation and refunds</h2>
 <p>{{cancellation_policy}}</p>
@@ -67,16 +67,16 @@ export const DEFAULT_TEMPLATE_EN = `
 <p>If delivery or collection at the Lessee's location is selected, the Lessee must be available at the agreed place and time. The delivery fee shown in the price table is non-refundable once the delivery has been carried out.</p>
 
 <h2>14. Platform fee and data</h2>
-<p>RentGo charges the Lessor a platform fee on the booking; it is not an extra charge to the Lessee beyond the price shown. Personal data and documents (ID, license) are used only to perform this Agreement, for legal compliance and for fraud prevention, and are stored encrypted.</p>
+<p>Rentee charges the Lessor a platform fee on the booking; it is not an extra charge to the Lessee beyond the price shown. Personal data and documents (ID, license) are used only to perform this Agreement, for legal compliance and for fraud prevention, and are stored encrypted.</p>
 
 <h2>15. Termination</h2>
 <p>Either party may terminate for the other's material breach after notice. On termination the Lessee must return the Vehicle immediately; amounts for unused days are refunded where the Lessor is at fault.</p>
 
 <h2>16. Governing law and disputes</h2>
-<p>This Agreement is governed by the laws of {{governing_law}}. The parties shall first try to resolve any dispute amicably, including through the RentGo dispute process, before going to the competent courts of {{governing_law}}.</p>
+<p>This Agreement is governed by the laws of {{governing_law}}. The parties shall first try to resolve any dispute amicably, including through the Rentee dispute process, before going to the competent courts of {{governing_law}}.</p>
 
 <h2>17. Electronic signature</h2>
-<p>The parties agree that signing in the RentGo app (typed name, drawn signature, date/time, IP address and device information, and the exact version of this text identified by its fingerprint) is a valid signature and that the electronic record is evidence of their agreement.</p>
+<p>The parties agree that signing in the Rentee app (typed name, drawn signature, date/time, IP address and device information, and the exact version of this text identified by its fingerprint) is a valid signature and that the electronic record is evidence of their agreement.</p>
 `.trim();
 
 export const DEFAULT_TEMPLATE_AR = `
@@ -86,7 +86,7 @@ export const DEFAULT_TEMPLATE_AR = `
 <h2>١. الأطراف</h2>
 <p><strong>المؤجِّر (شركة التأجير):</strong> {{lessor_name}}، رقم السجل التجاري {{lessor_cr}}، {{lessor_address}}، هاتف {{lessor_phone}}.</p>
 <p><strong>المستأجِر:</strong> {{lessee_name}}، رقم الهوية/جواز السفر {{lessee_id}}، رقم رخصة القيادة {{lessee_license}} (سارية حتى {{lessee_license_expiry}})، هاتف {{lessee_phone}}، بريد إلكتروني {{lessee_email}}.</p>
-<p>يتم الحجز عبر منصة RentGo التي تعمل وسيطاً ولا تُعدّ طرفاً في الإيجار إلا فيما ورد في البند ١٤.</p>
+<p>يتم الحجز عبر منصة Rentee التي تعمل وسيطاً ولا تُعدّ طرفاً في الإيجار إلا فيما ورد في البند ١٤.</p>
 
 <h2>٢. المركبة</h2>
 <p>{{car_desc}}، اللون {{car_color}}، رقم اللوحة {{car_plate}} («المركبة»). تُوثَّق حالة المركبة عند التسليم بصور مؤرَّخة يلتقطها الطرفان داخل التطبيق (أمامية، خلفية، يسار، يمين، داخلية)، وتُعدّ هذه الصور جزءاً من هذا العقد.</p>
@@ -103,7 +103,7 @@ export const DEFAULT_TEMPLATE_AR = `
 <p>لا يجوز للمستأجِر قيادة المركبة إلا ضمن المنطقة التالية: <strong>{{area}}</strong>. ولا يجوز استخدامها في السباقات أو القطر أو نقل الركاب أو البضائع بأجر أو لأي غرض غير قانوني، ولا يقودها غير المستأجِر إلا بموافقة خطية من المؤجِّر. ولا يقود المركبة إلا المستأجِر حامل رخصة سارية.</p>
 
 <h2>٦. تتبع الموقع والموافقة</h2>
-<p>يوافق المستأجِر صراحةً على أن يسجّل تطبيق RentGo موقع المركبة/الجهاز خلال مدة الإيجار فقط، كل {{tracking_interval}} ثانية تقريباً وعند الحركة الملحوظة، وذلك (أ) للتحقق من بقاء المركبة ضمن المنطقة المسموحة، (ب) لتحديد موقعها عند الفقدان أو السرقة أو الحادث، (ج) للمساعدة في حل النزاعات. يمكن للمؤجِّر والمنصة الاطلاع على هذه البيانات، ولا تُباع ولا تُستخدم للإعلانات. يتوقف التتبع تلقائياً عند انتهاء الإيجار وتُحذف البيانات بعد {{retention_days}} يوماً ما لم تلزم لنزاع قائم أو بحكم القانون. إذا خرجت المركبة من المنطقة المسموحة أو أُوقف التتبع، يُبلَّغ المؤجِّر وله التواصل مع المستأجِر، وقد يُعدّ التكرار أو الإيقاف غير المبرَّر إخلالاً بالعقد. ويُعدّ إيقاف مشاركة الموقع بقصد إخفاء موقع المركبة إخلالاً.</p>
+<p>يوافق المستأجِر صراحةً على أن يسجّل تطبيق Rentee موقع المركبة/الجهاز خلال مدة الإيجار فقط، كل {{tracking_interval}} ثانية تقريباً وعند الحركة الملحوظة، وذلك (أ) للتحقق من بقاء المركبة ضمن المنطقة المسموحة، (ب) لتحديد موقعها عند الفقدان أو السرقة أو الحادث، (ج) للمساعدة في حل النزاعات. يمكن للمؤجِّر والمنصة الاطلاع على هذه البيانات، ولا تُباع ولا تُستخدم للإعلانات. يتوقف التتبع تلقائياً عند انتهاء الإيجار وتُحذف البيانات بعد {{retention_days}} يوماً ما لم تلزم لنزاع قائم أو بحكم القانون. إذا خرجت المركبة من المنطقة المسموحة أو أُوقف التتبع، يُبلَّغ المؤجِّر وله التواصل مع المستأجِر، وقد يُعدّ التكرار أو الإيقاف غير المبرَّر إخلالاً بالعقد. ويُعدّ إيقاف مشاركة الموقع بقصد إخفاء موقع المركبة إخلالاً.</p>
 
 <h2>٧. الكيلومترات والوقود</h2>
 <p>الكيلومترات: {{mileage_policy}}. الوقود: {{fuel_policy}}.</p>
@@ -129,7 +129,7 @@ export const DEFAULT_TEMPLATE_AR = `
 <p>عند اختيار التوصيل أو الاستلام من موقع المستأجِر يجب أن يتواجد في المكان والوقت المتفق عليهما. ورسوم التوصيل غير مستردة بعد تنفيذ التوصيل.</p>
 
 <h2>١٤. رسوم المنصة والبيانات</h2>
-<p>تتقاضى RentGo رسم منصة من المؤجِّر على الحجز، ولا تُضاف على المستأجِر زيادة عن السعر المعروض. تُستخدم البيانات الشخصية والوثائق (الهوية والرخصة) لتنفيذ هذا العقد والامتثال القانوني ومنع الاحتيال فقط، وتُخزَّن مشفّرة.</p>
+<p>تتقاضى Rentee رسم منصة من المؤجِّر على الحجز، ولا تُضاف على المستأجِر زيادة عن السعر المعروض. تُستخدم البيانات الشخصية والوثائق (الهوية والرخصة) لتنفيذ هذا العقد والامتثال القانوني ومنع الاحتيال فقط، وتُخزَّن مشفّرة.</p>
 
 <h2>١٥. الإنهاء</h2>
 <p>لأي طرف إنهاء العقد عند إخلال جوهري من الطرف الآخر بعد إخطاره، وعلى المستأجِر إرجاع المركبة فوراً، وتُرد قيمة الأيام غير المستخدمة إذا كان الخطأ على المؤجِّر.</p>

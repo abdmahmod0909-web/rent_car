@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+**/dist
+.env
+storage
+storage-test
+apps/client/android
+apps/client/ios
+.git

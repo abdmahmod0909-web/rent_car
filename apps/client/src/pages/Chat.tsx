@@ -116,7 +116,7 @@ function OfferModals({ kind, close, convId, carId, onDone, onErr }: { kind: 'off
   const { t } = useTranslation();
   const [f, setF] = useState({ from: '', to: '', price: '', dtype: 'PERCENTAGE', dval: '', hours: '48', note: '' });
   const go = useMutation({
-    mutationFn: () => {
+    mutationFn: async (): Promise<unknown> => {
       const base = { carId, startAt: new Date(f.from).toISOString(), endAt: new Date(f.to).toISOString(), ...(f.note && { note: f.note }) };
       return kind === 'request' ? api.post(`/conversations/${convId}/offer-requests`, base)
         : api.post(`/conversations/${convId}/offers`, { ...base, expiresInHours: Number(f.hours), ...(f.price && { customPrice: Number(f.price) }), ...(f.dval && { discountType: f.dtype, discountValue: Number(f.dval) }) });

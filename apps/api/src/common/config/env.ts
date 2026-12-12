@@ -41,7 +41,7 @@ export const envSchema = z.object({
   FCM_CLIENT_EMAIL: z.string().optional(),
   FCM_PRIVATE_KEY: z.string().optional(),
   SMTP_URL: z.string().optional(),
-  MAIL_FROM: z.string().default('RentGo <no-reply@rentgo.local>'),
+  MAIL_FROM: z.string().default('Rentee <no-reply@rentgo.local>'),
   PDF_RENDERER: z.enum(['pdflib', 'puppeteer']).default('pdflib'),
   API_PUBLIC_URL: z.string().default('http://localhost:3000'),
   /** local = files on disk with signed URLs (dev). s3 = any S3-compatible bucket. */

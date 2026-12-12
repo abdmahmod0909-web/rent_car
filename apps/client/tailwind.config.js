@@ -2,6 +2,6 @@
 export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  theme: { extend: { colors: { brand: { 50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 900: '#134e4a' } } } },
+  theme: { extend: { colors: { brand: Object.fromEntries([50, 100, 500, 600, 700, 900].map((n) => [n, `rgb(var(--b-${n}) / <alpha-value>)`])) } } },
   plugins: [],
 };

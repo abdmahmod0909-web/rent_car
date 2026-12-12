@@ -335,7 +335,7 @@ export class PaymentsService {
 <p>Period: ${b.startAt.toISOString().slice(0, 16)} to ${b.endAt.toISOString().slice(0, 16)}</p>
 <p>Payment: ${b.payments[0]?.method ?? '-'} (${b.payments[0]?.status ?? '-'})</p>
 <table>${rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)} ${bd.currency}</td></tr>`).join('')}</table>`;
-    const buf = await this.pdf.render(`Receipt ${b.reference}`, html, [], { footer: `RentGo ${b.reference}` });
+    const buf = await this.pdf.render(`Receipt ${b.reference}`, html, [], { footer: `Rentee ${b.reference}` });
     const key = `receipts/${bookingId}/${forStore ? 'store' : 'customer'}-${randomUUID()}.pdf`;
     await this.storage.put(key, buf, 'application/pdf');
     return { url: await this.storage.signedUrl(key, 600) };

@@ -1,5 +1,5 @@
 {
-  "app": "RentGo",
+  "app": "Rentee",
   "nav": {
     "browse": "Browse",
     "bookings": "My bookings",
@@ -22,7 +22,8 @@
     "audit": "Audit log",
     "login": "Log in",
     "logout": "Log out",
-    "register": "Sign up"
+    "register": "Sign up",
+    "home": "Home"
   },
   "common": {
     "save": "Save",
@@ -85,7 +86,8 @@
     "newest": "Newest",
     "priceAsc": "Price: low to high",
     "priceDesc": "Price: high to low",
-    "perDay": "/ day"
+    "perDay": "/ day",
+    "sub": "Compare prices from trusted local stores, book in minutes."
   },
   "car": {
     "book": "Book now",
@@ -232,5 +234,79 @@
     "templateNotice": "This default contract is a starting point only. It MUST be reviewed by a licensed lawyer in your jurisdiction before real use.",
     "platformFee": "Platform fee %",
     "areas": "Allowed areas"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Jordan's car rental marketplace",
+      "title": "Rent the right car. Drive away in minutes.",
+      "sub": "Compare prices from trusted local stores, sign digitally, pay securely and track every step — all in one app.",
+      "cta": "Browse cars",
+      "cta2": "List your cars",
+      "search": "Search"
+    },
+    "stats": {
+      "stores": "Cities covered",
+      "cars": "Cars available",
+      "secure": "Secure payments",
+      "support": "In-app chat"
+    },
+    "how": {
+      "title": "How it works",
+      "s1t": "Search",
+      "s1d": "Pick your city and dates. See real prices — daily, weekly or monthly, whichever is cheapest.",
+      "s2t": "Book & sign",
+      "s2d": "Upload your ID and licence once, read the contract and sign on your phone.",
+      "s3t": "Pay securely",
+      "s3d": "Card, Apple Pay, Google Pay, CliQ or cash on pickup. Deposit handled safely.",
+      "s4t": "Drive",
+      "s4d": "Photo-check the car at pickup, drive within your area, return and get your deposit back."
+    },
+    "svc": {
+      "title": "Everything in one platform",
+      "price": "Smart pricing",
+      "priced": "The cheapest mix of days, weeks and months is calculated for you, with discounts and promo codes applied automatically.",
+      "deliv": "Delivery & pickup",
+      "delivd": "Have the car brought to your door and collected when you are done, with transparent fees.",
+      "contract": "Digital contracts",
+      "contractd": "Read and sign in-app. Every signature is time-stamped and tamper-evident, with a PDF copy.",
+      "pay": "Flexible payments",
+      "payd": "Cards, Apple Pay, Google Pay, CliQ and cash on pickup. Receipts and refunds built in.",
+      "chat": "Chat & special offers",
+      "chatd": "Message stores directly and receive custom offers with your exact dates.",
+      "photos": "Condition photos",
+      "photosd": "Live-camera photos at handover and return protect both sides from disputes.",
+      "track": "Live tracking & geofence",
+      "trackd": "Stay inside your chosen area. Stores are alerted if the car leaves it, only while the rental is active.",
+      "lang": "Arabic & English",
+      "langd": "Full right-to-left Arabic, dark mode and an installable app for Android, iOS and web."
+    },
+    "feat": {
+      "title": "Popular cars",
+      "all": "View all cars"
+    },
+    "own": {
+      "title": "Own a rental business?",
+      "sub": "List your fleet, set daily, weekly and monthly prices, create discounts, manage orders and track your cars live — with a low platform fee and clear payouts.",
+      "cta": "Start as a rental owner",
+      "b1": "Manage cars, prices & discounts",
+      "b2": "Digital contracts & condition photos",
+      "b3": "Live map and geofence alerts",
+      "b4": "Earnings dashboard & payouts"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "What do I need to rent a car?",
+      "a1": "A valid driving licence and ID or passport. You upload them once in your profile.",
+      "q2": "Is my deposit safe?",
+      "a2": "The deposit is held with your payment and refunded after the car is returned, minus any agreed damage deduction.",
+      "q3": "Why is my location tracked?",
+      "a3": "Only while a rental is active, to alert you and the store if the car leaves the allowed area. You consent before booking.",
+      "q4": "Can I cancel?",
+      "a4": "Yes. Refunds depend on the store's cancellation policy, shown before you pay."
+    },
+    "foot": {
+      "tag": "Car rental, made simple.",
+      "rights": "All rights reserved."
+    }
   }
 }

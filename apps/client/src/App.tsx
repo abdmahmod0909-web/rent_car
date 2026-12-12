@@ -6,6 +6,7 @@ import { Role, useAuth } from './store/auth';
 
 const L = (f: () => Promise<{ default: React.ComponentType }>) => lazy(f);
 const Browse = L(() => import('./pages/customer/Browse'));
+const Landing = L(() => import('./pages/Landing'));
 const CarDetail = L(() => import('./pages/customer/CarDetail'));
 const BookingWizard = L(() => import('./pages/customer/BookingWizard'));
 const MyBookings = L(() => import('./pages/customer/MyBookings'));
@@ -19,6 +20,7 @@ const OwnerDashboard = L(() => import('./pages/owner/Dashboard'));
 const OwnerStore = L(() => import('./pages/owner/StoreProfile'));
 const OwnerCars = L(() => import('./pages/owner/Cars'));
 const OwnerOrders = L(() => import('./pages/owner/Orders'));
+const OwnerOrderDetail = L(() => import('./pages/customer/BookingDetail'));
 const OwnerMap = L(() => import('./pages/owner/LiveMap'));
 const AdminHome = L(() => import('./pages/admin/Overview'));
 const AdminLists = L(() => import('./pages/admin/Lists'));
@@ -35,7 +37,7 @@ function Home() {
   const role = useAuth((s) => s.user?.role);
   if (role === 'RENTAL_OWNER') return <Navigate to="/owner" replace />;
   if (role === 'PLATFORM_ADMIN') return <Navigate to="/admin" replace />;
-  return <Browse />;
+  return <Landing />;
 }
 
 export default function App() {
@@ -45,6 +47,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/browse" element={<Browse />} />
           <Route path="/cars/:id" element={<CarDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -59,6 +62,7 @@ export default function App() {
           <Route path="/owner/store" element={<Guard roles={O}><OwnerStore /></Guard>} />
           <Route path="/owner/cars" element={<Guard roles={O}><OwnerCars /></Guard>} />
           <Route path="/owner/orders" element={<Guard roles={O}><OwnerOrders /></Guard>} />
+          <Route path="/owner/orders/:id" element={<Guard roles={O}><OwnerOrderDetail /></Guard>} />
           <Route path="/owner/map" element={<Guard roles={O}><OwnerMap /></Guard>} />
           <Route path="/admin" element={<Guard roles={A}><AdminHome /></Guard>} />
           <Route path="/admin/:section" element={<Guard roles={A}><AdminLists /></Guard>} />

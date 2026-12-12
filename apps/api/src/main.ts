@@ -12,7 +12,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.use(helmet());
   app.enableCors({
-    origin: [config.get('CLIENT_URL', { infer: true }), 'capacitor://localhost', 'http://localhost'],
+    origin: [config.get('CLIENT_URL', { infer: true }), 'capacitor://localhost', 'http://localhost', 'https://localhost'],
     credentials: true,
   });
   app.set('trust proxy', 1);

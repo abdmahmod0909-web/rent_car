@@ -96,7 +96,7 @@ export class AuthService {
     await this.prisma.otpCode.create({
       data: { target: phone, userId: user?.id, codeHash: this.crypto.hmac(`${phone}:${code}`), expiresAt: new Date(Date.now() + OTP_TTL_MS) },
     });
-    await this.sms.send(phone, `Your RentGo verification code is ${code}`);
+    await this.sms.send(phone, `Your Rentee verification code is ${code}`);
     return { sent: true };
   }
 

@@ -13,7 +13,8 @@ i18n.use(initReactI18next).init({
 
 /** Keep <html lang/dir> and the dark class in sync with the UI store. */
 export function applyUi() {
-  const { lang, theme } = useUi.getState();
+  const { lang, theme, palette } = useUi.getState();
+  document.documentElement.dataset.theme = palette;
   i18n.changeLanguage(lang);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

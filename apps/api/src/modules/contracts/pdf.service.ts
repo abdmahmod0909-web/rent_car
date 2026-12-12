@@ -67,7 +67,7 @@ export class PdfService {
       }
     };
     const hasNonLatin = /[^\u0000-ÿ]/.test(html);
-    if (hasNonLatin) draw('Note: this PDF contains Latin text only. The full signed Arabic text is stored in the RentGo app.', bold, 9);
+    if (hasNonLatin) draw('Note: this PDF contains Latin text only. The full signed Arabic text is stored in the Rentee app.', bold, 9);
     for (const raw of htmlToLines(html)) {
       if (!raw) { y -= 6; continue; }
       const isHeading = /^\d+\.\s/.test(raw) || raw === raw.toUpperCase();

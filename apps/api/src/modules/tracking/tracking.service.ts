@@ -157,7 +157,7 @@ export class TrackingService {
       const last = b.lastPointAt?.toISOString().slice(11, 16);
       await Promise.all([
         this.notifications.notify(b.store.ownerId, { type: 'TRACKING_LOST', title: 'Location sharing stopped', body: `${b.car.brand} ${b.car.model} (booking ${b.reference}) has not reported its position${last ? ` since ${last} UTC` : ' since the rental started'}.`, data: { bookingId: b.id } }, { email: true, sms: true }),
-        this.notifications.notify(b.customerId, { type: 'TRACKING_LOST_CUSTOMER', title: 'Please turn location sharing on', body: `Location sharing is required while booking ${b.reference} is active. Open the RentGo app and allow location "Always".`, data: { bookingId: b.id } }, { sms: true }),
+        this.notifications.notify(b.customerId, { type: 'TRACKING_LOST_CUSTOMER', title: 'Please turn location sharing on', body: `Location sharing is required while booking ${b.reference} is active. Open the Rentee app and allow location "Always".`, data: { bookingId: b.id } }, { sms: true }),
       ]);
     }
   }

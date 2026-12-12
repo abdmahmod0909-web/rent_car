@@ -13,6 +13,22 @@ services:
     command: server /data --console-address ":9001"
     ports: ["9000:9000", "9001:9001"]
     volumes: [miniodata:/data]
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: ["full"]
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql://rentgo:rentgo@db:3306/rentgo
+      STORAGE_LOCAL_DIR: /data/storage
+    depends_on: [db]
+    ports: ["3000:3000"]
+    volumes: [apistorage:/data/storage]
+  web:
+    build: { context: ., dockerfile: apps/client/Dockerfile }
+    profiles: ["full"]
+    depends_on: [api]
+    ports: ["8080:80"]
 volumes:
+  apistorage:
   dbdata:
   miniodata:

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, jod } from '../../lib/api';
@@ -7,7 +7,8 @@ import { Empty, ErrorBox, MapView, Pager, Spinner } from '../../components/ui';
 
 export default function Browse() {
   const { t } = useTranslation();
-  const [f, setF] = useState({ city: '', from: '', to: '', brand: '', transmission: '', fuelType: '', seats: '', delivery: false, sort: 'newest', page: 1 });
+  const [sp] = useSearchParams();
+  const [f, setF] = useState({ city: sp.get('city') ?? '', from: sp.get('from') ?? '', to: sp.get('to') ?? '', brand: '', transmission: '', fuelType: '', seats: '', delivery: false, sort: 'newest', page: 1 });
   const [view, setView] = useState<'list' | 'map'>('list');
   const params = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '' && v !== false).map(([k, v]) => [k, v === true ? 'true' : v]));
   if (f.from) params.from = new Date(f.from).toISOString();
@@ -16,8 +17,15 @@ export default function Browse() {
   const set = (k: string, v: any) => setF({ ...f, [k]: v, page: 1 });
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('browse.title')}</h1>
-      <div className="card grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section className="hero relative overflow-hidden rounded-3xl p-6 text-white sm:p-10">
+        <div className="hero-glow absolute inset-0" />
+        <div className="relative max-w-xl space-y-3">
+          <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">🚗 {t('app')}</span>
+          <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t('browse.title')}</h1>
+          <p className="text-white/85">{t('browse.sub')}</p>
+        </div>
+      </section>
+      <div className="card -mt-8 relative grid grid-cols-2 gap-3 md:grid-cols-4">
         <input className="input" placeholder={t('common.city')} value={f.city} onChange={(e) => set('city', e.target.value)} />
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => set('from', e.target.value)} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => set('to', e.target.value)} />
@@ -50,8 +58,8 @@ export function PriceTag({ base, discounted, suffix }: { base?: number | string 
 function CarCard({ c }: { c: any }) {
   const { t } = useTranslation();
   return (
-    <Link to={`/cars/${c.id}`} className="card block overflow-hidden p-0 transition hover:shadow-md">
-      {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover" loading="lazy" /> : <div className="flex h-44 items-center justify-center bg-slate-200 text-4xl dark:bg-slate-700">🚗</div>}
+    <Link to={`/cars/${c.id}`} className="card group block overflow-hidden p-0 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/20">
+      {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="flex h-44 items-center justify-center bg-slate-200 text-4xl dark:bg-slate-700">🚗</div>}
       <div className="space-y-1 p-3">
         <div className="flex items-center justify-between"><h3 className="font-semibold">{c.brand} {c.model} <span className="text-xs text-slate-500">{c.year}</span></h3>{!!c.discounts?.length && <span className="badge bg-red-100 text-red-700">-</span>}</div>
         <div className="text-xs text-slate-500">{c.store.name} · {c.store.city} · ★ {c.store.ratingAvg.toFixed(1)}</div>

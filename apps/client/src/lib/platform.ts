@@ -45,7 +45,7 @@ export async function startTracking(onFix: (f: Fix) => void): Promise<() => void
     const { registerPlugin } = await import('@capacitor/core');
     const BG = registerPlugin<any>('BackgroundGeolocation');
     const id = await BG.addWatcher(
-      { backgroundMessage: 'RentGo is tracking this rental while it is active.', backgroundTitle: 'Rental tracking active', requestPermissions: true, stale: false, distanceFilter: 25 },
+      { backgroundMessage: 'Rentee is tracking this rental while it is active.', backgroundTitle: 'Rental tracking active', requestPermissions: true, stale: false, distanceFilter: 25 },
       (loc: any, err: any) => { if (!err && loc) onFix({ lat: loc.latitude, lng: loc.longitude, accuracy: loc.accuracy, at: loc.time ?? Date.now() }); },
     );
     return () => BG.removeWatcher({ id });
