@@ -1,0 +1,17 @@
+{
+  "name": "rentgo",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev:api": "pnpm --filter @rentgo/api start:dev",
+    "dev:client": "pnpm --filter @rentgo/client dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "pnpm --filter @rentgo/api prisma migrate dev",
+    "db:seed": "pnpm --filter @rentgo/api prisma db seed"
+  }
+}
