@@ -1,12 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CustomerProfileInput } from '@rentgo/shared';
+import { randomUUID } from 'crypto';
+import { requireFile } from '../../common/storage/file-type';
+import { StorageService } from '../../common/storage/storage.service';
 import { FieldCryptoService } from '../../common/crypto/field-crypto.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { toPublicUser } from '../auth/auth.service';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService, private readonly crypto: FieldCryptoService) {}
+  constructor(private readonly prisma: PrismaService, private readonly crypto: FieldCryptoService, private readonly storage: StorageService) {}
 
   async me(userId: string) {
     const u = await this.prisma.user.findUnique({ where: { id: userId }, include: { customerProfile: true } });
@@ -21,6 +24,8 @@ export class UsersService {
         nationality: p.nationality,
         dateOfBirth: p.dateOfBirth,
         verified: p.verified,
+        hasIdDocument: !!p.idDocumentKey,
+        hasLicenseDocument: !!p.licenseDocumentKey,
       },
     };
   }
@@ -42,6 +47,20 @@ export class UsersService {
       verifiedAt: null,
     };
     await this.prisma.customerProfile.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+    return this.me(userId);
+  }
+
+  /** kind: 'id' | 'license'. Private file: stored by key only, never returned as a public URL. Re-upload resets verification. */
+  async uploadDocument(userId: string, kind: 'id' | 'license', file: Express.Multer.File | undefined) {
+    const f = requireFile(file, 'image-or-pdf');
+    const key = `users/${userId}/${kind}-${randomUUID()}.${f.ext}`;
+    await this.storage.put(key, f.buffer, f.mime);
+    const field = kind === 'id' ? 'idDocumentKey' : 'licenseDocumentKey';
+    const existing = await this.prisma.customerProfile.findUnique({ where: { userId } });
+    if (existing?.[field]) await this.storage.delete(existing[field]!);
+    await this.prisma.customerProfile.upsert({
+      where: { userId }, create: { userId, [field]: key }, update: { [field]: key, verified: false, verifiedAt: null },
+    });
     return this.me(userId);
   }
 }

@@ -104,3 +104,17 @@ export const storeStatusSchema = z.object({
   status: z.enum(['APPROVED', 'REJECTED', 'SUSPENDED']),
   reason: z.string().max(500).optional(),
 });
+
+export const deliverySettingsSchema = z
+  .object({
+    enabled: z.boolean(),
+    feeType: z.enum(['FREE', 'FIXED', 'PER_KM']),
+    fixedFee: money.nullable().optional(),
+    perKmFee: money.nullable().optional(),
+    maxRadiusKm: z.number().positive().max(1000).nullable().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.feeType === 'FIXED' && !(v.fixedFee && v.fixedFee > 0)) ctx.addIssue({ code: 'custom', path: ['fixedFee'], message: 'fixedFee is required' });
+    if (v.feeType === 'PER_KM' && !(v.perKmFee && v.perKmFee > 0)) ctx.addIssue({ code: 'custom', path: ['perKmFee'], message: 'perKmFee is required' });
+  });
+export type DeliverySettingsInput = z.infer<typeof deliverySettingsSchema>;

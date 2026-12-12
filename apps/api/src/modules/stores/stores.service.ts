@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, Store } from '@prisma/client';
 import { randomUUID } from 'crypto';
-import type { CreateStoreInput, UpdateStoreInput } from '@rentgo/shared';
+import type { CreateStoreInput, DeliverySettingsInput, UpdateStoreInput } from '@rentgo/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { requireFile } from '../../common/storage/file-type';
 import { StorageService } from '../../common/storage/storage.service';
@@ -111,5 +111,27 @@ export class StoresService {
       ...(workingHours !== undefined && { workingHours: workingHours as Prisma.InputJsonValue }),
       ...(cancellationPolicy !== undefined && { cancellationPolicy: cancellationPolicy as Prisma.InputJsonValue }),
     };
+  }
+
+  async setDelivery(ownerId: string, d: DeliverySettingsInput) {
+    const storeId = await this.requireStoreId(ownerId);
+    const data = {
+      enabled: d.enabled, feeType: d.feeType,
+      fixedFee: d.feeType === 'FIXED' ? d.fixedFee! : null, perKmFee: d.feeType === 'PER_KM' ? d.perKmFee! : null, maxRadiusKm: d.maxRadiusKm ?? null,
+    };
+    await this.prisma.deliveryOption.upsert({ where: { storeId }, create: { storeId, ...data }, update: data });
+    return this.mine(ownerId);
+  }
+
+  /** Store's own contract as a PDF (contract source STORE_PDF). Customers still get the platform addendum. */
+  async setContractPdf(ownerId: string, file: Express.Multer.File | undefined) {
+    const id = await this.requireStoreId(ownerId);
+    if (!file?.buffer?.length || file.buffer.subarray(0, 5).toString() !== '%PDF-') throw new BadRequestException('A PDF file is required');
+    const key = `stores/${id}/contract-${randomUUID()}.pdf`;
+    await this.storage.put(key, file.buffer, 'application/pdf');
+    const old = await this.prisma.store.findUnique({ where: { id }, select: { contractPdfKey: true } });
+    await this.prisma.store.update({ where: { id }, data: { contractPdfKey: key, contractSource: 'STORE_PDF' } });
+    if (old?.contractPdfKey) await this.storage.delete(old.contractPdfKey);
+    return this.mine(ownerId);
   }
 }

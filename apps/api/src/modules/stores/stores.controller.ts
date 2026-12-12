@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { createStoreSchema, updateStoreSchema, type CreateStoreInput, type UpdateStoreInput } from '@rentgo/shared';
+import { createStoreSchema, deliverySettingsSchema, updateStoreSchema, type CreateStoreInput, type DeliverySettingsInput, type UpdateStoreInput } from '@rentgo/shared';
 import { AuthUser, CurrentUser, Public, Roles } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { MAX_UPLOAD_BYTES } from '../../common/storage/file-type';
@@ -25,6 +25,16 @@ export class StoresController {
   @Roles('RENTAL_OWNER') @Patch('me')
   update(@CurrentUser() u: AuthUser, @Body(new ZodPipe(updateStoreSchema)) body: UpdateStoreInput) {
     return this.stores.update(u.id, body);
+  }
+
+  @Roles('RENTAL_OWNER') @Put('me/delivery')
+  delivery(@CurrentUser() u: AuthUser, @Body(new ZodPipe(deliverySettingsSchema)) body: DeliverySettingsInput) {
+    return this.stores.setDelivery(u.id, body);
+  }
+
+  @Roles('RENTAL_OWNER') @Post('me/contract-pdf') @UseInterceptors(upload())
+  contractPdf(@CurrentUser() u: AuthUser, @UploadedFile() file: Express.Multer.File) {
+    return this.stores.setContractPdf(u.id, file);
   }
 
   @Roles('RENTAL_OWNER') @Post('me/logo') @UseInterceptors(upload())

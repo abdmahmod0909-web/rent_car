@@ -6,3 +6,4 @@ dist
 apps/client/android/app/build
 apps/client/ios/App/Pods
 storage
+storage-test

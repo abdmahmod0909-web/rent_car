@@ -11,3 +11,5 @@ export * from './geo/geofence';
 export * from './schemas';
 export * from './schemas/store-car';
 export * from './schemas/discount';
+export * from './schemas/booking';
+export * from './schemas/chat';

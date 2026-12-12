@@ -337,6 +337,7 @@ model Store {
 
   // Running balance owed by store to platform (cash-on-pickup fees)
   platformDebt            Decimal     @default(0) @db.Decimal(12, 3)
+  stripeAccountId         String? // Stripe Connect destination (alternative gateway)
 
   createdAt               DateTime    @default(now())
   updatedAt               DateTime    @updatedAt
@@ -541,6 +542,15 @@ model Booking {
   offer            Offer?         @relation(fields: [offerId], references: [id])
   promoCode        String?
 
+  paymentMethod    PaymentMethod?
+  expiresAt        DateTime? // PENDING_PAYMENT holds the car until this time
+  activatedAt      DateTime?
+  depositDeduction Decimal?       @db.Decimal(12, 3)
+  // tracking state (denormalised for the cron + live map)
+  geofenceState    String? // INSIDE | OUTSIDE
+  lastPointAt      DateTime?
+  trackingLost     Boolean        @default(false)
+
   cancelledAt      DateTime?
   cancelReason     String? @db.Text
   rejectionReason  String? @db.Text
@@ -603,7 +613,7 @@ model BookingPriceBreakdown {
 
 model ContractTemplate {
   id         String   @id @default(cuid())
-  version    Int      @unique
+  version    Int
   language   String   @default("en")
   bodyHtml   String @db.Text // with {{placeholders}}
   governingLaw String @default("Jordan")
@@ -612,6 +622,8 @@ model ContractTemplate {
   createdAt  DateTime @default(now())
 
   contracts  Contract[]
+
+  @@unique([language, version])
 }
 
 model Contract {
@@ -624,6 +636,9 @@ model Contract {
   renderedHtml  String @db.Text
   contentHash   String // SHA-256 of exact rendered contract
   pdfKey        String?
+  attachmentKey String? // store's own PDF contract (source STORE_PDF)
+  attachmentSha256 String?
+  language      String           @default("en")
   createdAt     DateTime         @default(now())
 
   signatures    ContractSignature[]
@@ -831,7 +846,8 @@ model ConditionPhoto {
   takenBy     PhotoTaker
   angle       PhotoAngle
   fileKey     String
-  sha256      String
+  sha256      String // of the stored (stamped) file
+  originalSha256 String? // of the bytes received from the device
   lat         Float?
   lng         Float?
   capturedAt  DateTime
@@ -910,4 +926,16 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+
+model Report {
+  id           String   @id @default(cuid())
+  reporterId   String
+  targetUserId String
+  conversationId String?
+  reason       String   @db.Text
+  status       String   @default("OPEN")
+  createdAt    DateTime @default(now())
+
+  @@index([targetUserId])
 }

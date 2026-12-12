@@ -17,6 +17,15 @@ import { AreasModule } from './modules/areas/areas.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { DiscountsModule } from './modules/discounts/discounts.module';
 import { PricingModule } from './modules/pricing/pricing.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ContractsModule } from './modules/contracts/contracts.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { PhotosModule } from './modules/photos/photos.module';
+import { TrackingModule } from './modules/tracking/tracking.module';
+import { ChatModule } from './modules/chat/chat.module';
 
 @Public()
 @Controller('health')
@@ -30,6 +39,8 @@ class HealthController {
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
     PrismaModule,
     CryptoModule,
     AuthModule,
@@ -41,6 +52,13 @@ class HealthController {
     AdminModule,
     DiscountsModule,
     PricingModule,
+    NotificationsModule,
+    ContractsModule,
+    BookingsModule,
+    PaymentsModule,
+    PhotosModule,
+    TrackingModule,
+    ChatModule,
   ],
   controllers: [HealthController],
   providers: [

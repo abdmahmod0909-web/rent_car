@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Patch, Put } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { MAX_UPLOAD_BYTES } from '../../common/storage/file-type';
 import { z } from 'zod';
 import { customerProfileSchema, type CustomerProfileInput } from '@rentgo/shared';
 import { AuthUser, CurrentUser } from '../../common/decorators';
@@ -25,4 +27,10 @@ export class UsersController {
   profile(@CurrentUser() u: AuthUser, @Body(new ZodPipe(customerProfileSchema)) body: CustomerProfileInput) {
     return this.users.upsertProfile(u.id, body);
   }
+
+  @Post('me/profile/id-document') @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }))
+  idDoc(@CurrentUser() u: AuthUser, @UploadedFile() f: Express.Multer.File) { return this.users.uploadDocument(u.id, 'id', f); }
+
+  @Post('me/profile/license-document') @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }))
+  licenseDoc(@CurrentUser() u: AuthUser, @UploadedFile() f: Express.Multer.File) { return this.users.uploadDocument(u.id, 'license', f); }
 }
