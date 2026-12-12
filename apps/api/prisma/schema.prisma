@@ -1,6 +1,5 @@
-// RentGo – Prisma schema (PostgreSQL).
-// Geometry: polygons are stored as GeoJSON (Json) and checked with turf.js.
-// If you later want PostGIS-side queries, add a generated geometry column via raw SQL migration.
+// RentGo – Prisma schema (MySQL 8).
+// Geometry: polygons are stored as GeoJSON (Json) and checked in app code (see @rentgo/shared geofence).
 // Money: Decimal(12,3) because JOD has 3 decimal places (fils).
 
 generator client {
@@ -8,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -224,7 +223,6 @@ model User {
   avatarKey      String?
   phoneVerified  Boolean    @default(false)
   emailVerified  Boolean    @default(false)
-  refreshTokenHash String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
@@ -241,6 +239,21 @@ model User {
   blocksMade      UserBlock[]      @relation("Blocker")
   blocksReceived  UserBlock[]      @relation("Blocked")
   otpCodes        OtpCode[]
+  refreshTokens   RefreshToken[]
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique // sha256 of the issued refresh JWT
+  expiresAt DateTime
+  revokedAt DateTime?
+  userAgent String?
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model OtpCode {
@@ -278,7 +291,7 @@ model UserBlock {
   id        String   @id @default(cuid())
   blockerId String
   blockedId String
-  reason    String?
+  reason    String? @db.Text
   createdAt DateTime @default(now())
   blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
   blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
@@ -293,7 +306,7 @@ model Store {
   ownerId                 String
   owner                   User        @relation(fields: [ownerId], references: [id])
   name                    String
-  description             String?
+  description             String? @db.Text
   logoKey                 String?
   phone                   String
   city                    String
@@ -303,7 +316,7 @@ model Store {
   workingHours            Json? // { sun: {open:"09:00", close:"18:00"}, ... }
   commercialRegNumber     String
   status                  StoreStatus @default(PENDING_APPROVAL)
-  rejectionReason         String?
+  rejectionReason         String? @db.Text
   ratingAvg               Float       @default(0)
   ratingCount             Int         @default(0)
 
@@ -317,7 +330,7 @@ model Store {
   // Contract
   contractSource          ContractSource @default(PLATFORM_DEFAULT)
   contractPdfKey          String?
-  contractTemplateHtml    String?
+  contractTemplateHtml    String? @db.Text
 
   // Cancellation policy (hours before pickup => refund %)
   cancellationPolicy      Json? // [{ "hoursBefore": 48, "refundPercent": 100 }, ...]
@@ -377,11 +390,11 @@ model Car {
   fuelType        FuelType
   seats           Int
   category        String? // economy, suv, luxury...
-  mileagePolicy   String? // e.g. "250km/day, 0.1 JOD per extra km"
+  mileagePolicy   String? @db.Text // e.g. "250km/day, 0.1 JOD per extra km"
   dailyKmLimit    Int?
   extraKmFee      Decimal?     @db.Decimal(12, 3)
-  insuranceInfo   String?
-  features        String[]
+  insuranceInfo   String? @db.Text
+  features        Json? // string[]
   status          CarStatus    @default(AVAILABLE)
   depositAmount   Decimal?     @db.Decimal(12, 3)
   deliveryAllowed Boolean      @default(true)
@@ -427,7 +440,7 @@ model CarBlockedDate {
   car    Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
   from   DateTime
   to     DateTime
-  reason String?
+  reason String? @db.Text
 
   @@index([carId, from, to])
 }
@@ -529,8 +542,8 @@ model Booking {
   promoCode        String?
 
   cancelledAt      DateTime?
-  cancelReason     String?
-  rejectionReason  String?
+  cancelReason     String? @db.Text
+  rejectionReason  String? @db.Text
 
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -560,7 +573,7 @@ model BookingStatusHistory {
   from      BookingStatus?
   to        BookingStatus
   actorId   String?
-  note      String?
+  note      String? @db.Text
   createdAt DateTime      @default(now())
 }
 
@@ -592,7 +605,7 @@ model ContractTemplate {
   id         String   @id @default(cuid())
   version    Int      @unique
   language   String   @default("en")
-  bodyHtml   String // with {{placeholders}}
+  bodyHtml   String @db.Text // with {{placeholders}}
   governingLaw String @default("Jordan")
   active     Boolean  @default(false)
   createdById String?
@@ -608,7 +621,7 @@ model Contract {
   templateId    String?
   template      ContractTemplate? @relation(fields: [templateId], references: [id])
   source        ContractSource
-  renderedHtml  String
+  renderedHtml  String @db.Text
   contentHash   String // SHA-256 of exact rendered contract
   pdfKey        String?
   createdAt     DateTime         @default(now())
@@ -681,7 +694,7 @@ model LedgerEntry {
   storeId     String?
   payoutId    String?
   payout      Payout?    @relation(fields: [payoutId], references: [id])
-  memo        String?
+  memo        String? @db.Text
   createdAt   DateTime   @default(now())
 
   @@index([storeId, type])
@@ -709,7 +722,7 @@ model Refund {
   paymentId   String
   payment     Payment  @relation(fields: [paymentId], references: [id])
   amount      Decimal  @db.Decimal(12, 3)
-  reason      String?
+  reason      String? @db.Text
   providerRef String?
   createdAt   DateTime @default(now())
 }
@@ -742,7 +755,7 @@ model Message {
   senderId       String
   sender         User         @relation(fields: [senderId], references: [id])
   type           MessageType  @default(TEXT)
-  body           String?
+  body           String? @db.Text
   imageKey       String?
   offerId        String?
   offer          Offer?       @relation(fields: [offerId], references: [id])
@@ -765,7 +778,7 @@ model Offer {
   customPrice    Decimal?     @db.Decimal(12, 3) // total rental subtotal override
   discountType   DiscountType?
   discountValue  Decimal?     @db.Decimal(12, 3)
-  note           String?
+  note           String? @db.Text
   expiresAt      DateTime
   status         OfferStatus  @default(PENDING)
   createdAt      DateTime     @default(now())
@@ -833,9 +846,9 @@ model Dispute {
   bookingId   String        @unique
   booking     Booking       @relation(fields: [bookingId], references: [id])
   openedById  String
-  reason      String
+  reason      String @db.Text
   status      DisputeStatus @default(OPEN)
-  resolution  String?
+  resolution  String? @db.Text
   resolvedById String?
   createdAt   DateTime      @default(now())
   resolvedAt  DateTime?
@@ -855,7 +868,7 @@ model Review {
   store       Store?       @relation(fields: [storeId], references: [id])
   target      ReviewTarget
   rating      Int // 1..5
-  comment     String?
+  comment     String? @db.Text
   createdAt   DateTime     @default(now())
 
   @@unique([bookingId, target])
@@ -868,7 +881,7 @@ model Notification {
   channel   NotificationChannel @default(IN_APP)
   type      String // e.g. GEOFENCE_EXIT, NEW_MESSAGE, BOOKING_STATUS
   title     String
-  body      String
+  body      String @db.Text
   data      Json?
   readAt    DateTime?
   createdAt DateTime            @default(now())

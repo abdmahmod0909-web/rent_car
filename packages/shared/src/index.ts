@@ -9,3 +9,5 @@ export * from './pricing/fees';
 export * from './pricing/quote';
 export * from './geo/geofence';
 export * from './schemas';
+export * from './schemas/store-car';
+export * from './schemas/discount';

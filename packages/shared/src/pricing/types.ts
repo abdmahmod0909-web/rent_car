@@ -40,8 +40,8 @@ export interface QuoteInput {
   promoCode?: string | null;
   taxEnabled: boolean;
   taxPercent: number;
-  /** distance in km store→customer location; only for delivery. Used for return too if separate. */
-  delivery?: { config: DeliveryConfig; distanceKm: number; legs: 1 | 2 } | null;
+  /** One distance (km) per delivery leg actually requested: [delivery], [return pickup] or both. */
+  delivery?: { config: DeliveryConfig; distancesKm: number[] } | null;
   depositFils?: number | null;
   /** Accepted chat offer: replaces computed subtotal and/or adds a discount. */
   offer?: { customSubtotalFils?: number | null; discount?: { type: DiscountType; value: number } | null } | null;

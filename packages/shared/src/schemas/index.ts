@@ -55,3 +55,12 @@ export const photoUploadMetaSchema = z.object({
   lng: z.number().optional(),
   capturedAt: z.coerce.date(),
 });
+
+export const customerProfileSchema = z.object({
+  nationalId: z.string().min(5).max(30),
+  licenseNumber: z.string().min(3).max(30),
+  licenseExpiry: z.coerce.date(),
+  nationality: z.string().min(2).max(60).optional(),
+  dateOfBirth: z.coerce.date().optional(),
+});
+export type CustomerProfileInput = z.infer<typeof customerProfileSchema>;

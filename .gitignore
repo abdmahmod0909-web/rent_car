@@ -5,3 +5,4 @@ dist
 .DS_Store
 apps/client/android/app/build
 apps/client/ios/App/Pods
+storage

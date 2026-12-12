@@ -28,3 +28,8 @@ export const SUPPORTED_LOCALES = ['en', 'ar'] as const;
 export const DEFAULT_CURRENCY = 'JOD';
 /** JOD has 3 decimal places (1 JOD = 1000 fils). */
 export const CURRENCY_MINOR_UNITS = 1000;
+
+/** Booking statuses that reserve the car for their date range (availability search and conflict checks). */
+export const BLOCKING_BOOKING_STATUSES: BookingStatus[] = [
+  'PENDING_PAYMENT', 'PENDING_APPROVAL', 'CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'DISPUTED',
+];

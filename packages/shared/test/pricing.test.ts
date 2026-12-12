@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyDiscounts, cancellationRefund, cheapestCombination, computeQuote, deliveryFeeForLeg,
+  applyDiscounts, cancellationRefund, discountedUnitPrice, cheapestCombination, computeQuote, deliveryFeeForLeg,
   DeliveryNotAvailableError, platformFee, rentalDays, toFils, type DiscountInput, type QuoteInput,
 } from '../src';
 
@@ -100,7 +100,7 @@ describe('computeQuote', () => {
     prices: { perDay: toFils(20), perWeek: toFils(120), perMonth: toFils(400) },
     discounts: [d({ value: 10 })],
     taxEnabled: true, taxPercent: 16,
-    delivery: { config: { enabled: true, feeType: 'FIXED', fixedFee: toFils(5) }, distanceKm: 4, legs: 2 },
+    delivery: { config: { enabled: true, feeType: 'FIXED', fixedFee: toFils(5) }, distancesKm: [4, 4] },
     depositFils: toFils(100),
     platformFeePercent: 3, platformFeeBase: 'total',
   };
@@ -127,5 +127,18 @@ describe('computeQuote', () => {
   it('offer discount', () => {
     const q = computeQuote({ ...base, offer: { discount: { type: 'PERCENTAGE', value: 50 } } });
     expect(q.discountTotal).toBe(toFils(90));
+  });
+});
+
+describe('discountedUnitPrice (struck-through display prices)', () => {
+  const now = new Date('2026-06-01');
+  it('applies the best matching discount per unit; promo-code discounts are excluded', () => {
+    const list = [d({ id: 'a', value: 10 }), d({ id: 'p', value: 50, promoCode: 'X' }), d({ id: 'w', appliesTo: 'WEEK', value: 20 })];
+    expect(discountedUnitPrice('DAY', 100, list, now)).toBe(90);
+    expect(discountedUnitPrice('WEEK', 500, list, now)).toBe(400);
+  });
+  it('min days: a 3-day minimum does not discount the daily price', () => {
+    expect(discountedUnitPrice('DAY', 100, [d({ minDays: 3 })], now)).toBe(100);
+    expect(discountedUnitPrice('WEEK', 500, [d({ minDays: 3 })], now)).toBe(450);
   });
 });

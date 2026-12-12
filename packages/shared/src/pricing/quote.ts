@@ -40,7 +40,7 @@ export function computeQuote(input: QuoteInput): Quote {
   const taxAmount = percentOf(netSubtotal, taxPercent);
 
   const deliveryFee = input.delivery
-    ? deliveryFeeForLeg(input.delivery.config, input.delivery.distanceKm) * input.delivery.legs
+    ? input.delivery.distancesKm.reduce((sum, km) => sum + deliveryFeeForLeg(input.delivery!.config, km), 0)
     : 0;
 
   const deposit = input.depositFils ?? 0;
