@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
@@ -109,7 +110,7 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
           </div></fieldset>
 
         {!isNew && <div className="col-span-2 flex gap-2 overflow-x-auto">{car.images?.map((i: any) => <div key={i.id} className="relative"><img src={i.url} className="h-16 w-24 rounded object-cover" alt="" /><button type="button" className="absolute end-0 top-0 rounded bg-black/60 px-1 text-white" onClick={() => delImg.mutate(i.id)}>×</button></div>)}</div>}
-        <div className="col-span-2"><Field label="Images"><input type="file" multiple accept="image/*" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /></Field></div>
+        <div className="col-span-2"><Field label="Images"><FileInput multiple accept="image/*" icon="🖼️" hint="JPG / PNG / WebP — first image is the cover" onFiles={setFiles} /></Field></div>
 
         <button className="btn-primary" disabled={save.isPending}>{t('common.save')}</button>
         {!isNew ? <button type="button" className="btn-danger" onClick={() => confirm(t('common.delete') + '?') && remove.mutate()}>{t('common.delete')}</button> : <span />}

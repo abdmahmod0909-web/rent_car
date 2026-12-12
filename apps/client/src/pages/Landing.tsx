@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { PriceTag } from './customer/Browse';
+import HeroArt from '../components/HeroArt';
 
 const SERVICES: [string, string][] = [['💸', 'price'], ['🚚', 'deliv'], ['📝', 'contract'], ['💳', 'pay'], ['💬', 'chat'], ['📸', 'photos'], ['📍', 'track'], ['🌍', 'lang']];
 
@@ -36,14 +37,7 @@ export default function Landing() {
           </div>
           <div className="relative hidden md:block">
             <div className="absolute inset-0 m-auto h-72 w-72 rounded-full bg-white/15 blur-xl" />
-            <svg viewBox="0 0 480 260" className="relative w-full drop-shadow-2xl" aria-hidden="true">
-              <ellipse cx="240" cy="232" rx="190" ry="14" fill="#000" opacity=".25" />
-              <path d="M40 170c0-10 6-20 16-24l36-46c10-12 24-18 40-18h140c20 0 38 9 50 24l34 36c20 4 38 10 50 22 6 6 8 14 8 24v12c0 8-6 14-14 14h-28a46 46 0 0 0-92 0H186a46 46 0 0 0-92 0H54c-8 0-14-6-14-14z" fill="#fff" />
-              <path d="M112 104c6-8 14-12 26-12h66v54H96zM224 92h36c12 0 22 5 30 14l22 40H224z" fill="rgb(var(--b-700))" opacity=".85" />
-              <circle cx="140" cy="198" r="34" fill="rgb(var(--b-900))" /><circle cx="140" cy="198" r="15" fill="#fff" />
-              <circle cx="332" cy="198" r="34" fill="rgb(var(--b-900))" /><circle cx="332" cy="198" r="15" fill="#fff" />
-              <rect x="360" y="152" width="44" height="12" rx="6" fill="rgb(var(--accent))" />
-            </svg>
+            <HeroArt className="relative w-full drop-shadow-2xl" />
           </div>
         </div>
       </section>

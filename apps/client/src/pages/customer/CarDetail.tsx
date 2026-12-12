@@ -62,7 +62,7 @@ export default function CarDetail() {
         {q && (
           <dl className="space-y-1 border-t pt-3 text-sm dark:border-slate-700">
             {q.lines.map((l: any, i: number) => <div key={i} className="flex justify-between"><dt>{l.count} × {t(`common.${l.unit.toLowerCase()}`)}</dt><dd>{fils(l.amount)}</dd></div>)}
-            {q.discountTotal > 0 && <div className="flex justify-between text-green-700"><dt>{t('common.discount')}</dt><dd>-{fils(q.discountTotal)}</dd></div>}
+            {q.discountTotal > 0 && <div className="flex justify-between text-brand-700"><dt>{t('common.discount')}</dt><dd>-{fils(q.discountTotal)}</dd></div>}
             {q.taxAmount > 0 && <div className="flex justify-between"><dt>{t('common.tax')} {q.taxPercent}%</dt><dd>{fils(q.taxAmount)}</dd></div>}
             <div className="flex justify-between text-base font-bold"><dt>{t('common.total')}</dt><dd>{fils(q.total)}</dd></div>
             <div className="flex justify-between text-slate-500"><dt>{t('common.deposit')}</dt><dd>{fils(q.deposit)}</dd></div>

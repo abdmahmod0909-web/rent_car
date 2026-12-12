@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
+import AdminLayout from './components/AdminLayout';
 import { Spinner } from './components/ui';
 import { Role, useAuth } from './store/auth';
 
@@ -25,6 +26,7 @@ const OwnerMap = L(() => import('./pages/owner/LiveMap'));
 const AdminHome = L(() => import('./pages/admin/Overview'));
 const AdminLists = L(() => import('./pages/admin/Lists'));
 const AdminContract = L(() => import('./pages/admin/ContractTemplate'));
+const AdminOta = L(() => import('./pages/admin/AppUpdates'));
 const AdminSettings = L(() => import('./pages/admin/Settings'));
 
 function Guard({ roles, children }: { roles?: Role[]; children: JSX.Element }) {
@@ -64,10 +66,13 @@ export default function App() {
           <Route path="/owner/orders" element={<Guard roles={O}><OwnerOrders /></Guard>} />
           <Route path="/owner/orders/:id" element={<Guard roles={O}><OwnerOrderDetail /></Guard>} />
           <Route path="/owner/map" element={<Guard roles={O}><OwnerMap /></Guard>} />
-          <Route path="/admin" element={<Guard roles={A}><AdminHome /></Guard>} />
-          <Route path="/admin/:section" element={<Guard roles={A}><AdminLists /></Guard>} />
-          <Route path="/admin/contract" element={<Guard roles={A}><AdminContract /></Guard>} />
-          <Route path="/admin/settings" element={<Guard roles={A}><AdminSettings /></Guard>} />
+          <Route element={<Guard roles={A}><AdminLayout /></Guard>}>
+            <Route path="/admin" element={<AdminHome />} />
+            <Route path="/admin/contract" element={<AdminContract />} />
+            <Route path="/admin/app-updates" element={<AdminOta />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/:section" element={<AdminLists />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

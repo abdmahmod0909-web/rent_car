@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
@@ -46,7 +47,7 @@ export default function StoreProfile() {
       {exists && q.data.status === 'PENDING_APPROVAL' && <div className="rounded-lg bg-amber-100 p-3 text-sm text-amber-800">{t('owner.pendingStore')}</div>}
       {q.data?.rejectionReason && <div className="rounded-lg bg-red-100 p-3 text-sm text-red-800">{q.data.rejectionReason}</div>}
       {!!err && <ErrorBox error={err} />}
-      {ok && <div className="rounded-lg bg-green-100 p-2 text-sm text-green-800">✓</div>}
+      {ok && <div className="rounded-lg bg-brand-100 p-2 text-sm text-brand-700">✓</div>}
       <form className="card grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setOk(false); save.mutate(); }}>
         <Field label={t('common.name')}><input className="input" value={f.name} onChange={set('name')} required /></Field>
         <Field label={t('common.phone')}><input className="input" value={f.phone} onChange={set('phone')} required placeholder="+9626…" /></Field>
@@ -65,9 +66,9 @@ export default function StoreProfile() {
       </form>
       {exists && <>
         <div className="card space-y-3">
-          <Field label="Logo"><input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload.mutate({ path: 'logo', file: e.target.files[0] })} /></Field>
-          <Field label="Commercial register / licence"><input type="file" accept="image/*,application/pdf" onChange={(e) => e.target.files?.[0] && upload.mutate({ path: 'documents', file: e.target.files[0] })} /></Field>
-          {f.contractSource === 'STORE_PDF' && <Field label={t('owner.usePdf')}><input type="file" accept="application/pdf" onChange={(e) => e.target.files?.[0] && upload.mutate({ path: 'contract-pdf', file: e.target.files[0] })} /></Field>}
+          <Field label="Logo"><FileInput accept="image/*" icon="🏷️" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'logo', file: f[0] })} /></Field>
+          <Field label="Commercial register / licence"><FileInput accept="image/*,application/pdf" icon="📑" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'documents', file: f[0] })} /></Field>
+          {f.contractSource === 'STORE_PDF' && <Field label={t('owner.usePdf')}><FileInput accept="application/pdf" icon="📄" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'contract-pdf', file: f[0] })} /></Field>}
           <ul className="text-sm">{q.data.documents.map((d: any) => <li key={d.id}><a className="text-brand-600 underline" href={d.url} target="_blank" rel="noreferrer">{d.type}</a></li>)}</ul>
         </div>
         <div className="card grid gap-3 sm:grid-cols-2">

@@ -939,3 +939,23 @@ model Report {
 
   @@index([targetUserId])
 }
+
+// ───────────────────────── OTA (over-the-air web bundle updates for the native apps) ─────────────────────────
+
+/// A zipped build of the web app (dist/ with index.html at the root). Native apps download the newest compatible active
+/// bundle and switch to it on next launch; nothing here can change native code or permissions.
+model AppBundle {
+  id               String   @id @default(cuid())
+  version          String   // semver, e.g. 1.2.3
+  platform         String   @default("all") // all | android | ios
+  minNativeVersion String   @default("0.0.0") // oldest installed app version that may receive this bundle
+  fileKey          String
+  checksum         String   // sha256 hex of the zip
+  sizeBytes        Int
+  notes            String?  @db.Text
+  active           Boolean  @default(true)
+  createdById      String?
+  createdAt        DateTime @default(now())
+
+  @@unique([version, platform])
+}

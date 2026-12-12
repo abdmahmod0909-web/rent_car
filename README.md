@@ -89,6 +89,30 @@ pnpm exec cap open ios         # Xcode (macOS only)
 
 `appId` is `com.rentgo.app` in `capacitor.config.ts` — change it to your own reverse-DNS id before publishing.
 
+### Debug APK (testing on a phone)
+
+```bash
+cd apps/client
+export ANDROID_HOME=$HOME/Android/Sdk
+# the phone must reach your API: use your machine's LAN IP, and set API_PUBLIC_URL to the same host in .env
+VITE_API_URL=http://<LAN-IP>:3000/api CAP_DEV=1 pnpm exec vite build
+CAP_DEV=1 pnpm exec cap sync android
+cd android && ./gradlew assembleDebug      # → app/build/outputs/apk/debug/app-debug.apk
+```
+
+`CAP_DEV=1` allows plain-http traffic and is for debug builds only — **release builds must use an https API and no `CAP_DEV`**. The API's CORS list already contains the Capacitor origins (`https://localhost`, `capacitor://localhost`).
+
+### OTA (hot) updates
+
+Installed Android/iOS apps can pick up **web-code** changes without a store release (`@capgo/capacitor-updater`, driven by our own API — no third-party service).
+
+1. Change the web code, bump `version` in `apps/client/package.json` (e.g. `1.0.1`).
+2. `pnpm --filter @rentgo/client ota:bundle` → `apps/client/ota/rentee-<version>.zip`.
+3. Admin → **OTA** (`/admin/app-updates`): upload the zip, choose platform and *min native version*, publish.
+4. Apps check on launch and on resume (at most every 15 min), download the zip (sha256-verified) and switch the next time the app is backgrounded/reopened. If a new bundle fails to start, the plugin rolls back automatically. Deactivate a release in the same page to stop it spreading.
+
+Limits: OTA can **not** change native code, plugins, permissions or the Capacitor config — ship those through the stores and raise *min native version* so old apps don't receive bundles that need them. A new store build resets the app to its built-in web code. Store policy: Apple and Google allow OTA of web/JS content as long as the app's purpose doesn't change; don't use it to add features that bypass review. Use https in production — the bundle checksum comes from the same API, so transport security matters (optional bundle encryption/signing is supported by the plugin but not enabled here).
+
 ### Permission strings (already added)
 
 Android — `android/app/src/main/AndroidManifest.xml`: `CAMERA`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`.

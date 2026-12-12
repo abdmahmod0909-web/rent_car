@@ -185,6 +185,9 @@ importers:
       '@capacitor/status-bar':
         specifier: ^6.0.1
         version: 6.0.3(@capacitor/core@6.2.4)
+      '@capgo/capacitor-updater':
+        specifier: ^6
+        version: 6.53.0(@capacitor/core@6.2.4)
       '@rentgo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -228,6 +231,9 @@ importers:
       '@capacitor/cli':
         specifier: ^6.1.2
         version: 6.2.4
+      '@types/adm-zip':
+        specifier: ^0.6.0
+        version: 0.6.0
       '@types/leaflet':
         specifier: ^1.9.12
         version: 1.9.23
@@ -240,6 +246,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3.2
         version: 4.7.0(vite@5.4.21(@types/node@22.20.8)(terser@5.51.4))
+      adm-zip:
+        specifier: ^0.6.1
+        version: 0.6.1
       autoprefixer:
         specifier: ^10.4.20
         version: 10.7.1(postcss@8.5.35)
@@ -1023,6 +1032,11 @@ packages:
 
   '@capacitor/status-bar@6.0.3':
     resolution: {integrity: sha512-nFlgSmtx6Zwaw0tEvZgQsWHBeOfWWB/AvEoCApopLT4mHkBVoSrwkLvy2PjZs5wxCbsmqvQczr3XCyTwaDZVQg==}
+    peerDependencies:
+      '@capacitor/core': ^6.0.0
+
+  '@capgo/capacitor-updater@6.53.0':
+    resolution: {integrity: sha512-SrlgpKHPLcNtLtx5EaAox4gTPU/7+oBPSqm0XXzkTs3EwXTIaawkKqwofGP0Sli1sBecsOYtr2jUC8B3nnCfww==}
     peerDependencies:
       '@capacitor/core': ^6.0.0
 
@@ -2153,6 +2167,10 @@ packages:
   '@tsconfig/node16@1.0.4':
     resolution: {integrity: sha512-vxhUy4J8lyeyinH7Azl1pdd43GJhZH/tP2weN8TntQblOY+A0XbT8DJk1/oCPuOOyg/Ja757rG0CgHcWC8OfMA==}
 
+  '@types/adm-zip@0.6.0':
+    resolution: {integrity: sha512-4BJwT30zsKqyYk+PgJS+LQzVrLh0bHragg9etHGg679uuBbNDbSaLsJy+DaJQZM8AvESHB+t3ruVzbrn6BUsMQ==}
+    deprecated: This is a stub types definition. adm-zip provides its own type definitions, so you do not need this installed.
+
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
 
@@ -2396,6 +2414,10 @@ packages:
     resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
+
+  adm-zip@0.6.1:
+    resolution: {integrity: sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ==}
+    engines: {node: '>=14.0'}
 
   agent-base@6.0.2:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
@@ -6579,6 +6601,10 @@ snapshots:
     dependencies:
       '@capacitor/core': 6.2.4
 
+  '@capgo/capacitor-updater@6.53.0(@capacitor/core@6.2.4)':
+    dependencies:
+      '@capacitor/core': 6.2.4
+
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
@@ -7675,6 +7701,10 @@ snapshots:
 
   '@tsconfig/node16@1.0.4': {}
 
+  '@types/adm-zip@0.6.0':
+    dependencies:
+      adm-zip: 0.6.1
+
   '@types/babel__core@7.20.5':
     dependencies:
       '@babel/parser': 7.29.19
@@ -7964,6 +7994,8 @@ snapshots:
       acorn: 8.19.2
 
   acorn@8.19.2: {}
+
+  adm-zip@0.6.1: {}
 
   agent-base@6.0.2:
     dependencies:

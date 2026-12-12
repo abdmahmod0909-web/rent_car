@@ -22,7 +22,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   return <label className="block"><span className="label">{label}</span>{children}</label>;
 }
 const COLORS: Record<string, string> = {
-  COMPLETED: 'bg-green-100 text-green-800', OUT_FOR_DELIVERY: 'bg-blue-100 text-blue-800', ACTIVE: 'bg-blue-100 text-blue-800', CONFIRMED: 'bg-teal-100 text-teal-800',
+  COMPLETED: 'bg-brand-100 text-brand-700', OUT_FOR_DELIVERY: 'bg-blue-100 text-blue-800', ACTIVE: 'bg-blue-100 text-blue-800', CONFIRMED: 'bg-cyan-100 text-cyan-800',
   PENDING_PAYMENT: 'bg-amber-100 text-amber-800', PENDING_APPROVAL: 'bg-amber-100 text-amber-800', CANCELLED: 'bg-slate-200 text-slate-700',
   REJECTED: 'bg-red-100 text-red-800', EXPIRED: 'bg-slate-200 text-slate-700', DISPUTED: 'bg-red-100 text-red-800', RETURNED: 'bg-indigo-100 text-indigo-800',
 };

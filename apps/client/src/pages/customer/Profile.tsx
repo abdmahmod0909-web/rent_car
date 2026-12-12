@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
@@ -26,10 +27,10 @@ export function ProfileForm({ onSaved }: { onSaved?: () => void }) {
     <form onSubmit={submit} className="space-y-3">
       {!!err && <ErrorBox error={err} />}
       <Field label={t('booking.idNumber')}><input className="input" value={f.nationalId} onChange={(e) => setF({ ...f, nationalId: e.target.value })} required minLength={5} /></Field>
-      <Field label={t('booking.idDoc')}><input type="file" accept="image/*,application/pdf" onChange={(e) => setIdFile(e.target.files?.[0] ?? null)} required /></Field>
+      <Field label={t('booking.idDoc')}><FileInput accept="image/*,application/pdf" required icon="🪪" onFiles={(f) => setIdFile(f[0] ?? null)} /></Field>
       <Field label={t('booking.licenseNumber')}><input className="input" value={f.licenseNumber} onChange={(e) => setF({ ...f, licenseNumber: e.target.value })} required minLength={3} /></Field>
       <Field label={t('booking.licenseExpiry')}><input className="input" type="date" value={f.licenseExpiry} onChange={(e) => setF({ ...f, licenseExpiry: e.target.value })} required /></Field>
-      <Field label={t('booking.licenseDoc')}><input type="file" accept="image/*,application/pdf" onChange={(e) => setLicFile(e.target.files?.[0] ?? null)} required /></Field>
+      <Field label={t('booking.licenseDoc')}><FileInput accept="image/*,application/pdf" required icon="🚘" onFiles={(f) => setLicFile(f[0] ?? null)} /></Field>
       <button className="btn-primary" disabled={save.isPending}>{t('common.save')}</button>
     </form>
   );

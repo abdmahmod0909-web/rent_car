@@ -14,6 +14,7 @@ import { StorageModule } from './common/storage/storage.module';
 import { StoresModule } from './modules/stores/stores.module';
 import { CarsModule } from './modules/cars/cars.module';
 import { AreasModule } from './modules/areas/areas.module';
+import { AppUpdatesModule } from './modules/app-updates/app-updates.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { DiscountsModule } from './modules/discounts/discounts.module';
 import { PricingModule } from './modules/pricing/pricing.module';
@@ -49,6 +50,7 @@ class HealthController {
     StoresModule,
     CarsModule,
     AreasModule,
+    AppUpdatesModule,
     AdminModule,
     DiscountsModule,
     PricingModule,

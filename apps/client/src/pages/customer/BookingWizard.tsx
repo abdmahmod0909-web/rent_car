@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import FileInput from '../../components/FileInput';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -96,7 +97,7 @@ export default function BookingWizard() {
           </section>
           <section className="card space-y-2">
             <h3 className="font-semibold">{t('nav.profile')}</h3>
-            {profileOk ? <p className="text-sm text-green-700">✓ {me.data.profile.nationalIdMasked} · {me.data.profile.licenseNumberMasked}</p> : <ProfileForm onSaved={() => void me.refetch()} />}
+            {profileOk ? <p className="text-sm text-brand-700">✓ {me.data.profile.nationalIdMasked} · {me.data.profile.licenseNumberMasked}</p> : <ProfileForm onSaved={() => void me.refetch()} />}
           </section>
           <section className="card space-y-2">
             <h3 className="font-semibold">{t('booking.consentTitle')}</h3>
@@ -105,7 +106,7 @@ export default function BookingWizard() {
           {q && (
             <section className="card space-y-1 text-sm">
               {q.lines.map((l: any, i: number) => <div key={i} className="flex justify-between"><span>{l.count} × {t(`common.${l.unit.toLowerCase()}`)}</span><span>{fils(l.amount)}</span></div>)}
-              {q.discountsApplied.map((d: any) => <div key={d.discountId} className="flex justify-between text-green-700"><span>{d.name}</span><span>-{fils(d.amount)}</span></div>)}
+              {q.discountsApplied.map((d: any) => <div key={d.discountId} className="flex justify-between text-brand-700"><span>{d.name}</span><span>-{fils(d.amount)}</span></div>)}
               {q.deliveryFee > 0 && <div className="flex justify-between"><span>{t('common.delivery')}</span><span>{fils(q.deliveryFee)}</span></div>}
               {q.taxAmount > 0 && <div className="flex justify-between"><span>{t('common.tax')} {q.taxPercent}%</span><span>{fils(q.taxAmount)}</span></div>}
               <div className="flex justify-between text-base font-bold"><span>{t('common.total')}</span><span>{fils(q.total)}</span></div>
@@ -200,7 +201,7 @@ function PayStep({ bookingId, onDone, onErr }: { bookingId: string; onDone: () =
         <div className="card space-y-3">
           <p className="text-sm">{t('booking.cliqHelp')}</p>
           <div className="rounded bg-slate-100 p-3 text-center font-mono dark:bg-slate-700">{pay.cliq.alias}<br />{pay.cliq.amount.toFixed(3)} {pay.cliq.currency} · {pay.cliq.reference}</div>
-          <input type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <FileInput accept="image/*,application/pdf" icon="🧾" onFiles={(f) => setFile(f[0] ?? null)} />
           <button className="btn-primary w-full" disabled={!file || proof.isPending} onClick={() => proof.mutate()}>{t('booking.uploadProof')}</button>
         </div>
       )}

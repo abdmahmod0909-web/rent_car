@@ -58,7 +58,7 @@ export default function Photos({ bookingId, phase, canShoot, who }: { bookingId:
           </div>
         ))}
       </div>
-      {q.data?.complete && <p className="text-xs text-green-700">{(phase === 'HANDOVER' ? q.data.complete.handoverCustomer && q.data.complete.handoverStore : q.data.complete.returnCustomer && q.data.complete.returnStore) ? `✓ ${t('photos.done')}` : ''}</p>}
+      {q.data?.complete && <p className="text-xs text-brand-700">{(phase === 'HANDOVER' ? q.data.complete.handoverCustomer && q.data.complete.handoverStore : q.data.complete.returnCustomer && q.data.complete.returnStore) ? `✓ ${t('photos.done')}` : ''}</p>}
     </div>
   );
 }

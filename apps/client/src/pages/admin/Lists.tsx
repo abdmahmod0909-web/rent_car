@@ -32,7 +32,7 @@ export default function Lists() {
       { head: t('common.name'), cell: (r) => <b>{r.name}</b> }, { head: 'Owner', cell: (r) => `${r.owner.fullName} · ${r.owner.email ?? r.owner.phone ?? ''}` }, { head: t('common.city'), cell: (r) => r.city },
       { head: t('nav.cars'), cell: (r) => r._count.cars }, { head: t('common.status'), cell: (r) => <StatusBadge status={r.status === 'APPROVED' ? 'CONFIRMED' : r.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'CANCELLED'} /> },
       { head: t('common.actions'), cell: (r) => <span className="flex flex-wrap gap-2">
-        {r.status !== 'APPROVED' && <button className="text-green-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'APPROVED' } })}>{t('admin.approve')}</button>}
+        {r.status !== 'APPROVED' && <button className="text-brand-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'APPROVED' } })}>{t('admin.approve')}</button>}
         {r.status === 'PENDING_APPROVAL' && <button className="text-red-700" onClick={() => reject(r.id)}>{t('admin.reject')}</button>}
         {r.status === 'APPROVED' && <button className="text-amber-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'SUSPENDED', reason: 'Suspended by admin' } })}>{t('admin.suspend')}</button>}</span> },
     ],
@@ -40,7 +40,7 @@ export default function Lists() {
       { head: t('common.name'), cell: (r) => <b>{r.fullName}</b> }, { head: t('common.email'), cell: (r) => r.email ?? r.phone ?? '' }, { head: 'Role', cell: (r) => r.role }, { head: t('nav.orders'), cell: (r) => r._count.bookings },
       { head: t('common.status'), cell: (r) => r.status },
       { head: t('common.actions'), cell: (r) => <span className="flex gap-2">
-        {r.role !== 'PLATFORM_ADMIN' && (r.status === 'BLOCKED' ? <button className="text-green-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'ACTIVE' } })}>{t('admin.unblock')}</button> : <button className="text-red-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'BLOCKED', reason: 'Blocked by admin' } })}>{t('admin.block')}</button>)}
+        {r.role !== 'PLATFORM_ADMIN' && (r.status === 'BLOCKED' ? <button className="text-brand-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'ACTIVE' } })}>{t('admin.unblock')}</button> : <button className="text-red-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'BLOCKED', reason: 'Blocked by admin' } })}>{t('admin.block')}</button>)}
         {r.role === 'CUSTOMER' && <button className="text-brand-600" onClick={() => call.mutate({ m: 'post', url: `/admin/users/${r.id}/verify` })}>{t('admin.verify')}</button>}</span> },
     ],
     orders: [
@@ -49,7 +49,7 @@ export default function Lists() {
     ],
     payments: [
       { head: 'Ref', cell: (r) => r.booking.reference }, { head: t('nav.store'), cell: (r) => r.booking.store.name }, { head: 'Method', cell: (r) => r.method }, { head: t('common.total'), cell: (r) => `${Number(r.amount).toFixed(3)} ${r.currency}` },
-      { head: t('common.status'), cell: (r) => r.status }, { head: '', cell: (r) => (r.method === 'CLIQ' && r.status !== 'SUCCEEDED' && r.status !== 'CAPTURED' ? <button className="text-green-700" onClick={() => call.mutate({ m: 'post', url: `/admin/payments/${r.id}/confirm-cliq` })}>{t('common.confirm')} CliQ</button> : null) },
+      { head: t('common.status'), cell: (r) => r.status }, { head: '', cell: (r) => (r.method === 'CLIQ' && r.status !== 'SUCCEEDED' && r.status !== 'CAPTURED' ? <button className="text-brand-700" onClick={() => call.mutate({ m: 'post', url: `/admin/payments/${r.id}/confirm-cliq` })}>{t('common.confirm')} CliQ</button> : null) },
     ],
     disputes: [
       { head: 'Booking', cell: (r) => r.booking?.reference ?? r.bookingId }, { head: 'Reason', cell: (r) => r.reason }, { head: t('common.status'), cell: (r) => r.status }, { head: t('common.from'), cell: (r) => dt(r.createdAt) },
@@ -66,8 +66,8 @@ export default function Lists() {
       {!!err && <ErrorBox error={err} />}
       {q.isLoading && <Spinner />}
       {!!q.error && <ErrorBox error={q.error} />}
-      {q.data && <Table rows={q.data.items} cols={cols[path]!} />}
-      {q.data && <Pager page={page} total={q.data.total} pageSize={20} onPage={setPage} />}
+      {q.data && <Table rows={Array.isArray(q.data) ? q.data : q.data.items} cols={cols[path]!} />}
+      {q.data && !Array.isArray(q.data) && <Pager page={page} total={q.data.total} pageSize={20} onPage={setPage} />}
       <Modal open={!!dispute} onClose={() => setDispute(null)} title={t('admin.resolve')}>
         <div className="space-y-3">
           <p className="text-sm">{dispute?.reason}</p>

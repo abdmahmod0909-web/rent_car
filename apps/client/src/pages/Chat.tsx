@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import FileInput from '../components/FileInput';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -86,7 +87,7 @@ function Thread({ id, conv }: { id: string; conv?: any }) {
       </div>
       {!!err && <ErrorBox error={err} />}
       <form className="flex gap-2 border-t p-2 dark:border-slate-700" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send.mutate(); }}>
-        <label className="btn-ghost cursor-pointer px-3">📎<input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && image.mutate(e.target.files[0])} /></label>
+        <FileInput variant="icon" accept="image/*" resetAfter busy={image.isPending} onFiles={(f) => f[0] && image.mutate(f[0])} />
         <input className="input" value={text} placeholder={t('chat.type')} onChange={(e) => { setText(e.target.value); getSocket()?.emit('typing', { conversationId: id, typing: true }); }} onBlur={() => getSocket()?.emit('typing', { conversationId: id, typing: false })} />
         <button className="btn-primary" disabled={send.isPending}>{t('chat.send')}</button>
       </form>

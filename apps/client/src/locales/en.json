@@ -61,7 +61,11 @@
     "phone": "Phone",
     "email": "Email",
     "name": "Name",
-    "note": "Note"
+    "note": "Note",
+    "clickToUpload": "Click to upload",
+    "orDrag": "or drag & drop",
+    "upload": "Upload",
+    "fileTypeRejected": "Unsupported file type"
   },
   "auth": {
     "identifier": "Email or phone",

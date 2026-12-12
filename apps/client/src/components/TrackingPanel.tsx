@@ -38,7 +38,7 @@ export default function TrackingPanel({ bookingId, sender, active }: { bookingId
   const pts = d?.lastPoint ? [{ id: 'last', lat: d.lastPoint.lat, lng: d.lastPoint.lng, label: new Date(d.lastPoint.recordedAt).toLocaleString() }] : [];
   return (
     <div className="card space-y-2">
-      <h3 className="font-semibold">{t('tracking.title')} {on && <span className="badge bg-green-100 text-green-800">{t('tracking.active')}</span>}</h3>
+      <h3 className="font-semibold">{t('tracking.title')} {on && <span className="badge bg-brand-100 text-brand-700">{t('tracking.active')}</span>}</h3>
       {sender && active && !isNative() && <p className="text-xs text-amber-600">{t('tracking.webLimit')}</p>}
       {d?.trackingLost && <p className="text-sm text-red-600">⚠ {t('tracking.lost')}</p>}
       {d?.state === 'OUTSIDE' && <p className="text-sm text-red-600">⚠ {t('tracking.outside')}</p>}

@@ -52,7 +52,7 @@ export default function BookingDetail() {
       {pb && (
         <div className="card space-y-1 text-sm">
           <div className="flex justify-between"><span>{t('common.subtotal')}</span><span>{jod(pb.subtotal)}</span></div>
-          {Number(pb.discountTotal) > 0 && <div className="flex justify-between text-green-700"><span>{t('common.discount')}</span><span>-{jod(pb.discountTotal)}</span></div>}
+          {Number(pb.discountTotal) > 0 && <div className="flex justify-between text-brand-700"><span>{t('common.discount')}</span><span>-{jod(pb.discountTotal)}</span></div>}
           {Number(pb.deliveryFee) > 0 && <div className="flex justify-between"><span>{t('common.delivery')}</span><span>{jod(pb.deliveryFee)}</span></div>}
           {Number(pb.taxAmount) > 0 && <div className="flex justify-between"><span>{t('common.tax')}</span><span>{jod(pb.taxAmount)}</span></div>}
           <div className="flex justify-between font-bold"><span>{t('common.total')}</span><span>{jod(pb.total)}</span></div>
