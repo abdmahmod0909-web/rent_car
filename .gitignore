@@ -5,7 +5,9 @@ dist
 .DS_Store
 apps/client/android/app/build
 apps/client/ios/App/Pods
-storage
-storage-test
+/storage/
+apps/api/storage/
+/storage-test/
+apps/api/storage-test/
 apps/client/ota
 release

@@ -44,17 +44,17 @@ export const envSchema = z.object({
   MAIL_FROM: z.string().default('Rentee <no-reply@rentgo.local>'),
   PDF_RENDERER: z.enum(['pdflib', 'puppeteer']).default('pdflib'),
   API_PUBLIC_URL: z.string().default('http://localhost:3000'),
-  /** local = files on disk with signed URLs (dev). s3 = any S3-compatible bucket. */
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  /** local = files on disk with signed URLs (dev). cloudinary = private Cloudinary assets (free tier OK). */
+  STORAGE_DRIVER: z.enum(['local', 'cloudinary']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('./storage'),
-  S3_ENDPOINT: z.string().optional(),
-  S3_BUCKET: z.string().optional(),
-  S3_KEY: z.string().optional(),
-  S3_SECRET: z.string().optional(),
-  S3_REGION: z.string().default('us-east-1'),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  /** Optional folder prefix for every asset, e.g. "rentgo". */
+  CLOUDINARY_FOLDER: z.string().optional(),
 }).superRefine((v, ctx) => {
-  if (v.STORAGE_DRIVER === 's3' && !(v.S3_BUCKET && v.S3_KEY && v.S3_SECRET)) {
-    ctx.addIssue({ code: 'custom', message: 'S3_BUCKET, S3_KEY and S3_SECRET are required when STORAGE_DRIVER=s3', path: ['S3_BUCKET'] });
+  if (v.STORAGE_DRIVER === 'cloudinary' && !(v.CLOUDINARY_CLOUD_NAME && v.CLOUDINARY_API_KEY && v.CLOUDINARY_API_SECRET)) {
+    ctx.addIssue({ code: 'custom', message: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are required when STORAGE_DRIVER=cloudinary', path: ['CLOUDINARY_CLOUD_NAME'] });
   }
 });
 export type Env = z.infer<typeof envSchema>;
