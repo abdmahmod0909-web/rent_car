@@ -11,3 +11,6 @@ apps/api/storage/
 apps/api/storage-test/
 apps/client/ota
 release
+
+# Firebase service account keys (secrets)
+*-firebase-adminsdk-*.json
