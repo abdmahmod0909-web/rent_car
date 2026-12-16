@@ -22,7 +22,7 @@ export default function Landing() {
   return (
     <div className="space-y-16 pb-8">
       {/* Hero */}
-      <section className="hero relative overflow-hidden px-4 pb-32 pt-16 text-white sm:rounded-b-[3rem]">
+      <section className="hero relative overflow-hidden px-4 pb-32 pt-16 text-white">
         <div className="hero-glow absolute inset-0" />
         <div className="absolute -bottom-24 -end-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="container-x relative grid items-center gap-8 md:grid-cols-2">

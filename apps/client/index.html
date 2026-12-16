@@ -7,8 +7,13 @@
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>Rentee</title>
+    <style>
+      #splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#fff}
+      #splash img{width:132px;height:132px}
+    </style>
   </head>
   <body>
+    <div id="splash"><img src="/mark.png" alt="Rentee" /></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

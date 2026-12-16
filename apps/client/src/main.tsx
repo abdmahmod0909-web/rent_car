@@ -21,3 +21,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </React.StrictMode>,
 );
+
+// Hide the logo splash once the app has painted (kept visible for at least ~700ms so it doesn't flash).
+const splash = document.getElementById('splash');
+if (splash) {
+  const shown = performance.now();
+  const hide = () => { splash.classList.add('hide'); setTimeout(() => splash.remove(), 600); };
+  requestAnimationFrame(() => setTimeout(hide, Math.max(0, 700 - shown)));
+}
