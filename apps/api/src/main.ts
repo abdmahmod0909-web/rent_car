@@ -16,6 +16,6 @@ async function bootstrap() {
     credentials: true,
   });
   app.set('trust proxy', 1);
-  await app.listen(config.get('API_PORT', { infer: true }));
+  await app.listen(Number(process.env.PORT) || config.get('API_PORT', { infer: true }));
 }
 bootstrap();
