@@ -8,6 +8,7 @@ import { currentPosition } from '../../lib/platform';
 import { ErrorBox, Field, SignaturePad, Spinner } from '../../components/ui';
 import { ProfileForm } from './Profile';
 import { Ico } from '../../components/Icon';
+import { tr } from '../../lib/tr';
 
 type Step = 'setup' | 'contract' | 'pay';
 
@@ -129,9 +130,9 @@ export default function BookingWizard() {
 function LocBox({ v, set, here }: { v: { lat: string; lng: string; address: string }; set: (l: any) => void; here: () => void }) {
   return (
     <div className="grid grid-cols-2 gap-2">
-      <input className="input col-span-2" placeholder="Address" value={v.address} onChange={(e) => set({ ...v, address: e.target.value })} />
-      <input className="input" placeholder="lat" value={v.lat} onChange={(e) => set({ ...v, lat: e.target.value })} />
-      <input className="input" placeholder="lng" value={v.lng} onChange={(e) => set({ ...v, lng: e.target.value })} />
+      <input className="input col-span-2" placeholder={tr("Address")} value={v.address} onChange={(e) => set({ ...v, address: e.target.value })} />
+      <input className="input" placeholder={tr("Latitude")} value={v.lat} onChange={(e) => set({ ...v, lat: e.target.value })} />
+      <input className="input" placeholder={tr("Longitude")} value={v.lng} onChange={(e) => set({ ...v, lng: e.target.value })} />
       <button type="button" className="btn-ghost col-span-2" onClick={here}><Ico e="📍" className="h-4 w-4" /> GPS</button>
     </div>
   );

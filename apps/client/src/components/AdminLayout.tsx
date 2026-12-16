@@ -2,6 +2,7 @@ import SidebarLayout, { NavGroup } from './SidebarLayout';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { tr } from '../lib/tr';
 
 /** Counts for sidebar badges, shared with the dashboard widgets (same query keys → one request). */
 export function useAdminCounts() {
@@ -15,10 +16,10 @@ export default function AdminLayout() {
   const { t } = useTranslation();
   const c = useAdminCounts();
   const groups: NavGroup[] = [
-    { title: 'Overview', items: [['/admin', '📊', t('nav.dashboard')]] },
-    { title: 'Marketplace', items: [['/admin/stores', '🏪', t('nav.stores'), c.stores], ['/admin/users', '👥', t('nav.users')], ['/admin/orders', '📋', t('nav.orders')], ['/admin/disputes', '⚖️', t('nav.disputes'), c.disputes]] },
-    { title: 'Finance', items: [['/admin/payments', '💳', t('nav.payments'), c.cliq]] },
-    { title: 'Platform', items: [['/admin/contract', '📝', t('nav.contract')], ['/admin/app-updates', '📱', 'App updates'], ['/admin/settings', '⚙️', t('nav.settings')], ['/admin/audit', '🧾', t('nav.audit')]] },
+    { title: tr('Overview'), items: [['/admin', '📊', t('nav.dashboard')]] },
+    { title: tr('Marketplace'), items: [['/admin/stores', '🏪', t('nav.stores'), c.stores], ['/admin/users', '👥', t('nav.users')], ['/admin/orders', '📋', t('nav.orders')], ['/admin/disputes', '⚖️', t('nav.disputes'), c.disputes]] },
+    { title: tr('Finance'), items: [['/admin/payments', '💳', t('nav.payments'), c.cliq]] },
+    { title: tr('Platform'), items: [['/admin/contract', '📝', t('nav.contract')], ['/admin/app-updates', '📱', tr('App updates')], ['/admin/settings', '⚙️', t('nav.settings')], ['/admin/audit', '🧾', t('nav.audit')]] },
   ];
   return <SidebarLayout groups={groups} exact="/admin" />;
 }

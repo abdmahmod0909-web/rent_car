@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { ErrorBox, Field, Modal, Pager, Spinner, StatusBadge, Table } from '../../components/ui';
+import { tr } from '../../lib/tr';
 
 const dt = (s: string) => new Date(s).toLocaleString();
 
@@ -29,7 +30,7 @@ export default function Lists() {
 
   const cols: Record<string, { head: string; cell: (r: any) => React.ReactNode }[]> = {
     stores: [
-      { head: t('common.name'), cell: (r) => <b>{r.name}</b> }, { head: 'Owner', cell: (r) => `${r.owner.fullName} · ${r.owner.email ?? r.owner.phone ?? ''}` }, { head: t('common.city'), cell: (r) => r.city },
+      { head: t('common.name'), cell: (r) => <b>{r.name}</b> }, { head: tr('Owner'), cell: (r) => `${r.owner.fullName} · ${r.owner.email ?? r.owner.phone ?? ''}` }, { head: t('common.city'), cell: (r) => r.city },
       { head: t('nav.cars'), cell: (r) => r._count.cars }, { head: t('common.status'), cell: (r) => <StatusBadge status={r.status === 'APPROVED' ? 'CONFIRMED' : r.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'CANCELLED'} /> },
       { head: t('common.actions'), cell: (r) => <span className="flex flex-wrap gap-2">
         {r.status !== 'APPROVED' && <button className="text-brand-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'APPROVED' } })}>{t('admin.approve')}</button>}
@@ -37,26 +38,26 @@ export default function Lists() {
         {r.status === 'APPROVED' && <button className="text-amber-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'SUSPENDED', reason: 'Suspended by admin' } })}>{t('admin.suspend')}</button>}</span> },
     ],
     users: [
-      { head: t('common.name'), cell: (r) => <b>{r.fullName}</b> }, { head: t('common.email'), cell: (r) => r.email ?? r.phone ?? '' }, { head: 'Role', cell: (r) => r.role }, { head: t('nav.orders'), cell: (r) => r._count.bookings },
+      { head: t('common.name'), cell: (r) => <b>{r.fullName}</b> }, { head: t('common.email'), cell: (r) => r.email ?? r.phone ?? '' }, { head: tr('Role'), cell: (r) => r.role }, { head: t('nav.orders'), cell: (r) => r._count.bookings },
       { head: t('common.status'), cell: (r) => r.status },
       { head: t('common.actions'), cell: (r) => <span className="flex gap-2">
         {r.role !== 'PLATFORM_ADMIN' && (r.status === 'BLOCKED' ? <button className="text-brand-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'ACTIVE' } })}>{t('admin.unblock')}</button> : <button className="text-red-700" onClick={() => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'BLOCKED', reason: 'Blocked by admin' } })}>{t('admin.block')}</button>)}
         {r.role === 'CUSTOMER' && <button className="text-brand-600" onClick={() => call.mutate({ m: 'post', url: `/admin/users/${r.id}/verify` })}>{t('admin.verify')}</button>}</span> },
     ],
     orders: [
-      { head: 'Ref', cell: (r) => <Link className="text-brand-600 underline" to={`/bookings/${r.id}`}>{r.reference}</Link> }, { head: t('nav.cars'), cell: (r) => `${r.car.brand} ${r.car.model}` }, { head: t('nav.store'), cell: (r) => r.store.name },
-      { head: 'Customer', cell: (r) => r.customer.fullName }, { head: t('common.total'), cell: (r) => (r.priceBreakdown ? Number(r.priceBreakdown.total).toFixed(3) : '') }, { head: t('common.status'), cell: (r) => <StatusBadge status={r.status} /> }, { head: t('common.from'), cell: (r) => dt(r.startAt) },
+      { head: tr('Ref'), cell: (r) => <Link className="text-brand-600 underline" to={`/bookings/${r.id}`}>{r.reference}</Link> }, { head: t('nav.cars'), cell: (r) => `${r.car.brand} ${r.car.model}` }, { head: t('nav.store'), cell: (r) => r.store.name },
+      { head: tr('Customer'), cell: (r) => r.customer.fullName }, { head: t('common.total'), cell: (r) => (r.priceBreakdown ? Number(r.priceBreakdown.total).toFixed(3) : '') }, { head: t('common.status'), cell: (r) => <StatusBadge status={r.status} /> }, { head: t('common.from'), cell: (r) => dt(r.startAt) },
     ],
     payments: [
-      { head: 'Ref', cell: (r) => r.booking.reference }, { head: t('nav.store'), cell: (r) => r.booking.store.name }, { head: 'Method', cell: (r) => r.method }, { head: t('common.total'), cell: (r) => `${Number(r.amount).toFixed(3)} ${r.currency}` },
+      { head: tr('Ref'), cell: (r) => r.booking.reference }, { head: t('nav.store'), cell: (r) => r.booking.store.name }, { head: tr('Method'), cell: (r) => r.method }, { head: t('common.total'), cell: (r) => `${Number(r.amount).toFixed(3)} ${r.currency}` },
       { head: t('common.status'), cell: (r) => r.status }, { head: '', cell: (r) => (r.method === 'CLIQ' && r.status !== 'SUCCEEDED' && r.status !== 'CAPTURED' ? <button className="text-brand-700" onClick={() => call.mutate({ m: 'post', url: `/admin/payments/${r.id}/confirm-cliq` })}>{t('common.confirm')} CliQ</button> : null) },
     ],
     disputes: [
-      { head: 'Booking', cell: (r) => r.booking?.reference ?? r.bookingId }, { head: 'Reason', cell: (r) => r.reason }, { head: t('common.status'), cell: (r) => r.status }, { head: t('common.from'), cell: (r) => dt(r.createdAt) },
+      { head: tr('Booking'), cell: (r) => r.booking?.reference ?? r.bookingId }, { head: tr('Reason'), cell: (r) => r.reason }, { head: t('common.status'), cell: (r) => r.status }, { head: t('common.from'), cell: (r) => dt(r.createdAt) },
       { head: '', cell: (r) => (r.status !== 'RESOLVED' ? <button className="text-brand-600" onClick={() => setDispute(r)}>{t('admin.resolve')}</button> : null) },
     ],
     audit: [
-      { head: 'When', cell: (r) => dt(r.createdAt) }, { head: 'Actor', cell: (r) => r.actor?.fullName ?? '—' }, { head: 'Action', cell: (r) => r.action }, { head: 'Entity', cell: (r) => `${r.entity} ${r.entityId ?? ''}` }, { head: 'IP', cell: (r) => r.ip ?? '' },
+      { head: tr('When'), cell: (r) => dt(r.createdAt) }, { head: tr('Actor'), cell: (r) => r.actor?.fullName ?? '—' }, { head: tr('Action'), cell: (r) => r.action }, { head: tr('Entity'), cell: (r) => `${r.entity} ${r.entityId ?? ''}` }, { head: tr('IP'), cell: (r) => r.ip ?? '' },
     ],
   };
   return (
@@ -71,8 +72,8 @@ export default function Lists() {
       <Modal open={!!dispute} onClose={() => setDispute(null)} title={t('admin.resolve')}>
         <div className="space-y-3">
           <p className="text-sm">{dispute?.reason}</p>
-          <Field label="Resolution"><textarea className="input" rows={3} value={res.resolution} onChange={(e) => setRes({ ...res, resolution: e.target.value })} /></Field>
-          <Field label="Outcome"><select className="input" value={res.outcome} onChange={(e) => setRes({ ...res, outcome: e.target.value })}><option>COMPLETED</option><option>CANCELLED</option></select></Field>
+          <Field label={tr("Resolution")}><textarea className="input" rows={3} value={res.resolution} onChange={(e) => setRes({ ...res, resolution: e.target.value })} /></Field>
+          <Field label={tr("Outcome")}><select className="input" value={res.outcome} onChange={(e) => setRes({ ...res, outcome: e.target.value })}><option>{tr("COMPLETED")}</option><option>{tr("CANCELLED")}</option></select></Field>
           <Field label={`${t('common.deposit')} deduction`}><input className="input" type="number" step="0.001" value={res.depositDeduction} onChange={(e) => setRes({ ...res, depositDeduction: e.target.value })} /></Field>
           <Field label={`${t('admin.refund')} (JOD)`}><input className="input" type="number" step="0.001" value={res.refundAmount} onChange={(e) => setRes({ ...res, refundAmount: e.target.value })} /></Field>
           <button className="btn-primary w-full" disabled={res.resolution.length < 5} onClick={() => resolve.mutate()}>{t('common.confirm')}</button>

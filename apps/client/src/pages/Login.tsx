@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { ErrorBox, Field } from '../components/ui';
 import AuthShell, { IconInput } from '../components/AuthShell';
+import { tr } from '../lib/tr';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export default function Login() {
             <Field label={t('auth.identifier')}><IconInput icon="✉️" value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" required /></Field>
             <Field label={t('auth.password')}>
               <IconInput icon="🔒" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required
-                trailing={<button type="button" onClick={() => setShow(!show)} className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-600" aria-label="toggle password">{show ? t('auth.hide', { defaultValue: 'Hide' }) : t('auth.show', { defaultValue: 'Show' })}</button>} />
+                trailing={<button type="button" onClick={() => setShow(!show)} className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-600" aria-label={tr("toggle password")}>{show ? t('auth.hide', { defaultValue: 'Hide' }) : t('auth.show', { defaultValue: 'Show' })}</button>} />
             </Field>
           </>
         ) : (
@@ -74,11 +75,11 @@ export default function Login() {
 
       {import.meta.env.DEV && (
         <div className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500 dark:border-slate-600">
-          <div className="mb-2 font-semibold">Demo accounts (dev only)</div>
+          <div className="mb-2 font-semibold">{tr("Demo accounts (dev only)")}</div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="badge" onClick={() => fill('customer@rentgo.local', 'Demo12345!')}>Customer</button>
-            <button type="button" className="badge" onClick={() => fill('owner@rentgo.local', 'Demo12345!')}>Owner</button>
-            <button type="button" className="badge" onClick={() => fill('admin@rentgo.local', 'Admin12345!')}>Admin</button>
+            <button type="button" className="badge" onClick={() => fill('customer@rentgo.local', 'Demo12345!')}>{tr("Customer")}</button>
+            <button type="button" className="badge" onClick={() => fill('owner@rentgo.local', 'Demo12345!')}>{tr("Owner")}</button>
+            <button type="button" className="badge" onClick={() => fill('admin@rentgo.local', 'Admin12345!')}>{tr("Admin")}</button>
           </div>
         </div>
       )}

@@ -8,6 +8,7 @@ import { ErrorBox, Field, Modal, Spinner, StatusBadge } from '../../components/u
 import Photos from '../../components/Photos';
 import TrackingPanel from '../../components/TrackingPanel';
 import { Ico, ArrowForward } from '../../components/Icon';
+import { tr } from '../../lib/tr';
 
 const openUrl = async (path: string) => { const r = await api.get(path); const u = r.data.url ?? r.data.pdfUrl; if (u) window.open(u, '_blank'); };
 
@@ -59,7 +60,7 @@ export default function BookingDetail() {
           {Number(pb.taxAmount) > 0 && <div className="flex justify-between"><span>{t('common.tax')}</span><span>{jod(pb.taxAmount)}</span></div>}
           <div className="flex justify-between font-bold"><span>{t('common.total')}</span><span>{jod(pb.total)}</span></div>
           <div className="flex justify-between text-slate-500"><span>{t('common.deposit')}</span><span>{jod(pb.depositAmount)}</span></div>
-          {isOwner && <div className="flex justify-between text-slate-500"><span>Platform fee {pb.platformFeePercent}%</span><span>-{jod(pb.platformFeeAmount)}</span></div>}
+          {isOwner && <div className="flex justify-between text-slate-500"><span>{tr("Platform fee")} {pb.platformFeePercent}%</span><span>-{jod(pb.platformFeeAmount)}</span></div>}
         </div>
       )}
 
@@ -71,7 +72,7 @@ export default function BookingDetail() {
         ))}
         {b.contract && <button className="btn-ghost" onClick={() => void openUrl(`/bookings/${id}/contract/pdf`)}>{t('booking.contractPdf')}</button>}
         {b.payments?.some((p: any) => p.status === 'SUCCEEDED' || p.status === 'CAPTURED') && <button className="btn-ghost" onClick={() => void openUrl(`/bookings/${id}/receipt`)}>{t('booking.receipt')}</button>}
-        <button className="btn-ghost" onClick={() => chat.mutate()} aria-label="Chat"><Ico e="💬" className="h-4 w-4" /></button>
+        <button className="btn-ghost" onClick={() => chat.mutate()} aria-label={tr("Chat")}><Ico e="💬" className="h-4 w-4" /></button>
         {['COMPLETED'].includes(b.status) && isCustomer && <button className="btn-ghost" onClick={() => setModal('review')}>{t('booking.review')}</button>}
         {['ACTIVE', 'RETURNED', 'COMPLETED'].includes(b.status) && !b.dispute && <button className="btn-ghost" onClick={() => setModal('dispute')}>{t('booking.dispute')}</button>}
       </div>
@@ -80,7 +81,7 @@ export default function BookingDetail() {
       {['ACTIVE', 'RETURNED', 'COMPLETED', 'DISPUTED'].includes(b.status) && <Photos bookingId={b.id} phase="RETURN" who={who} canShoot={b.status === 'ACTIVE' && (isCustomer || isOwner)} />}
       {['ACTIVE', 'RETURNED', 'COMPLETED'].includes(b.status) && <TrackingPanel bookingId={b.id} sender={isCustomer} active={b.status === 'ACTIVE'} />}
 
-      {b.dispute && <div className="card border-red-300 text-sm"><b>Dispute:</b> {b.dispute.reason} — {b.dispute.status}</div>}
+      {b.dispute && <div className="card border-red-300 text-sm"><b>{tr("Dispute:")}</b> {b.dispute.reason} — {b.dispute.status}</div>}
 
       <div className="card">
         <h3 className="mb-2 font-semibold">{t('booking.timeline')}</h3>
@@ -101,7 +102,7 @@ export default function BookingDetail() {
       </Modal>
       <Modal open={modal === 'complete'} onClose={() => setModal(null)} title={`${t('common.deposit')} — ${jod(pb?.depositAmount)}`}>
         <div className="space-y-3">
-          <Field label="Deduction (JOD)"><input className="input" type="number" min={0} max={Number(pb?.depositAmount ?? 0)} step="0.001" value={deduction} onChange={(e) => setDeduction(e.target.value)} /></Field>
+          <Field label={tr("Deduction (JOD)")}><input className="input" type="number" min={0} max={Number(pb?.depositAmount ?? 0)} step="0.001" value={deduction} onChange={(e) => setDeduction(e.target.value)} /></Field>
           <button className="btn-primary w-full" onClick={() => move.mutate({ to: 'COMPLETED', depositDeduction: Number(deduction) })}>{t('common.confirm')}</button>
         </div>
       </Modal>

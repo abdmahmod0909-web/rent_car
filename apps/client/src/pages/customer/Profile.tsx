@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { ErrorBox, Field, Spinner } from '../../components/ui';
+import { tr } from '../../lib/tr';
 
 export function ProfileForm({ onSaved }: { onSaved?: () => void }) {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export default function Profile() {
     <div className="mx-auto max-w-lg space-y-4">
       <h1 className="text-xl font-bold">{me.data.fullName}</h1>
       <p className="text-sm text-slate-500">{me.data.email} {me.data.phone}</p>
-      {p && <div className="card space-y-1 text-sm"><div>ID: {p.nationalIdMasked}</div><div>Licence: {p.licenseNumberMasked}</div><div>{p.verified ? '✓ Verified' : 'Pending verification'}</div></div>}
+      {p && <div className="card space-y-1 text-sm"><div>{tr("ID")}: {p.nationalIdMasked}</div><div>{tr("Licence")}: {p.licenseNumberMasked}</div><div>{p.verified ? `✓ ${tr("Verified")}` : tr("Pending verification")}</div></div>}
       <div className="card"><ProfileForm onSaved={() => void qc.invalidateQueries({ queryKey: ['me'] })} /></div>
     </div>
   );

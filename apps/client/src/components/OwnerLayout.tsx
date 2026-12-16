@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import SidebarLayout, { NavGroup } from './SidebarLayout';
 import { StatusBadge } from './ui';
+import { tr } from '../lib/tr';
 
 export default function OwnerLayout() {
   const { t } = useTranslation();
@@ -10,10 +11,10 @@ export default function OwnerLayout() {
   const unread = useQuery({ queryKey: ['conversations-unread'], queryFn: async () => ((await api.get('/conversations')).data as any[]).reduce((s, c) => s + (c.unread ?? 0), 0), refetchInterval: 30_000 });
   const d = dash.data;
   const groups: NavGroup[] = [
-    { title: 'Overview', items: [['/owner', '📊', t('nav.dashboard')], ['/owner/stats', '📈', 'Statistics']] },
-    { title: 'Business', items: [['/owner/orders', '📋', t('nav.orders'), d?.pendingApprovals], ['/owner/cars', '🚗', t('nav.cars')], ['/owner/cars?tab=discounts', '🏷️', t('nav.discounts')], ['/owner/map', '🗺️', t('nav.map'), d?.activeRentals?.length]] },
-    { title: 'Customers', items: [['/owner/chat', '💬', t('nav.messages'), unread.data]] },
-    { title: 'Settings', items: [['/owner/store', '🏪', t('nav.store')]] },
+    { title: tr('Overview'), items: [['/owner', '📊', t('nav.dashboard')], ['/owner/stats', '📈', tr('Statistics')]] },
+    { title: tr('Business'), items: [['/owner/orders', '📋', t('nav.orders'), d?.pendingApprovals], ['/owner/cars', '🚗', t('nav.cars')], ['/owner/cars?tab=discounts', '🏷️', t('nav.discounts')], ['/owner/map', '🗺️', t('nav.map'), d?.activeRentals?.length]] },
+    { title: tr('Customers'), items: [['/owner/chat', '💬', t('nav.messages'), unread.data]] },
+    { title: tr('Settings'), items: [['/owner/store', '🏪', t('nav.store')]] },
   ];
   const header = d && (
     <div className="mb-4 rounded-xl bg-brand-50 p-3 dark:bg-slate-800">

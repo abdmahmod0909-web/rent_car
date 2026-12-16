@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Ico, ChevronBack, ChevronForward } from './Icon';
+import { tr } from '../lib/tr';
 
 export interface NavGroup { title: string; items: [to: string, icon: string, label: string, badge?: number][] }
 
@@ -18,7 +19,7 @@ export default function SidebarLayout({ groups, exact, header }: { groups: NavGr
     <div className="container-x py-6">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <aside className={`card hidden shrink-0 p-3 transition-[width] duration-base md:sticky md:top-20 md:block md:max-h-[calc(100vh-6rem)] md:overflow-y-auto ${collapsed ? 'w-[4.25rem]' : 'w-64'}`}>
-          <button onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="mb-2 ms-auto flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <button onClick={toggle} aria-label={collapsed ? tr('Expand sidebar') : tr('Collapse sidebar')} className="mb-2 ms-auto flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
             {collapsed ? <ChevronForward className="h-4 w-4" /> : <ChevronBack className="h-4 w-4" />}
           </button>
           {!collapsed && header}
@@ -37,7 +38,7 @@ export default function SidebarLayout({ groups, exact, header }: { groups: NavGr
             </div>
           ))}
         </aside>
-        <nav aria-label={t('nav.menu', { defaultValue: 'Menu' })} className="card flex gap-1.5 overflow-x-auto p-1.5 md:hidden">
+        <nav aria-label={tr('Menu')} className="card flex gap-1.5 overflow-x-auto p-1.5 md:hidden">
           {all.map(([to, icon, label, n]) => (
             <NavLink key={to} to={to} end={to === exact} className={({ isActive }) => `flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium ${isActive ? 'bg-brand-600 text-white' : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'}`}><Ico e={icon} className="h-4 w-4" />{label}{!!n && <b className="ms-0.5 rounded-full bg-red-500 px-1.5 text-[10px] text-white">{n}</b>}</NavLink>
           ))}

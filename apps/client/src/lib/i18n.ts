@@ -2,10 +2,12 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from '../locales/en.json';
 import ar from '../locales/ar.json';
+import arDict from '../locales/ar-dict.json';
 import { useUi } from '../store/ui';
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, ar: { translation: ar } },
+  resources: { en: { translation: en }, ar: { translation: ar, dict: arDict } },
+  ns: ['translation', 'dict'],
   lng: useUi.getState().lang,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

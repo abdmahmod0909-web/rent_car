@@ -5,6 +5,7 @@ import { api, errMsg } from '../lib/api';
 import { captureLivePhoto, currentPosition, isNative } from '../lib/platform';
 import { ErrorBox } from './ui';
 import { Ico } from './Icon';
+import { tr } from '../lib/tr';
 
 const ANGLES = ['FRONT', 'BACK', 'LEFT', 'RIGHT', 'INTERIOR'] as const;
 
@@ -47,7 +48,7 @@ export default function Photos({ bookingId, phase, canShoot, who }: { bookingId:
       {!!err && <ErrorBox error={err} />}
       {canShoot && <>
         <p className="text-xs text-slate-500">{t('photos.liveOnly')}</p>
-        {!isNative() && (cam ? <video ref={video} playsInline muted className="w-full rounded-lg bg-black" /> : <button className="btn-ghost" onClick={() => setCam(true)} aria-label="Camera"><Ico e="📷" className="h-4 w-4" /></button>)}
+        {!isNative() && (cam ? <video ref={video} playsInline muted className="w-full rounded-lg bg-black" /> : <button className="btn-ghost" onClick={() => setCam(true)} aria-label={tr("Camera")}><Ico e="📷" className="h-4 w-4" /></button>)}
       </>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {ANGLES.map((a) => (

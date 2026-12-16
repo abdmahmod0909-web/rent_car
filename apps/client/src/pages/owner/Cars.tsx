@@ -7,6 +7,7 @@ import { api } from '../../lib/api';
 import { Empty, ErrorBox, Field, Modal, Spinner, StatusBadge, Table } from '../../components/ui';
 import { PriceTag } from '../customer/Browse';
 import { Ico } from '../../components/Icon';
+import { tr } from '../../lib/tr';
 
 const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()), color: '', plateNumber: '', transmission: 'AUTOMATIC', fuelType: 'PETROL', seats: '5', category: '', mileagePolicy: '', insuranceInfo: '', depositAmount: '', features: '', perDay: '', perWeek: '', perMonth: '', deliveryAllowed: true, status: 'AVAILABLE', allowedAreaIds: [] as string[], discountIds: [] as string[] };
 
@@ -85,21 +86,21 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
     <Modal open onClose={onClose} title={t('owner.carForm')}>
       <form className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {!!err && <div className="col-span-2"><ErrorBox error={err} /></div>}
-        <Field label="Brand"><input className="input" value={f.brand} onChange={set('brand')} required /></Field>
-        <Field label="Model"><input className="input" value={f.model} onChange={set('model')} required /></Field>
-        <Field label="Year"><input className="input" type="number" value={f.year} onChange={set('year')} required /></Field>
-        <Field label="Color"><input className="input" value={f.color} onChange={set('color')} required /></Field>
-        <Field label="Plate"><input className="input" value={f.plateNumber} onChange={set('plateNumber')} required /></Field>
-        <Field label="Category"><input className="input" value={f.category} onChange={set('category')} placeholder="economy, suv…" /></Field>
-        <Field label={t('browse.transmission')}><select className="input" value={f.transmission} onChange={set('transmission')}><option>AUTOMATIC</option><option>MANUAL</option></select></Field>
+        <Field label={tr("Brand")}><input className="input" value={f.brand} onChange={set('brand')} required /></Field>
+        <Field label={tr("Model")}><input className="input" value={f.model} onChange={set('model')} required /></Field>
+        <Field label={tr("Year")}><input className="input" type="number" value={f.year} onChange={set('year')} required /></Field>
+        <Field label={tr("Color")}><input className="input" value={f.color} onChange={set('color')} required /></Field>
+        <Field label={tr("Plate")}><input className="input" value={f.plateNumber} onChange={set('plateNumber')} required /></Field>
+        <Field label={tr("Category")}><input className="input" value={f.category} onChange={set('category')} placeholder={tr("economy, suv…")} /></Field>
+        <Field label={t('browse.transmission')}><select className="input" value={f.transmission} onChange={set('transmission')}><option>{tr("AUTOMATIC")}</option><option>{tr("MANUAL")}</option></select></Field>
         <Field label={t('browse.fuel')}><select className="input" value={f.fuelType} onChange={set('fuelType')}>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x}>{x}</option>)}</select></Field>
         <Field label={t('browse.seats')}><input className="input" type="number" value={f.seats} onChange={set('seats')} /></Field>
-        <Field label={t('common.status')}><select className="input" value={f.status} onChange={set('status')}><option>AVAILABLE</option><option>MAINTENANCE</option></select></Field>
+        <Field label={t('common.status')}><select className="input" value={f.status} onChange={set('status')}><option>{tr("AVAILABLE")}</option><option>{tr("MAINTENANCE")}</option></select></Field>
         <Field label={`${t('common.price')} / ${t('common.day')}`}><input className="input" type="number" step="0.001" value={f.perDay} onChange={set('perDay')} required /></Field>
         <Field label={`${t('common.price')} / ${t('common.week')}`}><input className="input" type="number" step="0.001" value={f.perWeek} onChange={set('perWeek')} /></Field>
         <Field label={`${t('common.price')} / ${t('common.month')}`}><input className="input" type="number" step="0.001" value={f.perMonth} onChange={set('perMonth')} /></Field>
         <Field label={t('common.deposit')}><input className="input" type="number" step="0.001" value={f.depositAmount} onChange={set('depositAmount')} /></Field>
-        <div className="col-span-2"><Field label={t('car.features')}><input className="input" value={f.features} onChange={set('features')} placeholder="A/C, Bluetooth" /></Field></div>
+        <div className="col-span-2"><Field label={t('car.features')}><input className="input" value={f.features} onChange={set('features')} placeholder={tr("A/C, Bluetooth")} /></Field></div>
         <div className="col-span-2"><Field label={t('car.mileage')}><input className="input" value={f.mileagePolicy} onChange={set('mileagePolicy')} /></Field></div>
         <div className="col-span-2"><Field label={t('car.insurance')}><input className="input" value={f.insuranceInfo} onChange={set('insuranceInfo')} /></Field></div>
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.deliveryAllowed} onChange={set('deliveryAllowed')} />{t('owner.deliveryEnabled')}</label>
@@ -114,7 +115,7 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
           </div></fieldset>
 
         {!isNew && <div className="col-span-2 flex gap-2 overflow-x-auto">{car.images?.map((i: any) => <div key={i.id} className="relative"><img src={i.url} className="h-16 w-24 rounded object-cover" alt="" /><button type="button" className="absolute end-0 top-0 rounded bg-black/60 px-1 text-white" onClick={() => delImg.mutate(i.id)}>×</button></div>)}</div>}
-        <div className="col-span-2"><Field label="Images"><FileInput multiple accept="image/*" icon="🖼️" hint="JPG / PNG / WebP — first image is the cover" onFiles={setFiles} /></Field></div>
+        <div className="col-span-2"><Field label={tr("Images")}><FileInput multiple accept="image/*" icon="🖼️" hint={tr("JPG / PNG / WebP — first image is the cover")} onFiles={setFiles} /></Field></div>
 
         <button className="btn-primary" disabled={save.isPending}>{t('common.save')}</button>
         {!isNew ? <button type="button" className="btn-danger" onClick={() => confirm(t('common.delete') + '?') && remove.mutate()}>{t('common.delete')}</button> : <span />}
@@ -144,15 +145,15 @@ function DiscountModal({ open, onClose, onCreated, discount }: { open: boolean; 
       <div className="grid grid-cols-2 gap-3">
         {!!err && <div className="col-span-2"><ErrorBox error={err} /></div>}
         <div className="col-span-2"><Field label={t('common.name')}><input className="input" value={f.name} onChange={set('name')} /></Field></div>
-        <Field label="Type"><select className="input" value={f.type} onChange={set('type')}><option value="PERCENTAGE">%</option><option value="FIXED">JOD</option></select></Field>
-        <Field label="Value"><input className="input" type="number" step="0.001" value={f.value} onChange={set('value')} /></Field>
+        <Field label={tr("Type")}><select className="input" value={f.type} onChange={set('type')}><option value="PERCENTAGE">%</option><option value="FIXED">JOD</option></select></Field>
+        <Field label={tr("Value")}><input className="input" type="number" step="0.001" value={f.value} onChange={set('value')} /></Field>
         <Field label={t('common.from')}><input className="input" type="date" value={f.startsAt} onChange={set('startsAt')} /></Field>
         <Field label={t('common.to')}><input className="input" type="date" value={f.endsAt} onChange={set('endsAt')} /></Field>
-        <Field label="Min days"><input className="input" type="number" min={1} value={f.minDays} onChange={set('minDays')} /></Field>
-        <Field label="Applies to"><select className="input" value={f.appliesTo} onChange={set('appliesTo')}>{['ALL', 'DAY', 'WEEK', 'MONTH'].map((x) => <option key={x}>{x}</option>)}</select></Field>
+        <Field label={tr("Min days")}><input className="input" type="number" min={1} value={f.minDays} onChange={set('minDays')} /></Field>
+        <Field label={tr("Applies to")}><select className="input" value={f.appliesTo} onChange={set('appliesTo')}>{['ALL', 'DAY', 'WEEK', 'MONTH'].map((x) => <option key={x}>{x}</option>)}</select></Field>
         <div className="col-span-2"><Field label={t('car.promo')}><input className="input" value={f.promoCode} onChange={set('promoCode')} /></Field></div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.stackable} onChange={set('stackable')} />Stackable</label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={set('active')} />Active</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.stackable} onChange={set('stackable')} />{tr("Stackable")}</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={set('active')} />{tr("Active")}</label>
         <button className="btn-primary col-span-2" disabled={!f.name || !f.value || !f.endsAt || save.isPending} onClick={() => save.mutate()}>{t('common.save')}</button>
       </div>
     </Modal>
@@ -171,8 +172,8 @@ function DiscountsTab() {
       {q.isLoading && <Spinner />}
       <Table rows={q.data ?? []} cols={[
         { head: t('common.name'), cell: (d) => d.name },
-        { head: 'Value', cell: (d) => (d.type === 'PERCENTAGE' ? `${Number(d.value)}%` : `${Number(d.value).toFixed(3)} JOD`) },
-        { head: 'Period', cell: (d) => `${new Date(d.startsAt).toLocaleDateString()} → ${new Date(d.endsAt).toLocaleDateString()}` },
+        { head: tr('Value'), cell: (d) => (d.type === 'PERCENTAGE' ? `${Number(d.value)}%` : `${Number(d.value).toFixed(3)} JOD`) },
+        { head: tr('Period'), cell: (d) => `${new Date(d.startsAt).toLocaleDateString()} → ${new Date(d.endsAt).toLocaleDateString()}` },
         { head: t('car.promo'), cell: (d) => d.promoCode ?? '—' },
         { head: t('common.actions'), cell: (d) => <span className="flex gap-2"><button className="text-brand-600" onClick={() => setEdit(d)}>{t('common.edit')}</button><button className="text-red-600" onClick={() => del.mutate(d.id)}>{t('common.delete')}</button></span> },
       ]} />

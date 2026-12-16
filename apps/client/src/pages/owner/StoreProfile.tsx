@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { ErrorBox, Field, Spinner, StatusBadge } from '../../components/ui';
+import { tr } from '../../lib/tr';
 
 const blank = { name: '', description: '', phone: '', city: '', address: '', lat: '', lng: '', commercialRegNumber: '', taxEnabled: false, taxPercent: '0', allowCashOnPickup: false, contractSource: 'PLATFORM_DEFAULT', contractTemplateHtml: '' };
 
@@ -53,10 +54,10 @@ export default function StoreProfile() {
         <Field label={t('common.phone')}><input className="input" value={f.phone} onChange={set('phone')} required placeholder="+9626…" /></Field>
         <Field label={t('common.city')}><input className="input" value={f.city} onChange={set('city')} required /></Field>
         <Field label="CR #"><input className="input" value={f.commercialRegNumber} onChange={set('commercialRegNumber')} required /></Field>
-        <div className="sm:col-span-2"><Field label="Address"><input className="input" value={f.address} onChange={set('address')} required /></Field></div>
-        <Field label="lat"><input className="input" value={f.lat} onChange={set('lat')} required /></Field>
-        <Field label="lng"><input className="input" value={f.lng} onChange={set('lng')} required /></Field>
-        <div className="sm:col-span-2"><Field label="Description"><textarea className="input" rows={3} value={f.description} onChange={set('description')} /></Field></div>
+        <div className="sm:col-span-2"><Field label={tr("Address")}><input className="input" value={f.address} onChange={set('address')} required /></Field></div>
+        <Field label={tr("Latitude")}><input className="input" value={f.lat} onChange={set('lat')} required /></Field>
+        <Field label={tr("Longitude")}><input className="input" value={f.lng} onChange={set('lng')} required /></Field>
+        <div className="sm:col-span-2"><Field label={tr("Description")}><textarea className="input" rows={3} value={f.description} onChange={set('description')} /></Field></div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.taxEnabled} onChange={set('taxEnabled')} />{t('owner.taxEnabled')}</label>
         {f.taxEnabled && <Field label={t('owner.taxPercent')}><input className="input" type="number" step="0.01" value={f.taxPercent} onChange={set('taxPercent')} /></Field>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.allowCashOnPickup} onChange={set('allowCashOnPickup')} />{t('owner.cashOnPickup')}</label>
@@ -66,8 +67,8 @@ export default function StoreProfile() {
       </form>
       {exists && <>
         <div className="card space-y-3">
-          <Field label="Logo"><FileInput accept="image/*" icon="🏷️" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'logo', file: f[0] })} /></Field>
-          <Field label="Commercial register / licence"><FileInput accept="image/*,application/pdf" icon="📑" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'documents', file: f[0] })} /></Field>
+          <Field label={tr("Logo")}><FileInput accept="image/*" icon="🏷️" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'logo', file: f[0] })} /></Field>
+          <Field label={tr("Commercial register / licence")}><FileInput accept="image/*,application/pdf" icon="📑" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'documents', file: f[0] })} /></Field>
           {f.contractSource === 'STORE_PDF' && <Field label={t('owner.usePdf')}><FileInput accept="application/pdf" icon="📄" busy={upload.isPending} resetAfter onFiles={(f) => f[0] && upload.mutate({ path: 'contract-pdf', file: f[0] })} /></Field>}
           <ul className="text-sm">{q.data.documents.map((d: any) => <li key={d.id}><a className="text-brand-600 underline" href={d.url} target="_blank" rel="noreferrer">{d.type}</a></li>)}</ul>
         </div>
@@ -75,8 +76,8 @@ export default function StoreProfile() {
           <h3 className="font-semibold sm:col-span-2">{t('nav.delivery')}</h3>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={dl.enabled} onChange={(e) => setDl({ ...dl, enabled: e.target.checked })} />{t('owner.deliveryEnabled')}</label>
           <Field label={t('owner.feeType')}><select className="input" value={dl.feeType} onChange={(e) => setDl({ ...dl, feeType: e.target.value })}><option value="FREE">{t('owner.free')}</option><option value="FIXED">{t('owner.fixed')}</option><option value="PER_KM">{t('owner.perKm')}</option></select></Field>
-          {dl.feeType === 'FIXED' && <Field label="JOD"><input className="input" type="number" step="0.001" value={dl.fixedFee} onChange={(e) => setDl({ ...dl, fixedFee: e.target.value })} /></Field>}
-          {dl.feeType === 'PER_KM' && <Field label="JOD / km"><input className="input" type="number" step="0.001" value={dl.perKmFee} onChange={(e) => setDl({ ...dl, perKmFee: e.target.value })} /></Field>}
+          {dl.feeType === 'FIXED' && <Field label={tr("JOD")}><input className="input" type="number" step="0.001" value={dl.fixedFee} onChange={(e) => setDl({ ...dl, fixedFee: e.target.value })} /></Field>}
+          {dl.feeType === 'PER_KM' && <Field label={tr("JOD / km")}><input className="input" type="number" step="0.001" value={dl.perKmFee} onChange={(e) => setDl({ ...dl, perKmFee: e.target.value })} /></Field>}
           <Field label={t('owner.maxRadius')}><input className="input" type="number" value={dl.maxRadiusKm} onChange={(e) => setDl({ ...dl, maxRadiusKm: e.target.value })} /></Field>
           <button className="btn-primary sm:col-span-2" disabled={saveDelivery.isPending} onClick={() => saveDelivery.mutate()}>{t('common.save')}</button>
         </div>

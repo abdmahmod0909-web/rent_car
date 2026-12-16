@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { ErrorBox, Field, Spinner, Table } from '../../components/ui';
+import { tr } from '../../lib/tr';
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -26,20 +27,20 @@ export default function Settings() {
     <div className="space-y-5">
       <h1 className="text-xl font-bold">{t('nav.settings')}</h1>
       <pre className="card overflow-x-auto text-xs">{JSON.stringify(settings.data, null, 2)}</pre>
-      <p className="text-xs text-slate-500">Platform fee, tracking interval and retention are set via server environment variables.</p>
+      <p className="text-xs text-slate-500">{tr("Platform fee, tracking interval and retention are set via server environment variables.")}</p>
       <h2 className="font-semibold">{t('admin.areas')}</h2>
       {!!err && <ErrorBox error={err} />}
       <Table rows={areas.data ?? []} cols={[
-        { head: 'EN', cell: (a) => a.nameEn }, { head: 'AR', cell: (a) => a.nameAr }, { head: 'Type', cell: (a) => a.type }, { head: 'Active', cell: (a) => (a.active ? '✓' : '—') },
+        { head: tr('EN'), cell: (a) => a.nameEn }, { head: tr('AR'), cell: (a) => a.nameAr }, { head: tr('Type'), cell: (a) => tr(a.type) }, { head: tr('Active'), cell: (a) => (a.active ? '✓' : '—') },
         { head: '', cell: (a) => <button className="text-red-600" onClick={() => del.mutate(a.id)}>{t('common.delete')}</button> },
       ]} />
       <div className="card grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Field label="Name EN"><input className="input" value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} /></Field>
-        <Field label="Name AR"><input className="input" value={f.nameAr} onChange={(e) => setF({ ...f, nameAr: e.target.value })} /></Field>
-        <Field label="Center lat"><input className="input" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} /></Field>
-        <Field label="Center lng"><input className="input" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} /></Field>
-        <Field label="Radius km"><input className="input" value={f.radiusKm} onChange={(e) => setF({ ...f, radiusKm: e.target.value })} /></Field>
-        <div className="col-span-2 sm:col-span-4"><Field label="…or GeoJSON Polygon (city boundary)"><textarea className="input font-mono text-xs" rows={3} value={geo} onChange={(e) => setGeo(e.target.value)} placeholder='{"type":"Polygon","coordinates":[[[lng,lat],…]]}' /></Field></div>
+        <Field label={tr("Name EN")}><input className="input" value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} /></Field>
+        <Field label={tr("Name AR")}><input className="input" value={f.nameAr} onChange={(e) => setF({ ...f, nameAr: e.target.value })} /></Field>
+        <Field label={tr("Center lat")}><input className="input" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} /></Field>
+        <Field label={tr("Center lng")}><input className="input" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} /></Field>
+        <Field label={tr("Radius km")}><input className="input" value={f.radiusKm} onChange={(e) => setF({ ...f, radiusKm: e.target.value })} /></Field>
+        <div className="col-span-2 sm:col-span-4"><Field label={tr("…or GeoJSON Polygon (city boundary)")}><textarea className="input font-mono text-xs" rows={3} value={geo} onChange={(e) => setGeo(e.target.value)} placeholder='{"type":"Polygon","coordinates":[[[lng,lat],…]]}' /></Field></div>
         <button className="btn-primary col-span-2 sm:col-span-4" disabled={!f.nameEn || !f.nameAr || add.isPending} onClick={() => add.mutate()}>{t('common.add')}</button>
       </div>
     </div>

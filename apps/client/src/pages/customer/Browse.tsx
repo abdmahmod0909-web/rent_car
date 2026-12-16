@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api, jod } from '../../lib/api';
 import { Empty, ErrorBox, MapView, Pager, Spinner } from '../../components/ui';
 import { Ico } from '../../components/Icon';
+import { tr } from '../../lib/tr';
 
 export default function Browse() {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export default function Browse() {
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => set('from', e.target.value)} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => set('to', e.target.value)} />
         <input className="input" placeholder={t('browse.brand')} value={f.brand} onChange={(e) => set('brand', e.target.value)} />
-        <select className="input" value={f.transmission} onChange={(e) => set('transmission', e.target.value)}><option value="">{t('browse.transmission')}</option><option value="AUTOMATIC">Automatic</option><option value="MANUAL">Manual</option></select>
+        <select className="input" value={f.transmission} onChange={(e) => set('transmission', e.target.value)}><option value="">{t('browse.transmission')}</option><option value="AUTOMATIC">{tr("Automatic")}</option><option value="MANUAL">{tr("Manual")}</option></select>
         <select className="input" value={f.fuelType} onChange={(e) => set('fuelType', e.target.value)}><option value="">{t('browse.fuel')}</option>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x}>{x}</option>)}</select>
         <select className="input" value={f.sort} onChange={(e) => set('sort', e.target.value)}><option value="newest">{t('browse.newest')}</option><option value="price_asc">{t('browse.priceAsc')}</option><option value="price_desc">{t('browse.priceDesc')}</option></select>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.delivery} onChange={(e) => set('delivery', e.target.checked)} />{t('browse.deliveryOnly')}</label>

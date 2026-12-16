@@ -1,6 +1,7 @@
 import { DragEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Ico } from './Icon';
+import { tr } from '../lib/tr';
 
 const size = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const matches = (f: File, accept?: string) => {
@@ -90,7 +91,7 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
             <li key={`${f.name}-${i}`} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-800">
               {previews[i] ? <img src={previews[i]!} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-500/15"><Ico e="📄" className="h-5 w-5" /></span>}
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{f.name}</div><div className="text-xs text-slate-500">{size(f.size)}</div></div>
-              <button type="button" onClick={(e) => { e.stopPropagation(); remove(i); }} className="rounded-full p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="remove"><Ico e="✕" className="h-4 w-4" /></button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); remove(i); }} className="rounded-full p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label={tr("remove")}><Ico e="✕" className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>

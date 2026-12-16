@@ -6,6 +6,7 @@ import { errMsg } from '../lib/api';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Inbox, X } from 'lucide-react';
 import { ChevronBack, ChevronForward } from './Icon';
+import { tr } from '../lib/tr';
 
 // Leaflet's default marker icons break under bundlers; use a simple divIcon.
 const pin = L.divIcon({ className: '', html: '<div style="width:18px;height:18px;border-radius:50%;background:#0d9488;border:3px solid #fff;box-shadow:0 0 4px #0006"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
@@ -55,7 +56,7 @@ const COLORS: Record<string, string> = {
 };
 export function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
-  return <span className={`badge ${COLORS[status] ?? ''}`}>{t(`status.${status}`, { defaultValue: status })}</span>;
+  return <span className={`badge ${COLORS[status] ?? ''}`}>{t(`status.${status}`, { defaultValue: tr(status) })}</span>;
 }
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   useEffect(() => {
@@ -71,7 +72,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
           <motion.div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-zinc-200 bg-white p-5 shadow-pop dark:border-zinc-800 dark:bg-zinc-900 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
-            <div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold">{title}</h3><button className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" onClick={onClose} aria-label="close"><X className="h-4 w-4" /></button></div>
+            <div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold">{title}</h3><button className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800" onClick={onClose} aria-label={tr("close")}><X className="h-4 w-4" /></button></div>
             {children}
           </motion.div>
         </motion.div>
@@ -84,9 +85,9 @@ export function Pager({ page, total, pageSize, onPage }: { page: number; total: 
   if (pages <= 1) return null;
   return (
     <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-      <button className="btn-ghost" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous"><ChevronBack className="h-4 w-4" /></button>
+      <button className="btn-ghost" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={tr("Previous")}><ChevronBack className="h-4 w-4" /></button>
       <span>{page} / {pages}</span>
-      <button className="btn-ghost" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next"><ChevronForward className="h-4 w-4" /></button>
+      <button className="btn-ghost" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label={tr("Next")}><ChevronForward className="h-4 w-4" /></button>
     </div>
   );
 }
