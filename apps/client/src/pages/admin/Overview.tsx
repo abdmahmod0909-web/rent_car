@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Res
 import { api } from '../../lib/api';
 import { ErrorBox, Spinner, StatusBadge } from '../../components/ui';
 import { useAdminCounts } from '../../components/AdminLayout';
+import { Ico, ArrowForward } from '../../components/Icon';
 
 const COLORS = ['#2563eb', '#06b6d4', '#f59e0b', '#ef4444', '#64748b'];
 const money = (v: number) => `${Number(v ?? 0).toFixed(3)} JOD`;
@@ -14,12 +15,12 @@ const when = (s: string) => new Date(s).toLocaleString();
 function Widget({ title, to, children, className = '' }: { title: string; to?: string; children: ReactNode; className?: string }) {
   return (
     <div className={`card flex flex-col gap-3 ${className}`}>
-      <div className="flex items-center justify-between"><h3 className="font-semibold">{title}</h3>{to && <Link to={to} className="text-xs font-semibold text-brand-600">View all →</Link>}</div>
+      <div className="flex items-center justify-between"><h3 className="font-semibold">{title}</h3>{to && <Link to={to} className="text-xs font-semibold text-brand-600">View all <ArrowForward className="inline-block h-3.5 w-3.5" /></Link>}</div>
       {children}
     </div>
   );
 }
-const Empty = () => <p className="py-4 text-center text-xs text-slate-400">Nothing to show 🎉</p>;
+const Empty = () => <p className="py-4 text-center text-xs text-slate-400">Nothing to show </p>;
 const useList = (key: string, url: string, params: object) => useQuery({ queryKey: ['admin-w', key], queryFn: async () => (await api.get(url, { params: { pageSize: 5, ...params } })).data, refetchInterval: 60_000 });
 
 export default function Overview() {
@@ -41,7 +42,7 @@ export default function Overview() {
   if (counts.overview.error) return <ErrorBox error={counts.overview.error} />;
   const d = counts.overview.data;
   const kpi = (icon: string, l: string, v: string | number, sub?: string) => (
-    <div className="card flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-xl dark:bg-brand-900">{icon}</div><div><div className="text-xs text-slate-500">{l}</div><div className="text-lg font-bold">{v}</div>{sub && <div className="text-[11px] text-slate-400">{sub}</div>}</div></div>
+    <div className="card flex items-center gap-3"><div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700 sm:flex dark:bg-brand-500/15 dark:text-brand-100"><Ico e={icon} className="h-5 w-5" /></div><div><div className="text-xs text-slate-500">{l}</div><div className="text-lg font-bold">{v}</div>{sub && <div className="text-[11px] text-slate-400">{sub}</div>}</div></div>
   );
   const pie = (obj: Record<string, number>) => Object.entries(obj ?? {}).map(([name, value]) => ({ name, value }));
 
@@ -50,9 +51,9 @@ export default function Overview() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('admin.kpis')}</h1>
         <div className="flex gap-2 text-sm">
-          <Link to="/admin/stores" className="btn-ghost">🏪 {t('nav.stores')}{counts.stores > 0 && <b className="rounded-full bg-red-500 px-1.5 text-xs text-white">{counts.stores}</b>}</Link>
-          <Link to="/admin/disputes" className="btn-ghost">⚖️ {t('nav.disputes')}{counts.disputes > 0 && <b className="rounded-full bg-red-500 px-1.5 text-xs text-white">{counts.disputes}</b>}</Link>
-          <Link to="/admin/app-updates" className="btn-primary">📱 OTA</Link>
+          <Link to="/admin/stores" className="btn-ghost"><Ico e="🏪" className="h-4 w-4" /> {t('nav.stores')}{counts.stores > 0 && <b className="rounded-full bg-red-500 px-1.5 text-xs text-white">{counts.stores}</b>}</Link>
+          <Link to="/admin/disputes" className="btn-ghost"><Ico e="⚖️" className="h-4 w-4" /> {t('nav.disputes')}{counts.disputes > 0 && <b className="rounded-full bg-red-500 px-1.5 text-xs text-white">{counts.disputes}</b>}</Link>
+          <Link to="/admin/app-updates" className="btn-primary"><Ico e="📱" className="h-4 w-4" /> OTA</Link>
         </div>
       </div>
 

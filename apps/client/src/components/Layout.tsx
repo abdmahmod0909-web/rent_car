@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Bell, Globe, LogOut, Moon, Sun } from 'lucide-react';
+import { Ico } from './Icon';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -41,27 +44,38 @@ export default function Layout() {
     : role === 'PLATFORM_ADMIN' ? [] // admins navigate with the sidebar (AdminLayout)
     : [['/', t('nav.home')], ['/browse', t('nav.browse')], ...(user ? [['/bookings', t('nav.bookings')], ['/chat', t('nav.messages')], ['/profile', t('nav.profile')]] as [string, string][] : [])];
 
+  const icons: Record<string, string> = { '/': '🏢', '/browse': '🔍', '/bookings': '📋', '/chat': '💬', '/profile': '👤' };
+  const iconBtn = 'relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-600 transition duration-fast hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white';
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col">
-      <header className="hero sticky top-0 z-30 text-white shadow-lg">
-        <div className="container-x flex items-center gap-3 py-3">
-          <NavLink to="/" className="text-lg font-extrabold tracking-tight"><Logo size={34} /></NavLink>
-          <nav className="ms-4 hidden flex-1 gap-1 overflow-x-auto md:flex">
-            {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-white text-brand-700 font-semibold' : 'text-white/85 hover:bg-white/15'}`}>{label}</NavLink>)}
+      <header className="site-header sticky top-0 z-30">
+        <div className="container-x flex h-16 items-center gap-3">
+          <NavLink to="/" aria-label="Rentee" className="shrink-0"><Logo size={30} className="text-zinc-900 dark:text-white" /></NavLink>
+          <nav className="ms-6 hidden flex-1 items-center gap-1 md:flex">
+            {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition duration-fast ${isActive ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white' : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'}`}>{label}</NavLink>)}
           </nav>
-          <div className="ms-auto flex items-center gap-2 text-sm">
-            {user && <button className="relative" onClick={() => nav('/notifications')} aria-label="notifications">🔔{!!unread.data?.count && <span className="absolute -end-2 -top-2 rounded-full bg-red-600 px-1 text-[10px] text-white">{unread.data.count}</span>}</button>}
-            <button className="rounded-lg bg-white/15 px-2 py-1 hover:bg-white/25" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{t('common.language')}</button>
-            <button className="rounded-lg bg-white/15 px-2 py-1 hover:bg-white/25" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('common.dark')}>{theme === 'dark' ? '☀️' : '🌙'}</button>
-            {user ? <button className="rounded-lg bg-white/15 px-2 py-1 hover:bg-white/25" onClick={() => { logout(); closeSocket(); qc.clear(); nav('/'); }}>{t('nav.logout')}</button> : <NavLink to="/login" className="rounded-lg bg-white px-3 py-1 font-semibold text-brand-700">{t('nav.login')}</NavLink>}
+          <div className="ms-auto flex items-center gap-1 text-sm">
+            {user && <button className={iconBtn} onClick={() => nav('/notifications')} aria-label={t('nav.notifications', { defaultValue: 'Notifications' })}><Bell className="h-[18px] w-[18px]" />{!!unread.data?.count && <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{unread.data.count}</span>}</button>}
+            <button className={`${iconBtn} w-auto gap-1.5 px-2.5 text-xs font-medium`} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} aria-label="Language"><Globe className="h-4 w-4" />{t('common.language')}</button>
+            <button className={iconBtn} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('common.dark')}>{theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
+            {user
+              ? <button className={`${iconBtn} w-auto gap-1.5 px-2.5 text-xs font-medium`} onClick={() => { logout(); closeSocket(); qc.clear(); nav('/'); }}><LogOut className="h-4 w-4 rtl:-scale-x-100" /><span className="hidden sm:inline">{t('nav.logout')}</span></button>
+              : <NavLink to="/login" className="btn-primary ms-1 h-9 px-4">{t('nav.login')}</NavLink>}
           </div>
         </div>
       </header>
-      <main className={wide ? 'w-full flex-1' : 'container-x flex-1 py-5'}><Outlet /></main>
+      <main className={wide ? 'w-full flex-1' : 'container-x flex-1 py-6'}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={inShell ? "shell" : path} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }}><Outlet /></motion.div>
+        </AnimatePresence>
+      </main>
       <Footer />
-      <nav hidden={links.length === 0} className="fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-slate-700 dark:bg-slate-900 md:hidden">
-        {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `flex-1 whitespace-nowrap px-3 py-3 text-center text-xs ${isActive ? 'font-bold text-brand-600 border-t-2 border-brand-600' : 'text-slate-500'}`}>{label}</NavLink>)}
+      <nav hidden={links.length === 0} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-zinc-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/90 md:hidden">
+        {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition duration-fast ${isActive ? 'text-brand-600' : 'text-zinc-500'}`}><Ico e={icons[to] ?? '🏢'} className="h-5 w-5" />{label}</NavLink>)}
       </nav>
     </div>
+    </MotionConfig>
   );
 }

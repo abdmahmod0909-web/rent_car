@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { Empty, ErrorBox, Pager, Spinner, StatusBadge } from '../../components/ui';
+import { ArrowForward } from '../../components/Icon';
 
 export default function MyBookings({ store = false }: { store?: boolean }) {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function MyBookings({ store = false }: { store?: boolean }) {
       {q.data && !q.data.items.length && <Empty />}
       {q.data?.items.map((b: any) => (
         <Link key={b.id} to={store ? `/owner/orders/${b.id}` : `/bookings/${b.id}`} className="card flex items-center justify-between gap-3 hover:shadow-md">
-          <div><div className="font-semibold">{b.car.brand} {b.car.model}</div><div className="text-xs text-slate-500">{b.reference} · {new Date(b.startAt).toLocaleDateString()} → {new Date(b.endAt).toLocaleDateString()}{store && ` · ${b.customer.fullName}`}</div></div>
+          <div><div className="font-semibold">{b.car.brand} {b.car.model}</div><div className="text-xs text-slate-500">{b.reference} · {new Date(b.startAt).toLocaleDateString()} <ArrowForward className="inline-block h-3 w-3" /> {new Date(b.endAt).toLocaleDateString()}{store && ` · ${b.customer.fullName}`}</div></div>
           <div className="text-end"><StatusBadge status={b.status} /><div className="mt-1 text-sm font-medium">{b.priceBreakdown ? `${Number(b.priceBreakdown.total).toFixed(3)} ${b.priceBreakdown.currency}` : ''}</div></div>
         </Link>
       ))}

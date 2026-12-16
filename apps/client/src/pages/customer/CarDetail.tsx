@@ -6,6 +6,7 @@ import { api, errMsg, fils } from '../../lib/api';
 import { useAuth } from '../../store/auth';
 import { ErrorBox, Field, MapView, Spinner } from '../../components/ui';
 import { PriceTag } from './Browse';
+import { Ico } from '../../components/Icon';
 
 export default function CarDetail() {
   const { id } = useParams();
@@ -35,14 +36,14 @@ export default function CarDetail() {
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <div className="space-y-4">
-        {c.images.length ? <><img src={c.images[img]?.url} className="h-72 w-full rounded-xl object-cover sm:h-96" alt="" /><div className="flex gap-2 overflow-x-auto">{c.images.map((i: any, k: number) => <img key={i.id} src={i.url} onClick={() => setImg(k)} className={`h-16 w-24 cursor-pointer rounded object-cover ${k === img ? 'ring-2 ring-brand-600' : ''}`} alt="" />)}</div></> : <div className="flex h-72 items-center justify-center rounded-xl bg-slate-200 text-6xl dark:bg-slate-700">🚗</div>}
+        {c.images.length ? <><img src={c.images[img]?.url} className="h-72 w-full rounded-xl object-cover sm:h-96" alt="" /><div className="flex gap-2 overflow-x-auto">{c.images.map((i: any, k: number) => <img key={i.id} src={i.url} onClick={() => setImg(k)} className={`h-16 w-24 cursor-pointer rounded object-cover ${k === img ? 'ring-2 ring-brand-600' : ''}`} alt="" />)}</div></> : <div className="flex h-72 items-center justify-center rounded-xl bg-slate-200 text-slate-400 dark:bg-slate-700"><Ico e="🚗" className="h-14 w-14" /></div>}
         <h1 className="text-2xl font-bold">{c.brand} {c.model} <span className="text-base text-slate-500">{c.year}</span></h1>
         <div className="flex flex-wrap gap-2"><span className="badge">{c.transmission}</span><span className="badge">{c.fuelType}</span><span className="badge">{c.seats} {t('browse.seats')}</span><span className="badge">{c.color}</span>{c.category && <span className="badge">{c.category}</span>}</div>
         {!!c.features?.length && <section><h3 className="font-semibold">{t('car.features')}</h3><div className="mt-1 flex flex-wrap gap-2">{c.features.map((f: string) => <span key={f} className="badge">{f}</span>)}</div></section>}
         {c.mileagePolicy && <section><h3 className="font-semibold">{t('car.mileage')}</h3><p className="text-sm">{c.mileagePolicy}</p></section>}
         {c.insuranceInfo && <section><h3 className="font-semibold">{t('car.insurance')}</h3><p className="text-sm">{c.insuranceInfo}</p></section>}
         <section className="card">
-          <div className="font-semibold">{c.store.name} · ★ {c.store.ratingAvg?.toFixed?.(1)} ({c.store.ratingCount})</div>
+          <div className="font-semibold">{c.store.name} · <Ico e="★" className="inline-block h-3 w-3 fill-amber-400 text-amber-400" /> {c.store.ratingAvg?.toFixed?.(1)} ({c.store.ratingCount})</div>
           <div className="text-sm text-slate-500">{c.store.address}, {c.store.city}</div>
           <div className="mt-2"><MapView height={200} points={[{ id: c.store.id, lat: c.store.lat, lng: c.store.lng, label: c.store.name }]} /></div>
         </section>

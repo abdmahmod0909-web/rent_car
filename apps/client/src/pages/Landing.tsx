@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { PriceTag } from './customer/Browse';
 import HeroArt from '../components/HeroArt';
+import { Ico, ArrowForward } from '../components/Icon';
 
 const SERVICES: [string, string][] = [['💸', 'price'], ['🚚', 'deliv'], ['📝', 'contract'], ['💳', 'pay'], ['💬', 'chat'], ['📸', 'photos'], ['📍', 'track'], ['🌍', 'lang']];
 
@@ -27,11 +28,11 @@ export default function Landing() {
         <div className="absolute -bottom-24 -end-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="container-x relative grid items-center gap-8 md:grid-cols-2">
           <div className="space-y-5">
-            <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-sm font-semibold">✨ {t('landing.hero.badge')}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-sm font-medium backdrop-blur"><Ico e="✨" className="h-3.5 w-3.5" /> {t('landing.hero.badge')}</span>
             <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">{t('landing.hero.title')}</h1>
             <p className="max-w-lg text-lg text-white/85">{t('landing.hero.sub')}</p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/browse" className="rounded-xl bg-white px-6 py-3 font-bold text-brand-700 shadow-lg transition hover:-translate-y-0.5">{t('landing.hero.cta')} →</Link>
+              <Link to="/browse" className="rounded-xl bg-white px-6 py-3 font-bold text-brand-700 shadow-lg transition hover:-translate-y-0.5">{t('landing.hero.cta')} <ArrowForward className="ms-1 inline-block h-4 w-4" /></Link>
               {!user && <Link to="/register" className="rounded-xl border border-white/60 px-6 py-3 font-semibold hover:bg-white/15">{t('landing.hero.cta2')}</Link>}
             </div>
           </div>
@@ -47,13 +48,13 @@ export default function Landing() {
         <select className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}><option value="">{t('common.city')}</option>{areas.data?.map((a) => <option key={a.id} value={a.nameEn}>{a.nameEn}</option>)}</select>
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
-        <button className="btn-primary px-8">🔍 {t('landing.hero.search')}</button>
+        <button className="btn-primary h-10 px-8"><Ico e="🔍" className="h-4 w-4" /> {t('landing.hero.search')}</button>
       </form></div>
 
       {/* Stats (real numbers from the API where available) */}
       <section className="container-x grid grid-cols-2 gap-4 text-center md:grid-cols-4">
         {[[cars.data ? String(cars.data.total) : '–', t('landing.stats.cars')], [areas.data ? String(areas.data.length) : '–', t('landing.stats.stores')], ['🔒', t('landing.stats.secure')], ['💬', t('landing.stats.support')]].map(([v, l]) => (
-          <div key={l} className="card"><div className="text-3xl font-extrabold text-brand-600">{v}</div><div className="text-sm text-slate-500">{l}</div></div>
+          <div key={l} className="card"><div className="flex h-9 items-center justify-center text-3xl font-bold text-brand-600">{/^\p{Extended_Pictographic}/u.test(v) ? <Ico e={v} className="h-7 w-7" /> : v}</div><div className="text-sm text-slate-500">{l}</div></div>
         ))}
       </section>
 
@@ -76,7 +77,7 @@ export default function Landing() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map(([icon, k]) => (
             <div key={k} className="card space-y-2 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/20">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-2xl dark:bg-brand-900">{icon}</div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-100"><Ico e={icon} className="h-5 w-5" /></div>
               <h3 className="font-bold">{t(`landing.svc.${k}`)}</h3><p className="text-sm text-slate-600 dark:text-slate-300">{t(`landing.svc.${k}d`)}</p>
             </div>
           ))}
@@ -86,11 +87,11 @@ export default function Landing() {
       {/* Featured cars (real data) */}
       {!!cars.data?.items?.length && (
         <section className="container-x space-y-6">
-          <div className="flex items-end justify-between"><h2 className="text-3xl font-extrabold">{t('landing.feat.title')}</h2><Link to="/browse" className="font-semibold text-brand-600">{t('landing.feat.all')} →</Link></div>
+          <div className="flex items-end justify-between"><h2 className="text-3xl font-extrabold">{t('landing.feat.title')}</h2><Link to="/browse" className="font-semibold text-brand-600">{t('landing.feat.all')} <ArrowForward className="ms-1 inline-block h-4 w-4" /></Link></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cars.data.items.map((c: any) => (
               <Link key={c.id} to={`/cars/${c.id}`} className="card group block overflow-hidden p-0 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/20">
-                {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="hero flex h-44 items-center justify-center text-5xl">🚗</div>}
+                {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="hero flex h-44 items-center justify-center text-white/70"><Ico e="🚗" className="h-12 w-12" /></div>}
                 <div className="space-y-1 p-4"><div className="font-bold">{c.brand} {c.model} <span className="text-xs text-slate-500">{c.year}</span></div><div className="text-xs text-slate-500">{c.store.name} · {c.store.city}</div><PriceTag base={c.pricing?.pricePerDay} discounted={c.discountedPricing.perDay} suffix={t('browse.perDay')} /></div>
               </Link>
             ))}
@@ -104,8 +105,8 @@ export default function Landing() {
         <div className="hero-glow absolute inset-0" />
         <div className="relative grid items-center gap-6 md:grid-cols-2">
           <div className="space-y-3"><h2 className="text-3xl font-extrabold">{t('landing.own.title')}</h2><p className="text-white/85">{t('landing.own.sub')}</p>
-            {user?.role !== 'RENTAL_OWNER' && <Link to="/register" className="inline-block rounded-xl bg-white px-6 py-3 font-bold text-brand-700 shadow-lg">{t('landing.own.cta')} →</Link>}</div>
-          <ul className="space-y-2">{['b1', 'b2', 'b3', 'b4'].map((k) => <li key={k} className="flex items-center gap-3 rounded-xl bg-white/15 p-3"><span>✅</span>{t(`landing.own.${k}`)}</li>)}</ul>
+            {user?.role !== 'RENTAL_OWNER' && <Link to="/register" className="inline-block rounded-xl bg-white px-6 py-3 font-bold text-brand-700 shadow-lg">{t('landing.own.cta')} <ArrowForward className="ms-1 inline-block h-4 w-4" /></Link>}</div>
+          <ul className="space-y-2">{['b1', 'b2', 'b3', 'b4'].map((k) => <li key={k} className="flex items-center gap-3 rounded-xl bg-white/10 p-3"><Ico e="✅" className="h-5 w-5 shrink-0" />{t(`landing.own.${k}`)}</li>)}</ul>
         </div>
       </section>
       </div>

@@ -7,6 +7,7 @@ import { api, errMsg, jod } from '../../lib/api';
 import { ErrorBox, Field, Modal, Spinner, StatusBadge } from '../../components/ui';
 import Photos from '../../components/Photos';
 import TrackingPanel from '../../components/TrackingPanel';
+import { Ico, ArrowForward } from '../../components/Icon';
 
 const openUrl = async (path: string) => { const r = await api.get(path); const u = r.data.url ?? r.data.pdfUrl; if (u) window.open(u, '_blank'); };
 
@@ -48,7 +49,7 @@ export default function BookingDetail() {
         <StatusBadge status={b.status} />
       </div>
       {!!err && <ErrorBox error={err} />}
-      <div className="card text-sm">{new Date(b.startAt).toLocaleString()} → {new Date(b.endAt).toLocaleString()}{b.area && <div className="text-slate-500">📍 {b.area}</div>}</div>
+      <div className="card text-sm">{new Date(b.startAt).toLocaleString()} <ArrowForward className="inline-block h-3.5 w-3.5" /> {new Date(b.endAt).toLocaleString()}{b.area && <div className="flex items-center gap-1 text-slate-500"><Ico e="📍" className="h-3.5 w-3.5" /> {b.area}</div>}</div>
 
       {pb && (
         <div className="card space-y-1 text-sm">
@@ -70,7 +71,7 @@ export default function BookingDetail() {
         ))}
         {b.contract && <button className="btn-ghost" onClick={() => void openUrl(`/bookings/${id}/contract/pdf`)}>{t('booking.contractPdf')}</button>}
         {b.payments?.some((p: any) => p.status === 'SUCCEEDED' || p.status === 'CAPTURED') && <button className="btn-ghost" onClick={() => void openUrl(`/bookings/${id}/receipt`)}>{t('booking.receipt')}</button>}
-        <button className="btn-ghost" onClick={() => chat.mutate()}>💬</button>
+        <button className="btn-ghost" onClick={() => chat.mutate()} aria-label="Chat"><Ico e="💬" className="h-4 w-4" /></button>
         {['COMPLETED'].includes(b.status) && isCustomer && <button className="btn-ghost" onClick={() => setModal('review')}>{t('booking.review')}</button>}
         {['ACTIVE', 'RETURNED', 'COMPLETED'].includes(b.status) && !b.dispute && <button className="btn-ghost" onClick={() => setModal('dispute')}>{t('booking.dispute')}</button>}
       </div>

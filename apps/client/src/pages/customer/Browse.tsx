@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, jod } from '../../lib/api';
 import { Empty, ErrorBox, MapView, Pager, Spinner } from '../../components/ui';
+import { Ico } from '../../components/Icon';
 
 export default function Browse() {
   const { t } = useTranslation();
@@ -20,7 +21,7 @@ export default function Browse() {
       <section className="hero relative overflow-hidden rounded-3xl p-6 text-white sm:p-10">
         <div className="hero-glow absolute inset-0" />
         <div className="relative max-w-xl space-y-3">
-          <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">🚗 {t('app')}</span>
+          <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Ico e="🚗" className="h-3.5 w-3.5" /> {t('app')}</span>
           <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t('browse.title')}</h1>
           <p className="text-white/85">{t('browse.sub')}</p>
         </div>
@@ -59,10 +60,10 @@ function CarCard({ c }: { c: any }) {
   const { t } = useTranslation();
   return (
     <Link to={`/cars/${c.id}`} className="card group block overflow-hidden p-0 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/20">
-      {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="flex h-44 items-center justify-center bg-slate-200 text-4xl dark:bg-slate-700">🚗</div>}
+      {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="flex h-44 items-center justify-center bg-slate-200 text-slate-400 dark:bg-slate-700"><Ico e="🚗" className="h-10 w-10" /></div>}
       <div className="space-y-1 p-3">
         <div className="flex items-center justify-between"><h3 className="font-semibold">{c.brand} {c.model} <span className="text-xs text-slate-500">{c.year}</span></h3>{!!c.discounts?.length && <span className="badge bg-red-100 text-red-700">-</span>}</div>
-        <div className="text-xs text-slate-500">{c.store.name} · {c.store.city} · ★ {c.store.ratingAvg.toFixed(1)}</div>
+        <div className="text-xs text-slate-500">{c.store.name} · {c.store.city} · <Ico e="★" className="inline-block h-3 w-3 fill-amber-400 text-amber-400" /> {c.store.ratingAvg.toFixed(1)}</div>
         <div className="text-xs text-slate-500">{c.transmission} · {c.fuelType} · {c.seats} {t('browse.seats')}</div>
         <PriceTag base={c.pricing?.pricePerDay} discounted={c.discountedPricing.perDay} suffix={t('browse.perDay')} />
       </div>

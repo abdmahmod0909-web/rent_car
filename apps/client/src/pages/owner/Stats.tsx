@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../lib/api';
 import { ErrorBox, Spinner } from '../../components/ui';
+import { Ico } from '../../components/Icon';
 
 const COLORS = ['#2563eb', '#06b6d4', '#f59e0b', '#ef4444', '#64748b', '#8b5cf6', '#0ea5e9'];
 const money = (v: number) => `${Number(v ?? 0).toFixed(3)} JOD`;
@@ -15,7 +16,7 @@ export function useOwnerStats(days: number) {
 export function Kpi({ icon, label, value, sub, subClass = '' }: { icon: string; label: string; value: string | number; sub?: string; subClass?: string }) {
   return (
     <div className="card flex items-center gap-3">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-xl dark:bg-brand-900">{icon}</div>
+      <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:flex bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-100"><Ico e={icon} className="h-5 w-5" /></div>
       <div className="min-w-0"><div className="truncate text-xs text-slate-500">{label}</div><div className="truncate text-lg font-bold">{value}</div>{sub && <div className={`text-[11px] ${subClass || 'text-slate-400'}`}>{sub}</div>}</div>
     </div>
   );

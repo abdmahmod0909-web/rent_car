@@ -7,6 +7,7 @@ import { api } from '../lib/api';
 import { getSocket } from '../lib/socket';
 import { useAuth } from '../store/auth';
 import { Empty, ErrorBox, Field, Modal, Spinner } from '../components/ui';
+import { Ico, ArrowForward } from '../components/Icon';
 
 export default function Chat() {
   const { id } = useParams();
@@ -102,9 +103,9 @@ function OfferCard({ o, me, conv, respond, nav }: { o: any; me: string; conv?: a
   const price = o.customPrice != null ? `${Number(o.customPrice).toFixed(3)} JOD` : `${o.discountType === 'PERCENTAGE' ? `${Number(o.discountValue)}%` : `${Number(o.discountValue).toFixed(3)} JOD`} ${t('common.discount')}`;
   return (
     <div className="space-y-1 text-start">
-      <div className="font-bold">🏷 {t('chat.offer')}</div>
+      <div className="flex items-center gap-1.5 font-bold"><Ico e="🏷" className="h-4 w-4" /> {t('chat.offer')}</div>
       <div>{price}</div>
-      <div className="text-xs">{new Date(o.startAt).toLocaleDateString()} → {new Date(o.endAt).toLocaleDateString()}</div>
+      <div className="text-xs">{new Date(o.startAt).toLocaleDateString()} <ArrowForward className="inline-block h-3 w-3" /> {new Date(o.endAt).toLocaleDateString()}</div>
       {o.note && <div className="text-xs">{o.note}</div>}
       <div className="text-xs opacity-80">{o.status}{o.status === 'PENDING' && ` · ${new Date(o.expiresAt).toLocaleString()}`}</div>
       {me === 'CUSTOMER' && o.status === 'PENDING' && <div className="flex gap-2 pt-1"><button className="btn-primary px-2 py-1 text-xs" onClick={() => respond(true)}>{t('chat.accept')}</button><button className="btn-ghost px-2 py-1 text-xs" onClick={() => respond(false)}>{t('chat.decline')}</button></div>}

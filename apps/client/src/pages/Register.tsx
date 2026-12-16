@@ -6,6 +6,7 @@ import { useAuth } from '../store/auth';
 import { useUi } from '../store/ui';
 import { ErrorBox, Field } from '../components/ui';
 import AuthShell, { IconInput } from '../components/AuthShell';
+import { Ico } from '../components/Icon';
 
 const strength = (p: string) => [p.length >= 8, /[A-Z]/.test(p) && /[a-z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p) || p.length >= 12].filter(Boolean).length;
 
@@ -41,8 +42,8 @@ export default function Register() {
         {!!err && <ErrorBox error={err} />}
         <div className="grid grid-cols-2 gap-3">
           {roles.map(([val, icon, title, sub]) => (
-            <button type="button" key={title} onClick={() => setOwner(val)} className={`rounded-2xl border-2 p-3 text-start transition ${owner === val ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/30' : 'border-slate-200 hover:border-brand-500 dark:border-slate-700'}`}>
-              <div className="text-2xl">{icon}</div><div className="mt-1 text-sm font-semibold">{title}</div><div className="text-xs text-slate-500">{sub}</div>
+            <button type="button" key={title} onClick={() => setOwner(val)} className={`rounded-xl border-2 p-3 text-start transition ${owner === val ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/30' : 'border-slate-200 hover:border-brand-500 dark:border-slate-700'}`}>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600/10 text-brand-600"><Ico e={icon} className="h-5 w-5" /></div><div className="mt-1 text-sm font-semibold">{title}</div><div className="text-xs text-slate-500">{sub}</div>
             </button>
           ))}
         </div>

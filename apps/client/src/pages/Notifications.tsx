@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Empty, ErrorBox, Spinner } from '../components/ui';
+import { Ico } from '../components/Icon';
 
 export default function Notifications() {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ export default function Notifications() {
   if (q.error) return <ErrorBox error={q.error} />;
   return (
     <div className="mx-auto max-w-2xl space-y-3">
-      <div className="flex items-center justify-between"><h1 className="text-xl font-bold">🔔</h1><button className="btn-ghost" onClick={() => readAll.mutate()}>{t('common.confirm')} ✓</button></div>
+      <div className="flex items-center justify-between"><h1 className="flex items-center gap-2 text-xl font-bold"><Ico e="🔔" className="h-5 w-5" /></h1><button className="btn-ghost" onClick={() => readAll.mutate()}>{t('common.confirm')} <Ico e="✓" className="h-4 w-4" /></button></div>
       {!q.data?.length && <Empty />}
       {q.data?.map((n) => {
         const bookingId = n.data?.bookingId as string | undefined;

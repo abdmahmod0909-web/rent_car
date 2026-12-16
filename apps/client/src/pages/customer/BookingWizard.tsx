@@ -7,6 +7,7 @@ import { api, errMsg, fils } from '../../lib/api';
 import { currentPosition } from '../../lib/platform';
 import { ErrorBox, Field, SignaturePad, Spinner } from '../../components/ui';
 import { ProfileForm } from './Profile';
+import { Ico } from '../../components/Icon';
 
 type Step = 'setup' | 'contract' | 'pay';
 
@@ -131,7 +132,7 @@ function LocBox({ v, set, here }: { v: { lat: string; lng: string; address: stri
       <input className="input col-span-2" placeholder="Address" value={v.address} onChange={(e) => set({ ...v, address: e.target.value })} />
       <input className="input" placeholder="lat" value={v.lat} onChange={(e) => set({ ...v, lat: e.target.value })} />
       <input className="input" placeholder="lng" value={v.lng} onChange={(e) => set({ ...v, lng: e.target.value })} />
-      <button type="button" className="btn-ghost col-span-2" onClick={here}>📍 GPS</button>
+      <button type="button" className="btn-ghost col-span-2" onClick={here}><Ico e="📍" className="h-4 w-4" /> GPS</button>
     </div>
   );
 }

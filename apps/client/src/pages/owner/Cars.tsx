@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { Empty, ErrorBox, Field, Modal, Spinner, StatusBadge, Table } from '../../components/ui';
 import { PriceTag } from '../customer/Browse';
+import { Ico } from '../../components/Icon';
 
 const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()), color: '', plateNumber: '', transmission: 'AUTOMATIC', fuelType: 'PETROL', seats: '5', category: '', mileagePolicy: '', insuranceInfo: '', depositAmount: '', features: '', perDay: '', perWeek: '', perMonth: '', deliveryAllowed: true, status: 'AVAILABLE', allowedAreaIds: [] as string[], discountIds: [] as string[] };
 
@@ -30,7 +31,7 @@ export default function Cars() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cars.data?.map((c) => (
             <div key={c.id} className="card space-y-1">
-              {c.images[0] ? <img src={c.images[0].url} className="h-32 w-full rounded object-cover" alt="" /> : <div className="flex h-32 items-center justify-center rounded bg-slate-200 text-3xl dark:bg-slate-700">🚗</div>}
+              {c.images[0] ? <img src={c.images[0].url} className="h-32 w-full rounded object-cover" alt="" /> : <div className="flex h-32 items-center justify-center rounded bg-slate-200 text-slate-400 dark:bg-slate-700"><Ico e="🚗" className="h-8 w-8" /></div>}
               <div className="flex justify-between font-semibold"><span>{c.brand} {c.model}</span><StatusBadge status={c.status === 'AVAILABLE' ? 'CONFIRMED' : 'CANCELLED'} /></div>
               <div className="text-xs text-slate-500">{c.plateNumber} · {c.year}</div>
               <PriceTag base={c.pricing?.pricePerDay} discounted={c.discountedPricing?.perDay} suffix="/ day" />

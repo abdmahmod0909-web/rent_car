@@ -34,7 +34,7 @@ export default function Login() {
 
   return (
     <AuthShell
-      title={t('auth.welcome', { defaultValue: 'Welcome back 👋' })}
+      title={t('auth.welcome', { defaultValue: 'Welcome back' })}
       subtitle={t('auth.welcomeSub', { defaultValue: 'Log in to book cars, manage rentals and chat with stores.' })}
       footer={<>{t('auth.noAccount')} <Link className="font-semibold text-brand-600 hover:underline" to="/register">{t('nav.register')}</Link></>}
     >

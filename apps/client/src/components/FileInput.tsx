@@ -1,5 +1,6 @@
 import { DragEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Ico } from './Icon';
 
 const size = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const matches = (f: File, accept?: string) => {
@@ -55,14 +56,14 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
     return (
       <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={label ?? 'Attach'}
         className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-lg text-brand-700 transition hover:bg-brand-500 hover:text-white disabled:opacity-50 dark:bg-brand-900 dark:text-brand-100">
-        {icon ?? '📎'}{hidden}
+        {typeof icon === 'string' || !icon ? <Ico e={(icon as string) ?? '📎'} className="h-4 w-4" /> : icon}{hidden}
       </button>
     );
   }
   if (variant === 'button') {
     return (
       <div className="relative inline-block">
-        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="btn-ghost">⬆️ {busy ? t('common.loading') : label ?? t('common.upload', { defaultValue: 'Upload' })}</button>
+        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="btn-ghost"><Ico e="⬆️" className="h-4 w-4" /> {busy ? t('common.loading') : label ?? t('common.upload', { defaultValue: 'Upload' })}</button>
         {hidden}
         {files[0] && <span className="ms-2 text-xs text-slate-500">{files[0].name}</span>}
       </div>
@@ -77,7 +78,7 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop}
         className={`relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition ${drag ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/30' : 'border-slate-300 bg-slate-50 hover:border-brand-500 hover:bg-brand-50 dark:border-slate-600 dark:bg-slate-800/50 dark:hover:bg-brand-900/20'} ${busy ? 'opacity-60' : ''}`}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-500 text-xl text-white shadow-md shadow-brand-600/30">{icon ?? '⬆️'}</span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white">{typeof icon === 'string' || !icon ? <Ico e={(icon as string) ?? '⬆️'} className="h-5 w-5" /> : icon}</span>
         <span className="text-sm font-semibold"><span className="text-brand-600">{t('common.clickToUpload', { defaultValue: 'Click to upload' })}</span> {t('common.orDrag', { defaultValue: 'or drag & drop' })}</span>
         <span className="text-xs text-slate-500">{hint ?? (accept ? accept.replace(/,/g, ' · ').replace(/\*/g, '') : '')}</span>
         {hidden}
@@ -87,9 +88,9 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
         <ul className="mt-2 space-y-2">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-800">
-              {previews[i] ? <img src={previews[i]!} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-100 text-xl dark:bg-brand-900">📄</span>}
+              {previews[i] ? <img src={previews[i]!} alt="" className="h-12 w-12 rounded-lg object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-brand-500/15"><Ico e="📄" className="h-5 w-5" /></span>}
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{f.name}</div><div className="text-xs text-slate-500">{size(f.size)}</div></div>
-              <button type="button" onClick={(e) => { e.stopPropagation(); remove(i); }} className="rounded-full p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="remove">✕</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); remove(i); }} className="rounded-full p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="remove"><Ico e="✕" className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>
