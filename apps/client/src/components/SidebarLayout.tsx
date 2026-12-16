@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Ico, ChevronBack, ChevronForward } from './Icon';
 import { tr } from '../lib/tr';
@@ -9,7 +8,6 @@ export interface NavGroup { title: string; items: [to: string, icon: string, lab
 
 /** Shell with a collapsible sidebar (tab bar on phones) next to the page content. Collapse chevron mirrors in RTL. */
 export default function SidebarLayout({ groups, exact, header }: { groups: NavGroup[]; exact: string; header?: React.ReactNode }) {
-  const { t } = useTranslation();
   const path = useLocation().pathname;
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('rentgo-sidebar') === '1');
   const toggle = () => setCollapsed((c) => { localStorage.setItem('rentgo-sidebar', c ? '0' : '1'); return !c; });

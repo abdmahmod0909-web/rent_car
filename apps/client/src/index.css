@@ -9,7 +9,9 @@
 :root { --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom); }
 html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 html.dark { color-scheme: dark; }
-body { @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; padding-top: var(--safe-top); font-feature-settings: 'cv11', 'ss01'; overflow-x: hidden; }
+/* Secondary text: zinc-500 is below 4.5:1 on dark surfaces, so it lifts one step there (hover/state utilities still win). */
+  .dark .text-zinc-500, .dark .text-slate-500 { color: rgb(161 161 170); }
+body { @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100; font-feature-settings: 'cv11', 'ss01'; overflow-x: hidden; }
 h1, h2, h3 { letter-spacing: -0.02em; }
 /* Arabic: its own font stack, generous leading, no Latin-only OpenType features or negative tracking. */
 html[lang='ar'] body { font-family: 'IBM Plex Sans Arabic', 'Inter Variable', system-ui, sans-serif; line-height: 1.75; font-feature-settings: normal; }
@@ -32,7 +34,7 @@ html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { letter-spacing: 0; 
   .badge { @apply inline-block rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200; }
   .skeleton { @apply animate-pulse rounded-md bg-zinc-200/70 dark:bg-zinc-800; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-500; }
-  .site-header { @apply border-b border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/80; }
+  .site-header { padding-top: var(--safe-top); @apply border-b border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/80; }
 }
 
 /* Hero / dark "ink" surfaces: near-black with a quiet grid and one blue glow (no loud gradients). */
@@ -41,6 +43,17 @@ html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { letter-spacing: 0; 
 .hero > *:not(.absolute) { position: relative; }
 .hero-glow { background: radial-gradient(60% 60% at 80% 15%, rgb(var(--b-600) / .45), transparent 70%); }
 .hero-glow { position: absolute !important; }
+
+/* Landing photo hero: fade the picture into ink below the car on phones, and behind the copy on wider screens. */
+.hero-photo::before { content: none; }
+.hero-shade { background: linear-gradient(to bottom, rgb(9 9 11 / .25) 0, rgb(9 9 11 / .35) 9rem, #09090b 18.5rem); }
+@media (min-width: 768px) {
+  .hero-shade { background: linear-gradient(to top, #09090b 0, transparent 35%), linear-gradient(to right, rgb(9 9 11 / .92) 0, rgb(9 9 11 / .7) 40%, transparent 72%); }
+  [dir='rtl'] .hero-shade { background: linear-gradient(to top, #09090b 0, transparent 35%), linear-gradient(to left, rgb(9 9 11 / .92) 0, rgb(9 9 11 / .7) 40%, transparent 72%); }
+}
+.hero-zoom { animation: hero-zoom 14s ease-out both; }
+@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .hero-zoom { animation: none; } }
 
 /* Desktop scale: everything is rem-based, so raising the root size scales the whole UI like browser zoom. */
 @media (min-width: 1280px) { html { font-size: 112%; } }

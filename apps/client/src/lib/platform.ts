@@ -57,13 +57,26 @@ export async function startTracking(onFix: (f: Fix) => void): Promise<() => void
   return () => navigator.geolocation.clearWatch(id);
 }
 
+/** True when android/app/google-services.json was present at build time (see vite.config.ts). */
+declare const __ANDROID_PUSH__: boolean;
+
 export async function registerPush(send: (token: string, platform: string) => Promise<unknown>) {
   if (!isNative()) return;
+  // Without google-services.json Firebase is never initialised and register() crashes the Android app.
+  if (Capacitor.getPlatform() === 'android' && !__ANDROID_PUSH__) return;
   const { PushNotifications } = await import('@capacitor/push-notifications');
   const perm = await PushNotifications.requestPermissions();
   if (perm.receive !== 'granted') return;
   await PushNotifications.register();
   PushNotifications.addListener('registration', (t) => { void send(t.value, Capacitor.getPlatform()); });
+}
+
+/** Match the native status bar to the app theme. */
+export async function syncStatusBar(dark: boolean) {
+  if (!isNative()) return;
+  const { StatusBar, Style } = await import('@capacitor/status-bar');
+  await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light });
+  if (Capacitor.getPlatform() === 'android') await StatusBar.setBackgroundColor({ color: dark ? '#09090b' : '#ffffff' });
 }
 
 /** Android hardware back button → history back (exit on root). Call once at startup. */

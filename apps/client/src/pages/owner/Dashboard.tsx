@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CalendarClock, Info, Radio } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../lib/api';
-import { Empty, ErrorBox, PageHeader, Skeleton, StatusBadge } from '../../components/ui';
+import { fmtDateTime } from '../../lib/date';
+import { Empty, PageHeader, Skeleton, StatusBadge } from '../../components/ui';
 import { Avatar, Bar, ChartTooltip, Kpi, Section, axisProps, gridProps } from '../../components/dash';
 import { useOwnerStats } from './Stats';
 import { ArrowForward } from '../../components/Icon';
@@ -31,6 +32,9 @@ function Row({ b, when, live }: { b: any; when: string; live?: boolean }) {
   );
 }
 
+/** The API sends alerts in English plus a type and count; use a translated template when the dictionary has one. */
+const alertText = (a: { type: string; message: string; count?: number }) => { const k = `ALERT_${a.type}`; const v = tr(k, { count: a.count ?? 0 }); return v === k ? a.message : v; };
+
 export default function OwnerDashboard() {
   const { t } = useTranslation();
   const stats = useOwnerStats(30);
@@ -49,11 +53,11 @@ export default function OwnerDashboard() {
       {d.alerts.map((a: any, i: number) => {
         const tone = a.severity === 'danger' ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200' : a.severity === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200' : 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200';
         const I = a.severity === 'info' ? Info : AlertTriangle;
-        return <div key={i} className={`flex items-start gap-2.5 rounded-lg border p-3 text-sm ${tone}`}><I className="mt-0.5 h-4 w-4 shrink-0" />{a.message}</div>;
+        return <div key={i} className={`flex items-start gap-2.5 rounded-lg border p-3 text-sm ${tone}`}><I className="mt-0.5 h-4 w-4 shrink-0" />{alertText(a)}</div>;
       })}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon="💰" label={`${t('owner.revenue')} (30d)`} value={money(d.earnings.last30Net)} trend={s?.previous.netChange} />
+        <Kpi icon="💰" label={`${t('owner.revenue')} (${tr('30 days')})`} value={money(d.earnings.last30Net)} trend={s?.previous.netChange} />
         <Kpi icon="🏦" label={t('owner.revenue')} value={money(d.earnings.net)} />
         <Kpi icon="🪙" label={t('owner.balance')} value={money(Number(d.earnings.payableBalance ?? 0))} />
         <Kpi icon="📋" label={t('nav.orders')} value={`${d.pendingApprovals} / ${d.activeRentals.length}`} sub={tr('pending / active')} />
@@ -76,10 +80,10 @@ export default function OwnerDashboard() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title={t('status.ACTIVE')}>
-          {d.activeRentals.length ? <div className="-mx-2 space-y-0.5">{d.activeRentals.map((b: any) => <Row key={b.id} b={b} live when={`${tr('Until')} ${new Date(b.endAt).toLocaleDateString()}`} />)}</div> : <Empty title={tr('No active rentals')} />}
+          {d.activeRentals.length ? <div className="-mx-2 space-y-0.5">{d.activeRentals.map((b: any) => <Row key={b.id} b={b} live when={`${tr('Until')} ${fmtDateTime(b.endAt)}`} />)}</div> : <Empty title={tr('No active rentals')} />}
         </Section>
         <Section title={<span className="inline-flex items-center gap-2"><CalendarClock className="h-4 w-4 text-zinc-400" />{tr('Upcoming handovers')}</span>}>
-          {d.upcomingBookings.length ? <div className="-mx-2 space-y-0.5">{d.upcomingBookings.map((b: any) => <Row key={b.id} b={b} when={new Date(b.startAt).toLocaleString()} />)}</div> : <Empty title={tr('No upcoming handovers')} />}
+          {d.upcomingBookings.length ? <div className="-mx-2 space-y-0.5">{d.upcomingBookings.map((b: any) => <Row key={b.id} b={b} when={fmtDateTime(b.startAt)} />)}</div> : <Empty title={tr('No upcoming handovers')} />}
         </Section>
       </div>
 

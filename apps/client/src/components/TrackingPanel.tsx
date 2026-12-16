@@ -6,6 +6,8 @@ import { isNative, startTracking, Fix } from '../lib/platform';
 import { getSocket } from '../lib/socket';
 import { MapView } from './ui';
 import { Ico } from './Icon';
+import { fmtDateTime } from '../lib/date';
+import { trEnum } from '../lib/tr';
 
 /** Customer side: sends GPS batches while the booking is ACTIVE. Owner/admin side: shows the trail. */
 export default function TrackingPanel({ bookingId, sender, active }: { bookingId: string; sender: boolean; active: boolean }) {
@@ -36,7 +38,7 @@ export default function TrackingPanel({ bookingId, sender, active }: { bookingId
 
   const d = q.data;
   const path: [number, number][] = (d?.trail ?? []).map((p: any) => [p.lat, p.lng]);
-  const pts = d?.lastPoint ? [{ id: 'last', lat: d.lastPoint.lat, lng: d.lastPoint.lng, label: new Date(d.lastPoint.recordedAt).toLocaleString() }] : [];
+  const pts = d?.lastPoint ? [{ id: 'last', lat: d.lastPoint.lat, lng: d.lastPoint.lng, label: fmtDateTime(d.lastPoint.recordedAt) }] : [];
   return (
     <div className="card space-y-2">
       <h3 className="font-semibold">{t('tracking.title')} {on && <span className="badge bg-brand-100 text-brand-700">{t('tracking.active')}</span>}</h3>
@@ -44,7 +46,7 @@ export default function TrackingPanel({ bookingId, sender, active }: { bookingId
       {d?.trackingLost && <p className="text-sm text-red-600"><Ico e="⚠" className="inline-block h-4 w-4 align-[-3px]" /> {t('tracking.lost')}</p>}
       {d?.state === 'OUTSIDE' && <p className="text-sm text-red-600"><Ico e="⚠" className="inline-block h-4 w-4 align-[-3px]" /> {t('tracking.outside')}</p>}
       {(pts.length > 0 || path.length > 1) && !sender && <MapView height={280} points={pts} path={path} />}
-      {!!d?.events?.length && <ul className="text-xs text-slate-500">{d.events.slice(-5).map((e: any) => <li key={e.id}>{new Date(e.occurredAt).toLocaleString()} — {e.type}</li>)}</ul>}
+      {!!d?.events?.length && <ul className="text-xs text-slate-500">{d.events.slice(-5).map((e: any) => <li key={e.id}><bdi>{fmtDateTime(e.occurredAt)}</bdi> · {trEnum(e.type)}</li>)}</ul>}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { fmtDateTime } from '../../lib/date';
 import { ErrorBox, Field, Spinner, Table } from '../../components/ui';
 import { tr } from '../../lib/tr';
 
@@ -31,7 +32,7 @@ export default function AppUpdates() {
       </div>
       {q.isLoading ? <Spinner /> : <Table rows={q.data ?? []} cols={[
         { head: tr('Version'), cell: (b) => <b>{b.version}</b> }, { head: tr('Platform'), cell: (b) => b.platform }, { head: tr('Min native'), cell: (b) => b.minNativeVersion },
-        { head: tr('Size'), cell: (b) => `${(b.sizeBytes / 1024 / 1024).toFixed(2)} MB` }, { head: tr('Date'), cell: (b) => new Date(b.createdAt).toLocaleString() }, { head: tr('Notes'), cell: (b) => b.notes ?? '' },
+        { head: tr('Size'), cell: (b) => `${(b.sizeBytes / 1024 / 1024).toFixed(2)} MB` }, { head: tr('Date'), cell: (b) => fmtDateTime(b.createdAt) }, { head: tr('Notes'), cell: (b) => b.notes ?? '' },
         { head: tr('Status'), cell: (b) => <button className={b.active ? 'text-brand-700' : 'text-slate-500'} onClick={() => toggle.mutate({ id: b.id, active: !b.active })}>{b.active ? 'Active — deactivate' : 'Inactive — activate'}</button> },
       ]} />}
     </div>

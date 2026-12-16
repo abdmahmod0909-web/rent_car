@@ -19,7 +19,7 @@ export default function OwnerLayout() {
   const header = d && (
     <div className="mb-4 rounded-xl bg-brand-50 p-3 dark:bg-slate-800">
       <div className="truncate font-bold">{d.store.name}</div>
-      <div className="mt-1"><StatusBadge status={d.store.status === 'APPROVED' ? 'CONFIRMED' : d.store.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'CANCELLED'} /></div>
+      <div className="mt-1"><StatusBadge status={d.store.status} /></div>
     </div>
   );
   return <SidebarLayout groups={groups} exact="/owner" header={header} />;

@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { api, errMsg, fils } from '../../lib/api';
+import { api, errMsg, fils, jod } from '../../lib/api';
 import { useAuth } from '../../store/auth';
 import { ErrorBox, Field, MapView, Spinner } from '../../components/ui';
 import { PriceTag } from './Browse';
 import { Ico, ChevronForward } from '../../components/Icon';
 import { Car, Fuel, Palette, Settings2, Users } from 'lucide-react';
-import { trEnum } from '../../lib/tr';
+import { tr, trEnum } from '../../lib/tr';
 
 export default function CarDetail() {
   const { id } = useParams();
@@ -40,14 +40,14 @@ export default function CarDetail() {
       <div className="space-y-4">
         {c.images.length ? <><div className="aspect-[16/10] overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-800"><img key={img} src={c.images[img]?.url} className="h-full w-full animate-[fade_.3s_ease] object-cover" alt={`${c.brand} ${c.model}`} /></div><div className="flex gap-2 overflow-x-auto pb-1">{c.images.map((i: any, k: number) => <button key={i.id} type="button" onClick={() => setImg(k)} aria-label={`${k + 1}`} className={`aspect-[4/3] h-16 shrink-0 overflow-hidden rounded-lg border-2 transition duration-fast ${k === img ? 'border-brand-600' : 'border-transparent opacity-70 hover:opacity-100'}`}><img src={i.url} className="h-full w-full object-cover" alt="" /></button>)}</div></> : <div className="flex aspect-[16/10] items-center justify-center rounded-2xl bg-gradient-to-br from-zinc-100 to-zinc-200 text-zinc-300 dark:from-zinc-800 dark:to-zinc-900 dark:text-zinc-600"><Car className="h-20 w-20" strokeWidth={1.25} /></div>}
         <nav aria-label="breadcrumb" className="flex items-center gap-1.5 text-xs text-zinc-500"><Link to="/browse" className="hover:text-zinc-900 dark:hover:text-white">{t('nav.browse')}</Link><ChevronForward className="h-3.5 w-3.5" /><span className="truncate text-zinc-900 dark:text-zinc-100">{c.brand} {c.model}</span></nav>
-        <h1 className="text-3xl font-bold">{c.brand} {c.model} <span className="text-lg font-medium text-zinc-400">{c.year}</span></h1>
-        <div className="flex flex-wrap gap-2"><span className="badge inline-flex items-center gap-1"><Settings2 className="h-3.5 w-3.5" />{trEnum(c.transmission)}</span><span className="badge inline-flex items-center gap-1"><Fuel className="h-3.5 w-3.5" />{trEnum(c.fuelType)}</span><span className="badge inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{c.seats} {t('browse.seats')}</span><span className="badge inline-flex items-center gap-1"><Palette className="h-3.5 w-3.5" />{c.color}</span>{c.category && <span className="badge">{c.category}</span>}</div>
-        {!!c.features?.length && <section><h3 className="font-semibold">{t('car.features')}</h3><div className="mt-1 flex flex-wrap gap-2">{c.features.map((f: string) => <span key={f} className="badge">{f}</span>)}</div></section>}
+        <h1 className="text-3xl font-bold">{c.brand} {c.model} <span className="text-lg font-medium text-zinc-500">{c.year}</span></h1>
+        <div className="flex flex-wrap gap-2"><span className="badge inline-flex items-center gap-1"><Settings2 className="h-3.5 w-3.5" />{trEnum(c.transmission)}</span><span className="badge inline-flex items-center gap-1"><Fuel className="h-3.5 w-3.5" />{trEnum(c.fuelType)}</span><span className="badge inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{c.seats} {t('browse.seats')}</span><span className="badge inline-flex items-center gap-1"><Palette className="h-3.5 w-3.5" />{tr(c.color)}</span>{c.category && <span className="badge">{trEnum(c.category)}</span>}</div>
+        {!!c.features?.length && <section><h3 className="font-semibold">{t('car.features')}</h3><div className="mt-1 flex flex-wrap gap-2">{c.features.map((f: string) => <span key={f} className="badge">{tr(f)}</span>)}</div></section>}
         {c.mileagePolicy && <section><h3 className="font-semibold">{t('car.mileage')}</h3><p className="text-sm">{c.mileagePolicy}</p></section>}
         {c.insuranceInfo && <section><h3 className="font-semibold">{t('car.insurance')}</h3><p className="text-sm">{c.insuranceInfo}</p></section>}
         <section className="card">
           <div className="font-semibold">{c.store.name} · <Ico e="★" className="inline-block h-3 w-3 fill-amber-400 text-amber-400" /> {c.store.ratingAvg?.toFixed?.(1)} ({c.store.ratingCount})</div>
-          <div className="text-sm text-slate-500">{c.store.address}, {c.store.city}</div>
+          <div className="text-sm text-slate-500">{c.store.address}, {tr(c.store.city)}</div>
           <div className="mt-2"><MapView height={200} points={[{ id: c.store.id, lat: c.store.lat, lng: c.store.lng, label: c.store.name }]} /></div>
         </section>
       </div>
@@ -56,7 +56,7 @@ export default function CarDetail() {
           <div><PriceTag base={p?.pricePerDay} discounted={d.perDay} suffix={`/ ${t('common.day')}`} /></div>
           {p?.pricePerWeek != null && <div><PriceTag base={p.pricePerWeek} discounted={d.perWeek} suffix={`/ ${t('common.week')}`} /></div>}
           {p?.pricePerMonth != null && <div><PriceTag base={p.pricePerMonth} discounted={d.perMonth} suffix={`/ ${t('common.month')}`} /></div>}
-          {c.depositAmount != null && <div className="text-slate-500">{t('common.deposit')}: {Number(c.depositAmount).toFixed(3)} JOD</div>}
+          {c.depositAmount != null && <div className="text-slate-500">{t('common.deposit')}: <bdi>{jod(c.depositAmount)}</bdi></div>}
         </div>
         <Field label={t('common.from')}><input className="input" type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label={t('common.to')}><input className="input" type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></Field>

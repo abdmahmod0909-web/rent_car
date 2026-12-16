@@ -4,9 +4,9 @@ import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
-import { Empty, ErrorBox, Field, Modal, Spinner, StatusBadge, Table } from '../../components/ui';
-import { PriceTag } from '../customer/Browse';
-import { Ico } from '../../components/Icon';
+import { fmtDate } from '../../lib/date';
+import { ArrowForward } from '../../components/Icon';
+import { Empty, ErrorBox, Field, Modal, RowMenu, Spinner, StatusBadge, Table } from '../../components/ui';
 import { tr } from '../../lib/tr';
 import { Plus } from 'lucide-react';
 import CarCard from '../../components/CarCard';
@@ -34,7 +34,7 @@ export default function Cars() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cars.data?.map((c, i) => (
             <CarCard key={c.id} c={{ ...c, store: undefined }} index={i}
-              status={<StatusBadge status={c.status === 'AVAILABLE' ? 'CONFIRMED' : 'CANCELLED'} />}
+              status={<StatusBadge status={c.status} />}
               footer={<button className="btn-ghost h-8 px-3 text-xs" onClick={() => setEditing(c)}>{t('common.edit')}</button>} />
           ))}
         </div>
@@ -166,14 +166,14 @@ function DiscountsTab() {
   const del = useMutation({ mutationFn: (id: string) => api.delete(`/discounts/${id}`), onSuccess: () => void qc.invalidateQueries({ queryKey: ['discounts'] }) });
   return (
     <div className="space-y-3">
-      <button className="btn-primary" onClick={() => setEdit(null)}>+ {t('owner.newDiscount')}</button>
+      <button className="btn-primary" onClick={() => setEdit(null)}><Plus className="h-4 w-4" /> {t('owner.newDiscount')}</button>
       {q.isLoading && <Spinner />}
       <Table rows={q.data ?? []} cols={[
         { head: t('common.name'), cell: (d) => d.name },
         { head: tr('Value'), cell: (d) => (d.type === 'PERCENTAGE' ? `${Number(d.value)}%` : `${Number(d.value).toFixed(3)} JOD`) },
-        { head: tr('Period'), cell: (d) => `${new Date(d.startsAt).toLocaleDateString()} → ${new Date(d.endsAt).toLocaleDateString()}` },
+        { head: tr('Period'), cell: (d) => <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><bdi>{fmtDate(d.startsAt)}</bdi><ArrowForward className="h-3 w-3" /><bdi>{fmtDate(d.endsAt)}</bdi></span> },
         { head: t('car.promo'), cell: (d) => d.promoCode ?? '—' },
-        { head: t('common.actions'), cell: (d) => <span className="flex gap-2"><button className="text-brand-600" onClick={() => setEdit(d)}>{t('common.edit')}</button><button className="text-red-600" onClick={() => del.mutate(d.id)}>{t('common.delete')}</button></span> },
+        { head: t('common.actions'), cell: (d) => <RowMenu items={[{ label: t('common.edit'), onClick: () => setEdit(d) }, { label: t('common.delete'), tone: 'danger', onClick: () => del.mutate(d.id) }]} /> },
       ]} />
       {edit !== false && <DiscountModal key={edit?.id ?? 'new'} open onClose={() => setEdit(false)} discount={edit ?? undefined} />}
     </div>

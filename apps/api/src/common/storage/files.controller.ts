@@ -21,6 +21,8 @@ export class FilesController {
     }
     res.setHeader('Content-Type', sniff(data)?.mime ?? 'application/octet-stream');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    // The web client is served from another site; helmet's default (same-origin) would block these in <img>. Access is still gated by the signed URL.
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.setHeader('Cache-Control', 'private, max-age=300');
     res.send(data);
   }

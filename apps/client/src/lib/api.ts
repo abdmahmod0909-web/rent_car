@@ -1,3 +1,4 @@
+import { tr } from './tr';
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useAuth } from '../store/auth';
 
@@ -49,5 +50,5 @@ export function errMsg(e: unknown): string {
   return (typeof m === 'string' && m) || (e as Error)?.message || 'Something went wrong';
 }
 
-export const jod = (v: number | string | null | undefined) => (v == null ? '—' : `${Number(v).toFixed(3)} JOD`);
+export const jod = (v: number | string | null | undefined) => (v == null ? '—' : `${Number(v).toFixed(3)} ${tr('JOD')}`);
 export const fils = (v: number) => jod(v / 1000);

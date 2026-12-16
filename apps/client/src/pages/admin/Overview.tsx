@@ -4,15 +4,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../lib/api';
+import { fmtDateTime } from '../../lib/date';
 import { ErrorBox, Spinner, StatusBadge } from '../../components/ui';
 import { useAdminCounts } from '../../components/AdminLayout';
 import { Ico, ArrowForward } from '../../components/Icon';
-import { Kpi, Section, ChartTooltip, axisProps, gridProps, CHART } from '../../components/dash';
+import { Kpi, Section, ChartTooltip, axisProps, gridProps } from '../../components/dash';
 import { tr } from '../../lib/tr';
 
 const COLORS = ['#2563eb', '#06b6d4', '#f59e0b', '#ef4444', '#64748b'];
 const money = (v: number) => `${Number(v ?? 0).toFixed(3)} JOD`;
-const when = (s: string) => new Date(s).toLocaleString();
+const when = (s: string) => fmtDateTime(s);
 
 function Widget({ title, to, children, className = '' }: { title: string; to?: string; children: ReactNode; className?: string }) {
   return (

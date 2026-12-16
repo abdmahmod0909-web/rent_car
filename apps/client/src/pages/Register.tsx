@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { tr } from '../lib/tr';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { useUi } from '../store/ui';
@@ -57,7 +58,7 @@ export default function Register() {
             trailing={<button type="button" onClick={() => setShow(!show)} className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-600">{show ? t('auth.hide', { defaultValue: 'Hide' }) : t('auth.show', { defaultValue: 'Show' })}</button>} />
           <div className="mt-2 flex gap-1">{[1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= score ? (score <= 1 ? 'bg-red-500' : score <= 2 ? 'bg-amber-500' : 'bg-brand-600') : 'bg-slate-200 dark:bg-slate-700'}`} />)}</div>
         </Field>
-        <p className="text-xs text-slate-500">{t('auth.needContact', { defaultValue: 'Add an email or a phone number (at least one).' })}</p>
+        <p className="text-xs text-slate-500">{t('auth.needContact', { defaultValue: 'Add an email or a phone number (at least one).' })}{!owner && ` ${tr('You need a verified phone number to book.')}`}</p>
         <button className="btn-primary h-12 w-full text-base" disabled={busy || (!f.email && !f.phone)}>{busy ? '…' : t('nav.register')}</button>
       </form>
     </AuthShell>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, jod } from '../../lib/api';
@@ -34,9 +34,9 @@ export default function Browse() {
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => set('from', e.target.value)} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => set('to', e.target.value)} />
         <input className="input" placeholder={t('browse.brand')} value={f.brand} onChange={(e) => set('brand', e.target.value)} />
-        <select className="input" value={f.transmission} onChange={(e) => set('transmission', e.target.value)}><option value="">{t('browse.transmission')}</option><option value="AUTOMATIC">{tr("Automatic")}</option><option value="MANUAL">{tr("Manual")}</option></select>
-        <select className="input" value={f.fuelType} onChange={(e) => set('fuelType', e.target.value)}><option value="">{t('browse.fuel')}</option>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x} value={x}>{tr(x)}</option>)}</select>
-        <select className="input" value={f.sort} onChange={(e) => set('sort', e.target.value)}><option value="newest">{t('browse.newest')}</option><option value="price_asc">{t('browse.priceAsc')}</option><option value="price_desc">{t('browse.priceDesc')}</option></select>
+        <select aria-label={t('browse.transmission')} className="input" value={f.transmission} onChange={(e) => set('transmission', e.target.value)}><option value="">{t('browse.transmission')}</option><option value="AUTOMATIC">{tr("Automatic")}</option><option value="MANUAL">{tr("Manual")}</option></select>
+        <select aria-label={t('browse.fuel')} className="input" value={f.fuelType} onChange={(e) => set('fuelType', e.target.value)}><option value="">{t('browse.fuel')}</option>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x} value={x}>{tr(x)}</option>)}</select>
+        <select aria-label={tr('Sort by')} className="input" value={f.sort} onChange={(e) => set('sort', e.target.value)}><option value="newest">{t('browse.newest')}</option><option value="price_asc">{t('browse.priceAsc')}</option><option value="price_desc">{t('browse.priceDesc')}</option></select>
         <label className="flex h-10 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 rounded border-zinc-300 accent-brand-600" checked={f.delivery} onChange={(e) => set('delivery', e.target.checked)} />{t('browse.deliveryOnly')}</label>
       </div>
       <div className="flex items-center justify-between gap-3">

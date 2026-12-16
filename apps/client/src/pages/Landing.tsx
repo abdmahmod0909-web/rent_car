@@ -4,15 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
-import { PriceTag } from './customer/Browse';
-import HeroArt from '../components/HeroArt';
+import { motion } from 'framer-motion';
 import CarCard from '../components/CarCard';
 import { Ico, ArrowForward } from '../components/Icon';
 
 const SERVICES: [string, string][] = [['💸', 'price'], ['🚚', 'deliv'], ['📝', 'contract'], ['💳', 'pay'], ['💬', 'chat'], ['📸', 'photos'], ['📍', 'track'], ['🌍', 'lang']];
 
+const rise = { hide: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } } };
+
 export default function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const nav = useNavigate();
   const user = useAuth((s) => s.user);
   const [f, setF] = useState({ city: '', from: '', to: '' });
@@ -23,30 +24,32 @@ export default function Landing() {
 
   return (
     <div className="space-y-16 pb-8">
-      {/* Hero */}
-      <section className="hero relative overflow-hidden px-4 pb-32 pt-16 text-white">
-        <div className="hero-glow absolute inset-0" />
-        <div className="absolute -bottom-24 -end-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-        <div className="container-x relative grid items-center gap-8 md:grid-cols-2">
-          <div className="space-y-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-sm font-medium backdrop-blur"><Ico e="✨" className="h-3.5 w-3.5" /> {t('landing.hero.badge')}</span>
-            <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">{t('landing.hero.title')}</h1>
-            <p className="max-w-lg text-lg text-white/85">{t('landing.hero.sub')}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/browse" className="rounded-xl bg-white px-6 py-3 font-bold text-brand-700 shadow-lg transition hover:-translate-y-0.5">{t('landing.hero.cta')} <ArrowForward className="ms-1 inline-block h-4 w-4" /></Link>
-              {!user && <Link to="/register" className="rounded-xl border border-white/60 px-6 py-3 font-semibold hover:bg-white/15">{t('landing.hero.cta2')}</Link>}
-            </div>
-          </div>
-          <div className="relative hidden md:block">
-            <div className="absolute inset-0 m-auto h-72 w-72 rounded-full bg-white/15 blur-xl" />
-            <HeroArt className="relative w-full drop-shadow-2xl" />
-          </div>
+      {/* Hero: full-bleed photo, dark side under the text. The photo carries no lettering, so it is flipped in RTL to keep the car opposite the copy. */}
+      <section className="hero hero-photo relative isolate overflow-hidden text-white">
+        <picture className="absolute inset-0 -z-10 rtl:-scale-x-100">
+          <source media="(min-width: 768px)" srcSet="/hero-car.webp" />
+          <img src="/hero-car-sm.webp" alt="" width={2000} height={1181} fetchPriority="high" decoding="async" className="hero-zoom h-[19rem] w-full object-cover md:h-full md:object-[70%_62%]" />
+        </picture>
+        <div aria-hidden className="hero-shade absolute inset-0 -z-10" />
+        <div className="container-x relative flex min-h-[38rem] items-end pb-40 pt-56 md:min-h-[40rem] md:items-center md:pb-44 md:pt-20">
+          <motion.div className="max-w-xl space-y-6" initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }}>
+            <motion.span variants={rise} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-3.5 py-1 text-sm font-medium text-white/90"><Ico e="📍" className="h-3.5 w-3.5 text-brand-500" /> {t('landing.hero.badge')}</motion.span>
+            <motion.h1 variants={rise} className="text-balance text-4xl font-extrabold leading-[1.1] sm:text-5xl lg:text-6xl rtl:leading-[1.35]">{t('landing.hero.title')}</motion.h1>
+            <motion.p variants={rise} className="max-w-lg text-base text-white/75 sm:text-lg">{t('landing.hero.sub')}</motion.p>
+            <motion.div variants={rise} className="flex flex-wrap gap-3">
+              <Link to="/browse" className="group inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-semibold text-zinc-950 transition hover:bg-zinc-200">{t('landing.hero.cta')} <span className="transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1"><ArrowForward className="h-4 w-4" /></span></Link>
+              {!user && <Link to="/register" className="inline-flex h-12 items-center rounded-xl border border-white/25 bg-black/30 px-6 font-semibold transition hover:border-white/50 hover:bg-white/10">{t('landing.hero.cta2')}</Link>}
+            </motion.div>
+            <motion.ul variants={rise} className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-sm text-white/75">
+              {([['🚚', 'deliv'], ['📝', 'contract'], ['💳', 'pay']] as const).map(([e, k]) => <li key={k} className="inline-flex items-center gap-2"><Ico e={e} className="h-4 w-4 text-brand-500" />{t(`landing.svc.${k}`)}</li>)}
+            </motion.ul>
+          </motion.div>
         </div>
       </section>
 
       {/* Search card overlapping hero */}
-      <div className="container-x relative z-10 -mt-32"><form onSubmit={go} className="card grid gap-3 p-5 shadow-xl sm:grid-cols-[1.2fr_1fr_1fr_auto]">
-        <select className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}><option value="">{t('common.city')}</option>{areas.data?.map((a) => <option key={a.id} value={a.nameEn}>{a.nameEn}</option>)}</select>
+      <div className="container-x relative z-10 !-mt-24"><form onSubmit={go} className="card grid gap-3 p-5 shadow-xl sm:grid-cols-[1.2fr_1fr_1fr_auto]">
+        <select aria-label={t('common.city')} className="input" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}><option value="">{t('common.city')}</option>{areas.data?.map((a) => <option key={a.id} value={a.nameEn}>{i18n.language === 'ar' ? a.nameAr : a.nameEn}</option>)}</select>
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} />
         <button className="btn-primary h-10 px-8"><Ico e="🔍" className="h-4 w-4" /> {t('landing.hero.search')}</button>

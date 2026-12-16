@@ -49,16 +49,16 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
   const onDrop = (e: DragEvent) => { e.preventDefault(); setDrag(false); take(e.dataTransfer.files); };
 
   const hidden = (
-    <input ref={input} type="file" accept={accept} multiple={multiple} className="pointer-events-none absolute h-px w-px opacity-0" tabIndex={-1} onClick={(e) => e.stopPropagation()}
+    <input ref={input} type="file" aria-label={label ?? tr('Attach')} accept={accept} multiple={multiple} className="pointer-events-none absolute h-px w-px opacity-0" tabIndex={-1} onClick={(e) => e.stopPropagation()}
       required={required && files.length === 0} onChange={(e) => take(e.target.files)} />
   );
 
   if (variant === 'icon') {
     return (
-      <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={label ?? 'Attach'}
+      <span className="relative shrink-0"><button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={label ?? tr('Attach')}
         className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-lg text-brand-700 transition hover:bg-brand-500 hover:text-white disabled:opacity-50 dark:bg-brand-900 dark:text-brand-100">
-        {typeof icon === 'string' || !icon ? <Ico e={(icon as string) ?? '📎'} className="h-4 w-4" /> : icon}{hidden}
-      </button>
+        {typeof icon === 'string' || !icon ? <Ico e={(icon as string) ?? '📎'} className="h-4 w-4" /> : icon}
+      </button>{hidden}</span>
     );
   }
   if (variant === 'button') {
@@ -72,7 +72,7 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
   }
 
   return (
-    <div>
+    <div className="relative">
       <div
         role="button" tabIndex={0}
         onClick={() => input.current?.click()} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
@@ -81,9 +81,9 @@ export default function FileInput({ accept, multiple, required, onFiles, variant
       >
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-white">{typeof icon === 'string' || !icon ? <Ico e={(icon as string) ?? '⬆️'} className="h-5 w-5" /> : icon}</span>
         <span className="text-sm font-semibold"><span className="text-brand-600">{t('common.clickToUpload', { defaultValue: 'Click to upload' })}</span> {t('common.orDrag', { defaultValue: 'or drag & drop' })}</span>
-        <span className="text-xs text-slate-500">{hint ?? (accept ? accept.replace(/,/g, ' · ').replace(/\*/g, '') : '')}</span>
-        {hidden}
+        <span className="text-xs text-slate-500">{hint ?? (accept ?? '').split(',').filter(Boolean).map((a) => (a.trim().startsWith('image/') ? tr('Images') : a.trim().replace(/^.*[/.]/, '').toUpperCase())).join(' · ')}</span>
       </div>
+      {hidden}
       {!!error && <p className="mt-1 text-xs text-red-600">{error}</p>}
       {files.length > 0 && (
         <ul className="mt-2 space-y-2">

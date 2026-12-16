@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
+import { fmtDateTime } from '../../lib/date';
 import { ErrorBox, Spinner } from '../../components/ui';
 import { Ico } from '../../components/Icon';
 import { tr } from '../../lib/tr';
@@ -28,7 +29,7 @@ export default function ContractTemplate() {
       <p className="text-xs text-slate-500">{q.data?.placeholders && Object.keys(q.data.placeholders).map((k) => `{{${k}}}`).join('  ')}</p>
       <button className="btn-primary" disabled={html.length < 100 || create.isPending} onClick={() => create.mutate()}>{t('common.save')} (new version)</button>
       <div className="space-y-2">
-        {q.data?.items.map((v: any) => <div key={v.id} className="card flex items-center justify-between text-sm"><span>v{v.version} · {new Date(v.createdAt).toLocaleString()} {v.active && <span className="badge bg-brand-100 text-brand-700">{tr("active")}</span>}</span><span className="flex gap-3"><button className="text-brand-600" onClick={() => setHtml(v.bodyHtml)}>{t('common.edit')}</button>{!v.active && <button className="text-brand-700" onClick={() => activate.mutate(v.id)}>{tr("Activate")}</button>}</span></div>)}
+        {q.data?.items.map((v: any) => <div key={v.id} className="card flex items-center justify-between text-sm"><span>v{v.version} · {fmtDateTime(v.createdAt)} {v.active && <span className="badge bg-brand-100 text-brand-700">{tr("active")}</span>}</span><span className="flex gap-3"><button className="text-brand-600" onClick={() => setHtml(v.bodyHtml)}>{t('common.edit')}</button>{!v.active && <button className="text-brand-700" onClick={() => activate.mutate(v.id)}>{tr("Activate")}</button>}</span></div>)}
       </div>
     </div>
   );

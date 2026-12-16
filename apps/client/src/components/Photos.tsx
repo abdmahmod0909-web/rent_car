@@ -5,7 +5,7 @@ import { api, errMsg } from '../lib/api';
 import { captureLivePhoto, currentPosition, isNative } from '../lib/platform';
 import { ErrorBox } from './ui';
 import { Ico } from './Icon';
-import { tr } from '../lib/tr';
+import { tr, trEnum } from '../lib/tr';
 
 const ANGLES = ['FRONT', 'BACK', 'LEFT', 'RIGHT', 'INTERIOR'] as const;
 
@@ -53,9 +53,9 @@ export default function Photos({ bookingId, phase, canShoot, who }: { bookingId:
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {ANGLES.map((a) => (
           <div key={a} className="space-y-1 text-center text-xs">
-            <div>{a}</div>
-            {mine[a] ? <a href={mine[a].url} target="_blank" rel="noreferrer"><img src={mine[a].url} className="h-20 w-full rounded object-cover" alt={a} /></a> : <div className="flex h-20 items-center justify-center rounded bg-slate-200 dark:bg-slate-700">—</div>}
-            {other[a] && <a href={other[a].url} target="_blank" rel="noreferrer"><img src={other[a].url} className="h-20 w-full rounded object-cover ring-2 ring-amber-400" alt={a} /></a>}
+            <div className="font-medium">{trEnum(a)}</div>
+            {mine[a] ? <a href={mine[a].url} target="_blank" rel="noreferrer"><img src={mine[a].url} className="h-20 w-full rounded object-cover" alt={trEnum(a)} /></a> : <div className="flex h-20 items-center justify-center rounded bg-slate-200 dark:bg-slate-700">—</div>}
+            {other[a] && <a href={other[a].url} target="_blank" rel="noreferrer"><img src={other[a].url} className="h-20 w-full rounded object-cover ring-2 ring-amber-400" alt={trEnum(a)} /></a>}
             {canShoot && (!mine[a]) && <button className="btn-primary w-full px-1 py-1 text-xs" disabled={shoot.isPending || (!isNative() && !cam)} onClick={() => shoot.mutate(a)}>{t('photos.take')}</button>}
           </div>
         ))}

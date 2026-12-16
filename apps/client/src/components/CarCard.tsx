@@ -30,7 +30,7 @@ export default function CarCard({ c, to, footer, status, index = 0 }: { c: any; 
         <div className="space-y-1">
           <div className="flex items-baseline justify-between gap-2"><h3 className="truncate text-base font-semibold">{c.brand} {c.model}</h3><span className="shrink-0 text-xs tabular-nums text-zinc-400">{c.year}</span></div>
           {!c.store && c.plateNumber && <div className="text-xs tabular-nums text-zinc-500">{c.plateNumber}</div>}
-          {c.store && <div className="flex items-center gap-1.5 text-xs text-zinc-500"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.store.name}{c.store.city ? ` · ${c.store.city}` : ''}</span>{c.store.ratingAvg != null && <span className="ms-auto flex shrink-0 items-center gap-0.5 font-medium text-zinc-700 dark:text-zinc-300"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{Number(c.store.ratingAvg).toFixed(1)}</span>}</div>}
+          {c.store && <div className="flex items-center gap-1.5 text-xs text-zinc-500"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.store.name}{c.store.city ? ` · ${tr(c.store.city)}` : ''}</span>{c.store.ratingAvg != null && <span className="ms-auto flex shrink-0 items-center gap-0.5 font-medium text-zinc-700 dark:text-zinc-300"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{Number(c.store.ratingAvg).toFixed(1)}</span>}</div>}
         </div>
         <div className="flex flex-wrap gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-400">
           {c.transmission && <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-1 dark:bg-zinc-800"><Settings2 className="h-3 w-3" />{trEnum(c.transmission)}</span>}
