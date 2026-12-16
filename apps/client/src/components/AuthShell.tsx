@@ -20,7 +20,7 @@ export default function AuthShell({ title, subtitle, children, footer }: { title
       </aside>
       <main className="flex items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-md space-y-6">
-          <div className="lg:hidden"><Logo size={34} /></div>
+          <div className="lg:hidden"><Logo size={34} className="text-brand-700 dark:text-white" /></div>
           <div><h1 className="text-3xl font-extrabold">{title}</h1><p className="mt-1 text-slate-500">{subtitle}</p></div>
           {children}
           <div className="text-center text-sm text-slate-500">{footer}</div>

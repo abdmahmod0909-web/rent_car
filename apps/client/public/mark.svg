@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="rm-pin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e40af"/></linearGradient>
+    <linearGradient id="rm-road" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0891b2"/></linearGradient>
+    <clipPath id="rm-clip"><path d="M32 3C19.3 3 9 13.2 9 25.8 9 41.5 32 61 32 61s23-19.5 23-35.2C55 13.2 44.7 3 32 3z"/></clipPath>
+  </defs>
+  <path d="M32 3C19.3 3 9 13.2 9 25.8 9 41.5 32 61 32 61s23-19.5 23-35.2C55 13.2 44.7 3 32 3z" fill="url(#rm-pin)" stroke="#fff" stroke-width="2.200" stroke-linejoin="round"/>
+  <g clip-path="url(#rm-clip)">
+    <path d="M6 54C22 38 40 34 60 33v9C44 44 30 50 22 64H6z" fill="url(#rm-road)"/>
+    <path d="M12 56C26 43 42 38 60 36.500" fill="none" stroke="#fff" stroke-width="1.600" stroke-dasharray="5 4" stroke-linecap="round"/>
+  </g>
+  <g fill="#fff">
+    <path d="M23.500 22.500l2.800-6.600q.6-1.400 2.200-1.400h7q1.600 0 2.200 1.400l2.800 6.600z"/>
+    <rect x="18.500" y="21.500" width="27" height="11" rx="4.500"/>
+    <rect x="16.500" y="23" width="3.500" height="2.600" rx="1.300"/><rect x="44" y="23" width="3.500" height="2.600" rx="1.300"/>
+  </g>
+  <g fill="#1e40af"><path d="M27.200 17.700h9.600l1.800 4.200H25.400z"/><ellipse cx="24.600" cy="27.300" rx="2.400" ry="1.700"/><ellipse cx="39.400" cy="27.300" rx="2.400" ry="1.700"/><rect x="28.800" y="27.600" width="6.400" height="1.800" rx=".9"/></g>
+</svg>
