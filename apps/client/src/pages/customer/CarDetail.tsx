@@ -6,7 +6,9 @@ import { api, errMsg, fils } from '../../lib/api';
 import { useAuth } from '../../store/auth';
 import { ErrorBox, Field, MapView, Spinner } from '../../components/ui';
 import { PriceTag } from './Browse';
-import { Ico } from '../../components/Icon';
+import { Ico, ChevronForward } from '../../components/Icon';
+import { Car, Fuel, Palette, Settings2, Users } from 'lucide-react';
+import { trEnum } from '../../lib/tr';
 
 export default function CarDetail() {
   const { id } = useParams();
@@ -36,9 +38,10 @@ export default function CarDetail() {
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <div className="space-y-4">
-        {c.images.length ? <><img src={c.images[img]?.url} className="h-72 w-full rounded-xl object-cover sm:h-96" alt="" /><div className="flex gap-2 overflow-x-auto">{c.images.map((i: any, k: number) => <img key={i.id} src={i.url} onClick={() => setImg(k)} className={`h-16 w-24 cursor-pointer rounded object-cover ${k === img ? 'ring-2 ring-brand-600' : ''}`} alt="" />)}</div></> : <div className="flex h-72 items-center justify-center rounded-xl bg-slate-200 text-slate-400 dark:bg-slate-700"><Ico e="🚗" className="h-14 w-14" /></div>}
-        <h1 className="text-2xl font-bold">{c.brand} {c.model} <span className="text-base text-slate-500">{c.year}</span></h1>
-        <div className="flex flex-wrap gap-2"><span className="badge">{c.transmission}</span><span className="badge">{c.fuelType}</span><span className="badge">{c.seats} {t('browse.seats')}</span><span className="badge">{c.color}</span>{c.category && <span className="badge">{c.category}</span>}</div>
+        {c.images.length ? <><div className="aspect-[16/10] overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-800"><img key={img} src={c.images[img]?.url} className="h-full w-full animate-[fade_.3s_ease] object-cover" alt={`${c.brand} ${c.model}`} /></div><div className="flex gap-2 overflow-x-auto pb-1">{c.images.map((i: any, k: number) => <button key={i.id} type="button" onClick={() => setImg(k)} aria-label={`${k + 1}`} className={`aspect-[4/3] h-16 shrink-0 overflow-hidden rounded-lg border-2 transition duration-fast ${k === img ? 'border-brand-600' : 'border-transparent opacity-70 hover:opacity-100'}`}><img src={i.url} className="h-full w-full object-cover" alt="" /></button>)}</div></> : <div className="flex aspect-[16/10] items-center justify-center rounded-2xl bg-gradient-to-br from-zinc-100 to-zinc-200 text-zinc-300 dark:from-zinc-800 dark:to-zinc-900 dark:text-zinc-600"><Car className="h-20 w-20" strokeWidth={1.25} /></div>}
+        <nav aria-label="breadcrumb" className="flex items-center gap-1.5 text-xs text-zinc-500"><Link to="/browse" className="hover:text-zinc-900 dark:hover:text-white">{t('nav.browse')}</Link><ChevronForward className="h-3.5 w-3.5" /><span className="truncate text-zinc-900 dark:text-zinc-100">{c.brand} {c.model}</span></nav>
+        <h1 className="text-3xl font-bold">{c.brand} {c.model} <span className="text-lg font-medium text-zinc-400">{c.year}</span></h1>
+        <div className="flex flex-wrap gap-2"><span className="badge inline-flex items-center gap-1"><Settings2 className="h-3.5 w-3.5" />{trEnum(c.transmission)}</span><span className="badge inline-flex items-center gap-1"><Fuel className="h-3.5 w-3.5" />{trEnum(c.fuelType)}</span><span className="badge inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{c.seats} {t('browse.seats')}</span><span className="badge inline-flex items-center gap-1"><Palette className="h-3.5 w-3.5" />{c.color}</span>{c.category && <span className="badge">{c.category}</span>}</div>
         {!!c.features?.length && <section><h3 className="font-semibold">{t('car.features')}</h3><div className="mt-1 flex flex-wrap gap-2">{c.features.map((f: string) => <span key={f} className="badge">{f}</span>)}</div></section>}
         {c.mileagePolicy && <section><h3 className="font-semibold">{t('car.mileage')}</h3><p className="text-sm">{c.mileagePolicy}</p></section>}
         {c.insuranceInfo && <section><h3 className="font-semibold">{t('car.insurance')}</h3><p className="text-sm">{c.insuranceInfo}</p></section>}

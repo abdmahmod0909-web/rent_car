@@ -41,7 +41,7 @@
  "GMV & platform fee (30 days)": "إجمالي المعاملات ورسوم المنصة (30 يوماً)",
  "IP": "عنوان IP",
  "Images": "الصور",
- "JOD": "دينار",
+ "JOD": "د.أ",
  "JOD / km": "دينار / كم",
  "JPG / PNG / WebP — first image is the cover": "JPG / PNG / WebP — أول صورة هي الغلاف",
  "Language": "اللغة",
@@ -168,5 +168,13 @@
  "RENTAL_OWNER": "مالك معرض",
  "PLATFORM_ADMIN": "مدير المنصة",
  "ZONE": "منطقة",
- "DISTRICT": "حي"
+ "DISTRICT": "حي",
+ "Until": "حتى",
+ "No active rentals": "لا توجد إيجارات نشطة",
+ "No upcoming handovers": "لا توجد تسليمات قادمة",
+ "Available": "متاح",
+ "PETROL": "بنزين",
+ "DIESEL": "ديزل",
+ "HYBRID": "هايبرد",
+ "ELECTRIC": "كهربائي"
 }

@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { PriceTag } from './customer/Browse';
 import HeroArt from '../components/HeroArt';
+import CarCard from '../components/CarCard';
 import { Ico, ArrowForward } from '../components/Icon';
 
 const SERVICES: [string, string][] = [['💸', 'price'], ['🚚', 'deliv'], ['📝', 'contract'], ['💳', 'pay'], ['💬', 'chat'], ['📸', 'photos'], ['📍', 'track'], ['🌍', 'lang']];
@@ -88,13 +89,8 @@ export default function Landing() {
       {!!cars.data?.items?.length && (
         <section className="container-x space-y-6">
           <div className="flex items-end justify-between"><h2 className="text-3xl font-extrabold">{t('landing.feat.title')}</h2><Link to="/browse" className="font-semibold text-brand-600">{t('landing.feat.all')} <ArrowForward className="ms-1 inline-block h-4 w-4" /></Link></div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {cars.data.items.map((c: any) => (
-              <Link key={c.id} to={`/cars/${c.id}`} className="card group block overflow-hidden p-0 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/20">
-                {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="hero flex h-44 items-center justify-center text-white/70"><Ico e="🚗" className="h-12 w-12" /></div>}
-                <div className="space-y-1 p-4"><div className="font-bold">{c.brand} {c.model} <span className="text-xs text-slate-500">{c.year}</span></div><div className="text-xs text-slate-500">{c.store.name} · {c.store.city}</div><PriceTag base={c.pricing?.pricePerDay} discounted={c.discountedPricing.perDay} suffix={t('browse.perDay')} /></div>
-              </Link>
-            ))}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {cars.data.items.map((c: any, i: number) => <CarCard key={c.id} c={c} index={i} to={`/cars/${c.id}`} />)}
           </div>
         </section>
       )}

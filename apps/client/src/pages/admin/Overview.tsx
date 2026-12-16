@@ -7,6 +7,7 @@ import { api } from '../../lib/api';
 import { ErrorBox, Spinner, StatusBadge } from '../../components/ui';
 import { useAdminCounts } from '../../components/AdminLayout';
 import { Ico, ArrowForward } from '../../components/Icon';
+import { Kpi, Section, ChartTooltip, axisProps, gridProps, CHART } from '../../components/dash';
 import { tr } from '../../lib/tr';
 
 const COLORS = ['#2563eb', '#06b6d4', '#f59e0b', '#ef4444', '#64748b'];
@@ -15,10 +16,9 @@ const when = (s: string) => new Date(s).toLocaleString();
 
 function Widget({ title, to, children, className = '' }: { title: string; to?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={`card flex flex-col gap-3 ${className}`}>
-      <div className="flex items-center justify-between"><h3 className="font-semibold">{title}</h3>{to && <Link to={to} className="text-xs font-semibold text-brand-600">{tr("View all")} <ArrowForward className="inline-block h-3.5 w-3.5" /></Link>}</div>
+    <Section className={className} title={title} action={to && <Link to={to} className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline">{tr("View all")} <ArrowForward className="h-3.5 w-3.5" /></Link>}>
       {children}
-    </div>
+    </Section>
   );
 }
 const Empty = () => <p className="py-4 text-center text-xs text-slate-400">{tr("Nothing to show")} </p>;
@@ -42,16 +42,14 @@ export default function Overview() {
   if (counts.overview.isLoading) return <Spinner />;
   if (counts.overview.error) return <ErrorBox error={counts.overview.error} />;
   const d = counts.overview.data;
-  const kpi = (icon: string, l: string, v: string | number, sub?: string) => (
-    <div className="card flex items-center gap-3"><div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700 sm:flex dark:bg-brand-500/15 dark:text-brand-100"><Ico e={icon} className="h-5 w-5" /></div><div><div className="text-xs text-slate-500">{tr(l)}</div><div className="text-lg font-bold">{v}</div>{sub && <div className="text-[11px] text-slate-400">{sub}</div>}</div></div>
-  );
+  const kpi = (icon: string, l: string, v: string | number, sub?: string) => <Kpi icon={icon} label={l} value={v} sub={sub && tr(sub)} />;
   const pie = (obj: Record<string, number>) => Object.entries(obj ?? {}).map(([name, value]) => ({ name, value }));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t('admin.kpis')}</h1>
-        <div className="flex gap-2 text-sm">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-bold sm:text-3xl">{t('admin.kpis')}</h1>
+        <div className="flex flex-wrap gap-2 text-sm">
           <Link to="/admin/stores" className="btn-ghost"><Ico e="🏪" className="h-4 w-4" /> {t('nav.stores')}{counts.stores > 0 && <b className="rounded-full bg-red-500 px-1.5 text-xs text-white">{counts.stores}</b>}</Link>
           <Link to="/admin/disputes" className="btn-ghost"><Ico e="⚖️" className="h-4 w-4" /> {t('nav.disputes')}{counts.disputes > 0 && <b className="rounded-full bg-red-500 px-1.5 text-xs text-white">{counts.disputes}</b>}</Link>
           <Link to="/admin/app-updates" className="btn-primary"><Ico e="📱" className="h-4 w-4" /> OTA</Link>
@@ -65,10 +63,10 @@ export default function Overview() {
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Widget title={tr("GMV & platform fee (30 days)")} className="xl:col-span-2">
-          <div className="h-60"><ResponsiveContainer><LineChart data={d.series}><CartesianGrid strokeDasharray="3 3" stroke="#94a3b855" /><XAxis dataKey="date" tickFormatter={(s) => s.slice(5)} fontSize={11} /><YAxis fontSize={11} /><Tooltip /><Line type="monotone" dataKey="gmv" stroke="#2563eb" strokeWidth={2} dot={false} /><Line type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2} dot={false} /></LineChart></ResponsiveContainer></div>
+          <div dir="ltr" className="h-60"><ResponsiveContainer><LineChart data={d.series} margin={{ left: -16, right: 4, top: 4 }}><CartesianGrid {...gridProps} /><XAxis dataKey="date" tickFormatter={(s) => s.slice(5)} minTickGap={28} {...axisProps} /><YAxis {...axisProps} /><Tooltip content={<ChartTooltip fmt={(v) => money(v)} />} cursor={{ stroke: '#a1a1aa55' }} /><Line type="monotone" name="GMV" dataKey="gmv" stroke="#2563eb" strokeWidth={2} dot={false} animationDuration={700} /><Line type="monotone" name={tr('Platform fee')} dataKey="revenue" stroke="#06b6d4" strokeWidth={2} dot={false} animationDuration={700} /></LineChart></ResponsiveContainer></div>
         </Widget>
         <Widget title={tr("Stores by status")}>
-          <div className="h-60"><ResponsiveContainer><PieChart><Pie data={pie(d.stores.byStatus)} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={3} label>{pie(d.stores.byStatus).map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer></div>
+          <div dir="ltr" className="h-52"><ResponsiveContainer><PieChart><Pie data={pie(d.stores.byStatus)} dataKey="value" nameKey="name" innerRadius={50} outerRadius={76} paddingAngle={3} stroke="none" animationDuration={700}>{pie(d.stores.byStatus).map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip content={<ChartTooltip />} /></PieChart></ResponsiveContainer></div>
           <div className="flex flex-wrap justify-center gap-3 text-xs">{pie(d.stores.byStatus).map((s, i) => <span key={s.name} className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />{s.name}</span>)}</div>
         </Widget>
       </div>
@@ -108,7 +106,7 @@ export default function Overview() {
         </Widget>
 
         <Widget title={tr("Bookings per day")} className="xl:col-span-2">
-          <div className="h-44"><ResponsiveContainer><BarChart data={d.series}><CartesianGrid strokeDasharray="3 3" stroke="#94a3b855" /><XAxis dataKey="date" tickFormatter={(s) => s.slice(5)} fontSize={11} /><YAxis allowDecimals={false} fontSize={11} /><Tooltip /><Bar dataKey="bookings" fill="#2563eb" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div>
+          <div dir="ltr" className="h-44"><ResponsiveContainer><BarChart data={d.series} margin={{ left: -24, right: 4, top: 4 }}><CartesianGrid {...gridProps} /><XAxis dataKey="date" tickFormatter={(s) => s.slice(5)} minTickGap={28} {...axisProps} /><YAxis allowDecimals={false} {...axisProps} /><Tooltip content={<ChartTooltip />} cursor={{ fill: '#a1a1aa22' }} /><Bar name={tr('Bookings per day')} dataKey="bookings" fill="#2563eb" radius={[4, 4, 0, 0]} animationDuration={600} /></BarChart></ResponsiveContainer></div>
         </Widget>
         <Widget title={tr("Recent activity")} to="/admin/audit">
           {!audit.data?.items.length ? <Empty /> : audit.data.items.map((a: any) => (

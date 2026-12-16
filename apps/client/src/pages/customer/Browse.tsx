@@ -3,8 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api, jod } from '../../lib/api';
-import { Empty, ErrorBox, MapView, Pager, Spinner } from '../../components/ui';
+import { LayoutGrid, Map as MapIcon } from 'lucide-react';
+import { Empty, ErrorBox, MapView, Pager, Skeleton } from '../../components/ui';
 import { Ico } from '../../components/Icon';
+import CarCard from '../../components/CarCard';
 import { tr } from '../../lib/tr';
 
 export default function Browse() {
@@ -18,32 +20,39 @@ export default function Browse() {
   const q = useQuery({ queryKey: ['cars', params], queryFn: async () => (await api.get('/cars', { params: { ...params, pageSize: 12 } })).data });
   const set = (k: string, v: any) => setF({ ...f, [k]: v, page: 1 });
   return (
-    <div className="space-y-4">
-      <section className="hero relative overflow-hidden rounded-3xl p-6 text-white sm:p-10">
-        <div className="hero-glow absolute inset-0" />
+    <div className="space-y-6">
+      <section className="hero relative overflow-hidden rounded-2xl p-6 text-white sm:p-10">
+        <div className="hero-glow inset-0" />
         <div className="relative max-w-xl space-y-3">
-          <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Ico e="🚗" className="h-3.5 w-3.5" /> {t('app')}</span>
-          <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t('browse.title')}</h1>
-          <p className="text-white/85">{t('browse.sub')}</p>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur"><Ico e="🚗" className="h-3.5 w-3.5" /> {t('app')}</span>
+          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{t('browse.title')}</h1>
+          <p className="text-white/70">{t('browse.sub')}</p>
         </div>
       </section>
-      <div className="card -mt-8 relative grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="card -mt-12 relative z-10 grid grid-cols-2 gap-3 p-4 shadow-pop md:grid-cols-4">
         <input className="input" placeholder={t('common.city')} value={f.city} onChange={(e) => set('city', e.target.value)} />
         <input className="input" type="datetime-local" aria-label={t('common.from')} value={f.from} onChange={(e) => set('from', e.target.value)} />
         <input className="input" type="datetime-local" aria-label={t('common.to')} value={f.to} onChange={(e) => set('to', e.target.value)} />
         <input className="input" placeholder={t('browse.brand')} value={f.brand} onChange={(e) => set('brand', e.target.value)} />
         <select className="input" value={f.transmission} onChange={(e) => set('transmission', e.target.value)}><option value="">{t('browse.transmission')}</option><option value="AUTOMATIC">{tr("Automatic")}</option><option value="MANUAL">{tr("Manual")}</option></select>
-        <select className="input" value={f.fuelType} onChange={(e) => set('fuelType', e.target.value)}><option value="">{t('browse.fuel')}</option>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x}>{x}</option>)}</select>
+        <select className="input" value={f.fuelType} onChange={(e) => set('fuelType', e.target.value)}><option value="">{t('browse.fuel')}</option>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x} value={x}>{tr(x)}</option>)}</select>
         <select className="input" value={f.sort} onChange={(e) => set('sort', e.target.value)}><option value="newest">{t('browse.newest')}</option><option value="price_asc">{t('browse.priceAsc')}</option><option value="price_desc">{t('browse.priceDesc')}</option></select>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.delivery} onChange={(e) => set('delivery', e.target.checked)} />{t('browse.deliveryOnly')}</label>
+        <label className="flex h-10 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 rounded border-zinc-300 accent-brand-600" checked={f.delivery} onChange={(e) => set('delivery', e.target.checked)} />{t('browse.deliveryOnly')}</label>
       </div>
-      <div className="flex gap-2"><button className={view === 'list' ? 'btn-primary' : 'btn-ghost'} onClick={() => setView('list')}>{t('browse.list')}</button><button className={view === 'map' ? 'btn-primary' : 'btn-ghost'} onClick={() => setView('map')}>{t('browse.map')}</button></div>
-      {q.isLoading && <Spinner />}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-zinc-500">{q.data ? `${q.data.total} ${t('landing.stats.cars')}` : ''}</p>
+        <div className="flex gap-0.5 rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900" role="tablist">
+          {([['list', LayoutGrid, t('browse.list')], ['map', MapIcon, t('browse.map')]] as const).map(([k, I, label]) => (
+            <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition duration-fast ${view === k ? 'bg-brand-600 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'}`}><I className="h-3.5 w-3.5" />{label}</button>
+          ))}
+        </div>
+      </div>
+      {q.isLoading && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="card overflow-hidden p-0"><Skeleton className="aspect-[4/3] w-full rounded-none" /><div className="space-y-3 p-4"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-4 w-1/2" /><Skeleton className="h-8 w-full" /></div></div>)}</div>}
       {!!q.error && <ErrorBox error={q.error} />}
-      {q.data && !q.data.items.length && <p className="p-8 text-center text-slate-500">{t('browse.noResults')}</p>}
+      {q.data && !q.data.items.length && <div className="card"><Empty title={t('browse.noResults')} /></div>}
       {q.data && view === 'map' && <MapView height={480} points={q.data.items.map((c: any) => ({ id: c.id, lat: c.store.lat, lng: c.store.lng, label: `${c.brand} ${c.model} — ${jod(c.discountedPricing.perDay ?? c.pricing?.pricePerDay)}` }))} />}
       {q.data && view === 'list' && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{q.data.items.map((c: any) => <CarCard key={c.id} c={c} />)}</div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{q.data.items.map((c: any, i: number) => <CarCard key={c.id} c={c} index={i} to={`/cars/${c.id}`} />)}</div>
       )}
       {q.data && <Pager page={f.page} total={q.data.total} pageSize={q.data.pageSize} onPage={(p) => setF({ ...f, page: p })} />}
     </div>
@@ -54,20 +63,5 @@ export function PriceTag({ base, discounted, suffix }: { base?: number | string 
   if (base == null) return null;
   const b = Number(base);
   const has = discounted != null && discounted < b;
-  return <span>{has && <s className="me-1 text-slate-400">{b.toFixed(3)}</s>}<b className="text-brand-700 dark:text-brand-500">{(has ? discounted! : b).toFixed(3)} JOD</b>{suffix && <span className="text-xs text-slate-500"> {suffix}</span>}</span>;
-}
-
-function CarCard({ c }: { c: any }) {
-  const { t } = useTranslation();
-  return (
-    <Link to={`/cars/${c.id}`} className="card group block overflow-hidden p-0 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-600/20">
-      {c.images[0] ? <img src={c.images[0].url} alt="" className="h-44 w-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="flex h-44 items-center justify-center bg-slate-200 text-slate-400 dark:bg-slate-700"><Ico e="🚗" className="h-10 w-10" /></div>}
-      <div className="space-y-1 p-3">
-        <div className="flex items-center justify-between"><h3 className="font-semibold">{c.brand} {c.model} <span className="text-xs text-slate-500">{c.year}</span></h3>{!!c.discounts?.length && <span className="badge bg-red-100 text-red-700">-</span>}</div>
-        <div className="text-xs text-slate-500">{c.store.name} · {c.store.city} · <Ico e="★" className="inline-block h-3 w-3 fill-amber-400 text-amber-400" /> {c.store.ratingAvg.toFixed(1)}</div>
-        <div className="text-xs text-slate-500">{c.transmission} · {c.fuelType} · {c.seats} {t('browse.seats')}</div>
-        <PriceTag base={c.pricing?.pricePerDay} discounted={c.discountedPricing.perDay} suffix={t('browse.perDay')} />
-      </div>
-    </Link>
-  );
+  return <span className="inline-flex flex-wrap items-baseline gap-x-1.5">{has && <s className="text-slate-400 tabular-nums">{b.toFixed(3)}</s>}<b className="text-brand-700 tabular-nums dark:text-brand-500">{(has ? discounted! : b).toFixed(3)} {tr('JOD')}</b>{suffix && <span className="text-xs text-slate-500"> {suffix}</span>}</span>;
 }

@@ -8,6 +8,7 @@ import { getSocket } from '../lib/socket';
 import { useAuth } from '../store/auth';
 import { Empty, ErrorBox, Field, Modal, Spinner } from '../components/ui';
 import { Ico, ArrowForward } from '../components/Icon';
+import { CheckCheck } from 'lucide-react';
 
 export default function Chat() {
   const { id } = useParams();
@@ -79,7 +80,7 @@ function Thread({ id, conv, base }: { id: string; conv?: any; base: string }) {
               <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${mine ? 'bg-brand-600 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>
                 {m.type === 'IMAGE' && <img src={m.imageUrl} className="max-h-60 rounded" alt="" />}
                 {m.type === 'OFFER' && m.offer ? <OfferCard o={m.offer} me={me.role} conv={conv} respond={(accept) => respond.mutate({ offerId: m.offer.id, accept })} nav={nav} /> : m.body && <span>{m.body}</span>}
-                <div className="mt-1 text-[10px] opacity-70">{new Date(m.createdAt).toLocaleTimeString()} {mine && m.readAt && '✓✓'}</div>
+                <div className="mt-1 text-[10px] opacity-70">{new Date(m.createdAt).toLocaleTimeString()} {mine && m.readAt && <CheckCheck className="inline-block h-3 w-3 align-[-2px]" />}</div>
               </div>
             </div>
           );

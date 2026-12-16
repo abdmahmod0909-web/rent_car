@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Ico } from '../../components/Icon';
 import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +49,7 @@ export default function StoreProfile() {
       {exists && q.data.status === 'PENDING_APPROVAL' && <div className="rounded-lg bg-amber-100 p-3 text-sm text-amber-800">{t('owner.pendingStore')}</div>}
       {q.data?.rejectionReason && <div className="rounded-lg bg-red-100 p-3 text-sm text-red-800">{q.data.rejectionReason}</div>}
       {!!err && <ErrorBox error={err} />}
-      {ok && <div className="rounded-lg bg-brand-100 p-2 text-sm text-brand-700">✓</div>}
+      {ok && <div className="rounded-lg bg-brand-100 p-2 text-sm text-emerald-700"><Ico e="✓" className="h-4 w-4" /></div>}
       <form className="card grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setOk(false); save.mutate(); }}>
         <Field label={t('common.name')}><input className="input" value={f.name} onChange={set('name')} required /></Field>
         <Field label={t('common.phone')}><input className="input" value={f.phone} onChange={set('phone')} required placeholder="+9626…" /></Field>

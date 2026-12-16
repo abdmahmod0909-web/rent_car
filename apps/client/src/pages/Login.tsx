@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { ErrorBox, Field } from '../components/ui';
+import { ArrowForward } from '../components/Icon';
 import AuthShell, { IconInput } from '../components/AuthShell';
 import { tr } from '../lib/tr';
 
@@ -69,7 +70,7 @@ export default function Login() {
           </>
         )}
         <button className="btn-primary h-12 w-full text-base" disabled={busy}>
-          {busy ? '…' : mode === 'password' ? t('nav.login') : sent ? t('auth.verify', { defaultValue: 'Verify & log in' }) : t('auth.sendCode', { defaultValue: 'Send code' })}
+          {busy ? '…' : <>{mode === 'password' ? t('nav.login') : sent ? t('auth.verify', { defaultValue: 'Verify & log in' }) : t('auth.sendCode', { defaultValue: 'Send code' })}<ArrowForward className="h-4 w-4" /></>}
         </button>
       </form>
 

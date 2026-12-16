@@ -60,7 +60,7 @@ export default function Photos({ bookingId, phase, canShoot, who }: { bookingId:
           </div>
         ))}
       </div>
-      {q.data?.complete && <p className="text-xs text-brand-700">{(phase === 'HANDOVER' ? q.data.complete.handoverCustomer && q.data.complete.handoverStore : q.data.complete.returnCustomer && q.data.complete.returnStore) ? `✓ ${t('photos.done')}` : ''}</p>}
+      {q.data?.complete && <p className="text-xs text-brand-700">{(phase === 'HANDOVER' ? q.data.complete.handoverCustomer && q.data.complete.handoverStore : q.data.complete.returnCustomer && q.data.complete.returnStore) ? <span className="inline-flex items-center gap-1"><Ico e="✓" className="h-3.5 w-3.5" /> {t('photos.done')}</span> : ''}</p>}
     </div>
   );
 }

@@ -99,7 +99,7 @@ export default function BookingWizard() {
           </section>
           <section className="card space-y-2">
             <h3 className="font-semibold">{t('nav.profile')}</h3>
-            {profileOk ? <p className="text-sm text-brand-700">✓ {me.data.profile.nationalIdMasked} · {me.data.profile.licenseNumberMasked}</p> : <ProfileForm onSaved={() => void me.refetch()} />}
+            {profileOk ? <p className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400"><Ico e="✓" className="h-4 w-4" /> {me.data.profile.nationalIdMasked} · {me.data.profile.licenseNumberMasked}</p> : <ProfileForm onSaved={() => void me.refetch()} />}
           </section>
           <section className="card space-y-2">
             <h3 className="font-semibold">{t('booking.consentTitle')}</h3>

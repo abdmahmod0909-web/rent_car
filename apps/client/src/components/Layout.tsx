@@ -52,18 +52,18 @@ export default function Layout() {
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col">
       <header className="site-header sticky top-0 z-30">
-        <div className="container-x flex h-16 items-center gap-3">
+        <div className="container-x flex h-16 items-center gap-2 sm:gap-3">
           <NavLink to="/" aria-label="Rentee" className="shrink-0"><Logo size={30} className="text-zinc-900 dark:text-white" /></NavLink>
           <nav className="ms-6 hidden flex-1 items-center gap-1 md:flex">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition duration-fast ${isActive ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white' : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'}`}>{label}</NavLink>)}
           </nav>
           <div className="ms-auto flex items-center gap-1 text-sm">
             {user && <button className={iconBtn} onClick={() => nav('/notifications')} aria-label={tr('Notifications')}><Bell className="h-[18px] w-[18px]" />{!!unread.data?.count && <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white">{unread.data.count}</span>}</button>}
-            <button className={`${iconBtn} w-auto gap-1.5 px-2.5 text-xs font-medium`} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} aria-label={tr("Language")}><Globe className="h-4 w-4" />{t('common.language')}</button>
+            <button className={`${iconBtn} w-auto gap-1.5 px-2.5 text-xs font-medium`} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} aria-label={tr("Language")}><Globe className="h-4 w-4" /><span className="hidden sm:inline">{t('common.language')}</span></button>
             <button className={iconBtn} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={t('common.dark')}>{theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
             {user
               ? <button className={`${iconBtn} w-auto gap-1.5 px-2.5 text-xs font-medium`} onClick={() => { logout(); closeSocket(); qc.clear(); nav('/'); }}><LogOut className="h-4 w-4 rtl:-scale-x-100" /><span className="hidden sm:inline">{t('nav.logout')}</span></button>
-              : <NavLink to="/login" className="btn-primary ms-1 h-9 px-4">{t('nav.login')}</NavLink>}
+              : <NavLink to="/login" className="btn-primary ms-1 h-9 px-3 sm:px-4">{t('nav.login')}</NavLink>}
           </div>
         </div>
       </header>

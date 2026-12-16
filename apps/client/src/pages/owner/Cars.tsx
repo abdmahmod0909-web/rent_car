@@ -8,6 +8,8 @@ import { Empty, ErrorBox, Field, Modal, Spinner, StatusBadge, Table } from '../.
 import { PriceTag } from '../customer/Browse';
 import { Ico } from '../../components/Icon';
 import { tr } from '../../lib/tr';
+import { Plus } from 'lucide-react';
+import CarCard from '../../components/CarCard';
 
 const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()), color: '', plateNumber: '', transmission: 'AUTOMATIC', fuelType: 'PETROL', seats: '5', category: '', mileagePolicy: '', insuranceInfo: '', depositAmount: '', features: '', perDay: '', perWeek: '', perMonth: '', deliveryAllowed: true, status: 'AVAILABLE', allowedAreaIds: [] as string[], discountIds: [] as string[] };
 
@@ -22,7 +24,7 @@ export default function Cars() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex gap-2"><button className={tab === 'cars' ? 'btn-primary' : 'btn-ghost'} onClick={() => setTab('cars')}>{t('nav.cars')}</button><button className={tab === 'discounts' ? 'btn-primary' : 'btn-ghost'} onClick={() => setTab('discounts')}>{t('nav.discounts')}</button></div>
-        {tab === 'cars' && <button className="btn-primary" onClick={() => setEditing({})}>+ {t('owner.addCar')}</button>}
+        {tab === 'cars' && <button className="btn-primary" onClick={() => setEditing({})}><Plus className="h-4 w-4" />{t('owner.addCar')}</button>}
       </div>
       {tab === 'discounts' && <DiscountsTab />}
       {tab === 'cars' && <>
@@ -30,14 +32,10 @@ export default function Cars() {
         {!!cars.error && <ErrorBox error={cars.error} />}
         {cars.data && !cars.data.length && <Empty />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.data?.map((c) => (
-            <div key={c.id} className="card space-y-1">
-              {c.images[0] ? <img src={c.images[0].url} className="h-32 w-full rounded object-cover" alt="" /> : <div className="flex h-32 items-center justify-center rounded bg-slate-200 text-slate-400 dark:bg-slate-700"><Ico e="🚗" className="h-8 w-8" /></div>}
-              <div className="flex justify-between font-semibold"><span>{c.brand} {c.model}</span><StatusBadge status={c.status === 'AVAILABLE' ? 'CONFIRMED' : 'CANCELLED'} /></div>
-              <div className="text-xs text-slate-500">{c.plateNumber} · {c.year}</div>
-              <PriceTag base={c.pricing?.pricePerDay} discounted={c.discountedPricing?.perDay} suffix="/ day" />
-              <div className="flex gap-2 pt-2"><button className="btn-ghost px-2 py-1 text-xs" onClick={() => setEditing(c)}>{t('common.edit')}</button></div>
-            </div>
+          {cars.data?.map((c, i) => (
+            <CarCard key={c.id} c={{ ...c, store: undefined }} index={i}
+              status={<StatusBadge status={c.status === 'AVAILABLE' ? 'CONFIRMED' : 'CANCELLED'} />}
+              footer={<button className="btn-ghost h-8 px-3 text-xs" onClick={() => setEditing(c)}>{t('common.edit')}</button>} />
           ))}
         </div>
       </>}
