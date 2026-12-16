@@ -59,7 +59,7 @@ export class AdminService {
   // ───────────────────────── stores ─────────────────────────
 
   async stores(q: { status?: string; q?: string; page?: number; pageSize?: number }) {
-    const where: Prisma.StoreWhereInput = { ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ name: { contains: q.q } }, { commercialRegNumber: { contains: q.q } }] }) };
+    const where: Prisma.StoreWhereInput = { ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ name: { contains: q.q, mode: 'insensitive' } }, { commercialRegNumber: { contains: q.q, mode: 'insensitive' } }] }) };
     const [total, items] = await Promise.all([
       this.prisma.store.count({ where }),
       this.prisma.store.findMany({ where, ...page(q), orderBy: { createdAt: 'desc' }, include: { owner: { select: { id: true, fullName: true, email: true, phone: true } }, _count: { select: { cars: true, bookings: true } } } }),
@@ -88,7 +88,7 @@ export class AdminService {
   // ───────────────────────── users ─────────────────────────
 
   async users(q: { role?: string; status?: string; q?: string; page?: number; pageSize?: number }) {
-    const where: Prisma.UserWhereInput = { ...(q.role && { role: q.role as never }), ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ fullName: { contains: q.q } }, { email: { contains: q.q } }, { phone: { contains: q.q } }] }) };
+    const where: Prisma.UserWhereInput = { ...(q.role && { role: q.role as never }), ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ fullName: { contains: q.q, mode: 'insensitive' } }, { email: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q, mode: 'insensitive' } }] }) };
     const [total, items] = await Promise.all([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({ where, ...page(q), orderBy: { createdAt: 'desc' }, select: { id: true, fullName: true, email: true, phone: true, role: true, status: true, phoneVerified: true, createdAt: true, _count: { select: { bookings: true } } } }),
@@ -136,7 +136,7 @@ export class AdminService {
     const where: Prisma.BookingWhereInput = {
       ...(q.status && { status: q.status as never }), ...(q.storeId && { storeId: q.storeId }),
       ...((q.from || q.to) && { createdAt: { ...(q.from && { gte: q.from }), ...(q.to && { lte: q.to }) } }),
-      ...(q.q && { OR: [{ reference: { contains: q.q } }, { customer: { fullName: { contains: q.q } } }] }),
+      ...(q.q && { OR: [{ reference: { contains: q.q, mode: 'insensitive' } }, { customer: { fullName: { contains: q.q, mode: 'insensitive' } } }] }),
     };
     const [total, items] = await Promise.all([
       this.prisma.booking.count({ where }),

@@ -13,5 +13,6 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app /app
 EXPOSE 3000
-# Apply migrations, then start. Seed manually: pnpm --filter @rentgo/api prisma db seed
-CMD ["sh", "-c", "pnpm --filter @rentgo/api exec prisma migrate deploy && node apps/api/dist/main.js"]
+# Apply migrations, seed only if the database is empty (first boot), then start.
+WORKDIR /app/apps/api
+CMD ["sh", "-c", "npx prisma migrate deploy && npx ts-node --transpile-only prisma/seed-if-empty.ts && node dist/main.js"]

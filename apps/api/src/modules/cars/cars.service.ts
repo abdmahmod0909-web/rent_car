@@ -175,7 +175,7 @@ export class CarsService {
         ...(q.city && { city: q.city }),
         ...(q.delivery && { delivery: { is: { enabled: true } } }),
       },
-      ...(q.brand && { brand: { contains: q.brand } }),
+      ...(q.brand && { brand: { contains: q.brand, mode: 'insensitive' } }),
       ...(q.category && { category: q.category }),
       ...(q.transmission && { transmission: q.transmission }),
       ...(q.fuelType && { fuelType: q.fuelType }),

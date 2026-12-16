@@ -5,14 +5,14 @@ Monorepo (pnpm workspaces):
 | Path | What |
 |---|---|
 | `packages/shared` | Price engine (day/week/month cheapest combination, discounts, tax, platform fee), geofence math, zod schemas, status machine. Used by API **and** client. |
-| `apps/api` | NestJS + Prisma (MySQL). Auth, stores, cars, discounts, bookings, contracts, payments, chat/offers, photos, tracking, admin. |
+| `apps/api` | NestJS + Prisma (PostgreSQL). Auth, stores, cars, discounts, bookings, contracts, payments, chat/offers, photos, tracking, admin. |
 | `apps/client` | React + Vite + Tailwind + TanStack Query + Zustand. PWA, EN/AR (RTL), dark mode. Capacitor wraps it for Android/iOS. |
 
 Roles: `CUSTOMER`, `RENTAL_OWNER`, `PLATFORM_ADMIN`. Money is stored as `Decimal(12,3)` JOD and computed in integer fils; **the server is the source of truth for every price**.
 
 ## 1. Local setup
 
-Requirements: Node ≥ 20, pnpm 9, MySQL 8 (local, or `pnpm db:up` for Docker).
+Requirements: Node ≥ 20, pnpm 9, PostgreSQL 16 (local, or `pnpm db:up` for Docker).
 
 ```bash
 pnpm install
@@ -39,7 +39,7 @@ Demo logins (local only — change/remove before any real deployment):
 
 ```bash
 pnpm --filter @rentgo/shared test        # price engine + geofence (27)
-pnpm --filter @rentgo/api exec jest --runInBand   # unit + e2e against the real MySQL in .env
+pnpm --filter @rentgo/api exec jest --runInBand   # unit + e2e against the real PostgreSQL in .env
 pnpm lint                                 # tsc --noEmit in every package
 ```
 
@@ -74,7 +74,7 @@ The compose DB credentials (`rentgo/rentgo`) are local defaults; set real secret
 4. HTTPS in front of the API and web (needed for camera, geolocation and PWA install). Set `CLIENT_URL` for CORS and `API_PUBLIC_URL`.
 5. Replace the approximate city bounding boxes from the seed with official boundaries (Admin → Settings → areas, GeoJSON).
 6. **Have the default rental contract reviewed by a licensed lawyer in your jurisdiction** (Admin → Contract template shows this notice; also commented in `default-templates.ts`).
-7. Rotate/remove the seeded demo accounts. Back up MySQL; run `prisma migrate deploy` on each release.
+7. Rotate/remove the seeded demo accounts. Back up PostgreSQL; run `prisma migrate deploy` on each release.
 8. Review your privacy policy for location tracking, ID/licence storage and retention (`LOCATION_RETENTION_DAYS`).
 
 ## 6. Mobile apps (Capacitor)

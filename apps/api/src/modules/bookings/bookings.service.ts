@@ -72,7 +72,7 @@ export class BookingsService {
 
     const booking = await this.prisma.$transaction(async (tx) => {
       // Serialise concurrent bookings of the same car, then re-check for overlaps under the lock.
-      await tx.$queryRaw`SELECT id FROM Car WHERE id = ${dto.carId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "Car" WHERE id = ${dto.carId} FOR UPDATE`;
       const clash = await tx.booking.count({ where: { carId: dto.carId, status: { in: BLOCKING_BOOKING_STATUSES }, startAt: { lt: dto.end }, endAt: { gt: dto.start } } });
       const blocked = await tx.carBlockedDate.count({ where: { carId: dto.carId, from: { lt: dto.end }, to: { gt: dto.start } } });
       if (clash || blocked) throw new ConflictException({ code: 'UNAVAILABLE', message: 'The car was just booked by someone else' });
