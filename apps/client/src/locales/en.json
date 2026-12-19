@@ -94,7 +94,7 @@
     "shellTitle": "Your next ride is a few taps away.",
     "perk1": "Compare real prices from trusted local stores",
     "perk2": "Sign your contract digitally, in minutes",
-    "perk3": "Secure payments and a protected deposit"
+    "perk3": "Pay the store directly, no card needed"
   },
   "browse": {
     "title": "Find your ride",
@@ -131,7 +131,7 @@
     "step2": "Handover",
     "step3": "Details",
     "step4": "Contract",
-    "step5": "Payment",
+    "step5": "Send request",
     "pickup": "Pick up at store",
     "deliveryTo": "Deliver to me",
     "returnStore": "Return to store",
@@ -152,16 +152,9 @@
     "clear": "Clear",
     "agree": "I have read and agree to this contract",
     "sign": "Sign & continue",
-    "payNow": "Pay now",
-    "method": "Payment method",
-    "card": "Card",
-    "applePay": "Apple Pay",
-    "googlePay": "Google Pay",
-    "cliq": "CliQ transfer",
-    "cash": "Cash on pickup",
-    "cliqHelp": "Send the amount to this CliQ alias, then upload the proof.",
-    "uploadProof": "Upload proof",
-    "paid": "Payment received",
+    "payStore": "You pay the store directly",
+    "payStoreHelp": "No payment is taken in the app. If the store accepts your request, pay the rental and the deposit to the store when you get the car.",
+    "sendRequest": "Send request to store",
     "timeline": "Timeline",
     "cancel": "Cancel booking",
     "review": "Leave a review",
@@ -169,10 +162,10 @@
     "dispute": "Open a dispute",
     "receipt": "Receipt",
     "contractPdf": "Contract PDF",
-    "holdNotice": "Your booking is held for 30 minutes while you pay."
+    "holdNotice": "The car is held for you for 30 minutes until you send the request."
   },
   "status": {
-    "PENDING_PAYMENT": "Awaiting payment",
+    "PENDING_PAYMENT": "Not sent yet",
     "PENDING_APPROVAL": "Awaiting store approval",
     "CONFIRMED": "Confirmed",
     "ACTIVE": "Active",
@@ -221,7 +214,6 @@
   },
   "owner": {
     "revenue": "Revenue",
-    "balance": "Balance owed to you",
     "debt": "Owed to platform",
     "pendingStore": "Your store is awaiting admin approval.",
     "createStore": "Create your store",
@@ -230,7 +222,6 @@
     "newDiscount": "New discount",
     "linkDiscounts": "Discounts for this car",
     "blocked": "Blocked dates",
-    "cashOnPickup": "Accept cash on pickup",
     "taxEnabled": "Charge tax",
     "taxPercent": "Tax %",
     "contractSource": "Contract",
@@ -264,7 +255,7 @@
     "hero": {
       "badge": "Jordan's car rental marketplace",
       "title": "Rent the right car. Drive away in minutes.",
-      "sub": "Compare prices from trusted local stores, sign digitally, pay securely and track every step — all in one app.",
+      "sub": "Compare prices from trusted local stores, sign digitally, pay the store directly and track every step — all in one app.",
       "cta": "Browse cars",
       "cta2": "List your cars",
       "search": "Search"
@@ -272,7 +263,7 @@
     "stats": {
       "stores": "Cities covered",
       "cars": "Cars available",
-      "secure": "Secure payments",
+      "secure": "Pay the store directly",
       "support": "In-app chat"
     },
     "how": {
@@ -281,8 +272,8 @@
       "s1d": "Pick your city and dates. See real prices — daily, weekly or monthly, whichever is cheapest.",
       "s2t": "Book & sign",
       "s2d": "Upload your ID and licence once, read the contract and sign on your phone.",
-      "s3t": "Pay securely",
-      "s3d": "Card, Apple Pay, Google Pay, CliQ or cash on pickup. Deposit handled safely.",
+      "s3t": "Pay the store",
+      "s3d": "The store confirms your request, then you pay it directly when you get the car. No payment in the app.",
       "s4t": "Drive",
       "s4d": "Photo-check the car at pickup, drive within your area, return and get your deposit back."
     },
@@ -294,8 +285,8 @@
       "delivd": "Have the car brought to your door and collected when you are done, with transparent fees.",
       "contract": "Digital contracts",
       "contractd": "Read and sign in-app. Every signature is time-stamped and tamper-evident, with a PDF copy.",
-      "pay": "Flexible payments",
-      "payd": "Cards, Apple Pay, Google Pay, CliQ and cash on pickup. Receipts and refunds built in.",
+      "pay": "Pay the store directly",
+      "payd": "No card needed to book. You agree the price in the app and pay the store when you get the car.",
       "chat": "Chat & special offers",
       "chatd": "Message stores directly and receive custom offers with your exact dates.",
       "photos": "Condition photos",
@@ -311,23 +302,23 @@
     },
     "own": {
       "title": "Own a rental business?",
-      "sub": "List your fleet, set daily, weekly and monthly prices, create discounts, manage orders and track your cars live — with a low platform fee and clear payouts.",
+      "sub": "List your fleet, set daily, weekly and monthly prices, create discounts, manage orders and track your cars live — with a low platform fee. Customers pay you directly.",
       "cta": "Start as a rental owner",
       "b1": "Manage cars, prices & discounts",
       "b2": "Digital contracts & condition photos",
       "b3": "Live map and geofence alerts",
-      "b4": "Earnings dashboard & payouts"
+      "b4": "Earnings dashboard"
     },
     "faq": {
       "title": "Frequently asked questions",
       "q1": "What do I need to rent a car?",
       "a1": "A valid driving licence and ID or passport. You upload them once in your profile.",
       "q2": "Is my deposit safe?",
-      "a2": "The deposit is held with your payment and refunded after the car is returned, minus any agreed damage deduction.",
+      "a2": "You pay the deposit to the store and it returns it after the car comes back, minus any documented damage.",
       "q3": "Why is my location tracked?",
       "a3": "Only while a rental is active, to alert you and the store if the car leaves the allowed area. You consent before booking.",
       "q4": "Can I cancel?",
-      "a4": "Yes. Refunds depend on the store's cancellation policy, shown before you pay."
+      "a4": "Yes, from the booking page. Nothing is charged in the app; the store's cancellation policy is in your contract."
     },
     "foot": {
       "tag": "Car rental, made simple.",

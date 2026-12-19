@@ -6,6 +6,7 @@ import {
 } from '@rentgo/shared';
 import type { Env } from '../../common/config/env';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { feeRules, hiddenStoreIds } from '../../common/store-fees';
 import { toDiscountInput } from '../discounts/discounts.service';
 
 const MAX_RENTAL_DAYS = 365;
@@ -35,8 +36,9 @@ export class PricingService {
     if (dto.start.getTime() < Date.now() - START_GRACE_MS) throw new BadRequestException('Start must be in the future');
     if ((dto.end.getTime() - dto.start.getTime()) / 86_400_000 > MAX_RENTAL_DAYS) throw new BadRequestException(`Maximum rental is ${MAX_RENTAL_DAYS} days`);
 
+    const hidden = await hiddenStoreIds(this.prisma, feeRules(this.config));
     const car = await this.prisma.car.findFirst({
-      where: { id: dto.carId, deletedAt: null, store: { status: 'APPROVED' } },
+      where: { id: dto.carId, deletedAt: null, store: { status: 'APPROVED', id: { notIn: hidden } } },
       include: { pricing: true, store: { include: { delivery: true } }, discounts: { include: { discount: true } } },
     });
     if (!car || !car.pricing) throw new NotFoundException('Car not found');

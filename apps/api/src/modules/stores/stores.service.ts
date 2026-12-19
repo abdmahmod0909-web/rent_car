@@ -1,16 +1,18 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma, Store } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import type { CreateStoreInput, DeliverySettingsInput, UpdateStoreInput } from '@rentgo/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { requireFile } from '../../common/storage/file-type';
 import { StorageService } from '../../common/storage/storage.service';
+import { feeRules, hiddenStoreIds } from '../../common/store-fees';
 
 const DOC_TTL = 300; // private documents: 5-minute links
 
 @Injectable()
 export class StoresService {
-  constructor(private readonly prisma: PrismaService, private readonly storage: StorageService) {}
+  constructor(private readonly prisma: PrismaService, private readonly storage: StorageService, private readonly config: ConfigService) {}
 
   /** Returns the owner's store id or throws. Used by every owner-scoped module. */
   async requireStoreId(userId: string): Promise<string> {
@@ -79,7 +81,7 @@ export class StoresService {
   /** Public view: approved stores only, no registration number, documents or contract internals. */
   async publicGet(id: string) {
     const s = await this.prisma.store.findFirst({ where: { id, status: 'APPROVED' }, include: { delivery: true } });
-    if (!s) throw new NotFoundException();
+    if (!s || (await hiddenStoreIds(this.prisma, feeRules(this.config))).includes(id)) throw new NotFoundException();
     return this.toPublic(s, s.delivery);
   }
 

@@ -1,7 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { toFils } from '@rentgo/shared';
+import { ConfigService } from '@nestjs/config';
 import { AuthUser, CurrentUser, Roles } from '../../common/decorators';
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { feeRules, feeStatus } from '../../common/store-fees';
 import { PaymentsService } from '../payments/payments.service';
 import { StoresService } from '../stores/stores.service';
 
@@ -12,7 +13,7 @@ const n = (d: { toString(): string } | null | undefined) => Number(d?.toString()
 @Roles('RENTAL_OWNER')
 @Controller('owner')
 export class OwnerController {
-  constructor(private readonly prisma: PrismaService, private readonly stores: StoresService, private readonly payments: PaymentsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly stores: StoresService, private readonly payments: PaymentsService, private readonly config: ConfigService) {}
 
   /** Store statistics for a period: revenue/bookings per day, comparison with the previous period, top cars, status mix, repeat customers. */
   @Get('stats')
@@ -92,18 +93,18 @@ export class OwnerController {
       return { carId: c.id, name: `${c.brand} ${c.model}`, status: c.status, rate: Math.min(1, ms / (30 * 86_400_000)) };
     });
 
+    const fees = { ...(await feeStatus(this.prisma, feeRules(this.config), storeId)), cliqAlias: this.config.get<string>('CLIQ_ALIAS') || null };
     const alerts = [
       ...(store.status !== 'APPROVED' ? [{ type: 'STORE_NOT_APPROVED', severity: 'warning', message: `Your store is ${store.status}. It is not visible to customers yet.` }] : []),
       ...(pending ? [{ type: 'PENDING_APPROVALS', severity: 'info', message: `${pending} booking(s) waiting for your approval`, count: pending }] : []),
       ...(exits ? [{ type: 'GEOFENCE_EXIT', severity: 'danger', message: `${exits} rental(s) currently outside the allowed area`, count: exits }] : []),
       ...(lost ? [{ type: 'TRACKING_LOST', severity: 'danger', message: `${lost} rental(s) stopped sharing location`, count: lost }] : []),
-      ...(n(store.platformDebt) > 0 ? [{ type: 'PLATFORM_DEBT', severity: 'warning', message: `You owe the platform ${n(store.platformDebt).toFixed(3)} in fees on cash orders (deducted from your next payout).` }] : []),
+      ...(fees.owed > 0 ? [{ type: 'PLATFORM_DEBT', severity: fees.hidden ? 'danger' : 'warning', message: `You owe the platform ${fees.owed.toFixed(3)} in fees.${fees.hidden ? ' Your cars are hidden from customers until you pay.' : fees.payBy ? ` Pay by ${fees.payBy.toISOString().slice(0, 10)} or your cars will be hidden.` : ''}` }] : []),
     ];
     return {
-      currency: 'JOD', store: { id: store.id, name: store.name, status: store.status },
+      currency: 'JOD', fees, store: { id: store.id, name: store.name, status: store.status },
       earnings: { gross: n(earn._sum.total), platformFee: n(earn._sum.platformFeeAmount), tax: n(earn._sum.taxAmount), net: n(earn._sum.storeNet), last30Gross: n(month._sum.total), last30Net: n(month._sum.storeNet), payableBalance: (await this.payments.storeBalance(storeId)) / 1000, platformDebt: n(store.platformDebt) },
       activeRentals: active, upcomingBookings: upcoming, pendingApprovals: pending, utilization, alerts,
     };
   }
 }
-void toFils;

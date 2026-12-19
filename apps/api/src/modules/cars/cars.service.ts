@@ -1,10 +1,12 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { BLOCKING_BOOKING_STATUSES, discountedUnitPrice, toFils, type CarInput, type CarSearchInput, type UpdateCarInput } from '@rentgo/shared';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { requireFile } from '../../common/storage/file-type';
 import { StorageService } from '../../common/storage/storage.service';
+import { feeRules, hiddenStoreIds } from '../../common/store-fees';
 import { StoresService } from '../stores/stores.service';
 import { toDiscountInput } from '../discounts/discounts.service';
 
@@ -25,6 +27,7 @@ export class CarsService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly stores: StoresService,
+    private readonly config: ConfigService,
   ) {}
 
   // ───────── owner ─────────
@@ -155,8 +158,9 @@ export class CarsService {
   // ───────── public ─────────
 
   async publicGet(carId: string) {
+    const hidden = await hiddenStoreIds(this.prisma, feeRules(this.config));
     const car = await this.prisma.car.findFirst({
-      where: { id: carId, deletedAt: null, store: { status: 'APPROVED' } },
+      where: { id: carId, deletedAt: null, store: { status: 'APPROVED', id: { notIn: hidden } } },
       include: { ...carInclude, store: { include: { delivery: true } } },
     });
     if (!car) throw new NotFoundException();
@@ -166,12 +170,14 @@ export class CarsService {
 
   /** Availability: excludes cars with an overlapping reserving booking or manual block. */
   async search(q: CarSearchInput) {
+    const hidden = await hiddenStoreIds(this.prisma, feeRules(this.config));
     const overlap = q.from && q.to ? { startAt: { lt: q.to }, endAt: { gt: q.from } } : null;
     const where: Prisma.CarWhereInput = {
       deletedAt: null,
       status: { not: 'MAINTENANCE' },
       store: {
         status: 'APPROVED',
+        id: { notIn: hidden }, // unpaid platform fees
         ...(q.city && { city: q.city }),
         ...(q.delivery && { delivery: { is: { enabled: true } } }),
       },

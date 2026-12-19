@@ -1,5 +1,4 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import FileInput from '../../components/FileInput';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -10,11 +9,11 @@ import PhoneVerify from '../../components/PhoneVerify';
 import DateRange from '../../components/DateRange';
 import { ProfileForm } from './Profile';
 import { ChevronBack, ChevronForward } from '../../components/Icon';
-import { Banknote, CalendarDays, Car, CheckCircle2, CreditCard, FileText, IdCard, Info, KeyRound, Landmark, LocateFixed, MapPinned, ShieldCheck, Smartphone, Store, Truck } from 'lucide-react';
+import { Banknote, CalendarDays, Car, CheckCircle2, FileText, IdCard, Info, KeyRound, LocateFixed, MapPinned, ShieldCheck, Smartphone, Store, Truck } from 'lucide-react';
 import { fmtDateTime } from '../../lib/date';
 import { tr } from '../../lib/tr';
 
-type Step = 'setup' | 'contract' | 'pay' | 'done';
+type Step = 'setup' | 'contract' | 'send' | 'done';
 
 export default function BookingWizard() {
   const { id } = useParams();
@@ -87,7 +86,7 @@ export default function BookingWizard() {
     !consent && tr('Agree to location tracking'),
   ].filter(Boolean) as string[];
   const canCreate = !missing.length && !!quote.data?.available;
-  const steps: [Step, string][] = [['setup', tr('Trip details')], ['contract', t('booking.step4')], ['pay', t('booking.step5')], ['done', tr('Confirmation')]];
+  const steps: [Step, string][] = [['setup', tr('Trip details')], ['contract', t('booking.step4')], ['send', t('booking.step5')], ['done', tr('Confirmation')]];
   const idx = steps.findIndex(([x]) => x === step);
 
   if (step === 'done') {
@@ -158,8 +157,8 @@ export default function BookingWizard() {
               <span><b className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-600" />{t('booking.consentTitle')}</b><span className="mt-1 block text-zinc-600 dark:text-zinc-400">{t('booking.consent')}</span></span>
             </label>
           </>}
-          {step === 'contract' && bookingId && <ContractStep bookingId={bookingId} fullName={me.data.fullName} onSigned={() => { setErr(null); setStep('pay'); }} onErr={setErr} />}
-          {step === 'pay' && bookingId && <PayStep bookingId={bookingId} onDone={() => { setErr(null); setStep('done'); }} onErr={setErr} />}
+          {step === 'contract' && bookingId && <ContractStep bookingId={bookingId} fullName={me.data.fullName} onSigned={() => { setErr(null); setStep('send'); }} onErr={setErr} />}
+          {step === 'send' && bookingId && <SendStep bookingId={bookingId} onDone={() => { setErr(null); setStep('done'); }} onErr={setErr} />}
         </div>
 
         <aside className="card space-y-4 p-5 lg:sticky lg:top-24">
@@ -254,50 +253,14 @@ function ContractStep({ bookingId, fullName, onSigned, onErr }: { bookingId: str
   );
 }
 
-function PayStep({ bookingId, onDone, onErr }: { bookingId: string; onDone: () => void; onErr: (e: unknown) => void }) {
+/** Nothing is paid in the app: the customer sends the signed request and pays the store directly. */
+function SendStep({ bookingId, onDone, onErr }: { bookingId: string; onDone: () => void; onErr: (e: unknown) => void }) {
   const { t } = useTranslation();
-  const methods = useQuery({ queryKey: ['methods', bookingId], queryFn: async () => (await api.get(`/payments/methods/${bookingId}`)).data as any[] });
-  const [pay, setPay] = useState<any>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const keyRef = useRef(crypto.randomUUID());
-  const label: Record<string, string> = { CARD: t('booking.card'), APPLE_PAY: t('booking.applePay'), GOOGLE_PAY: t('booking.googlePay'), CLIQ: t('booking.cliq'), CASH_ON_PICKUP: t('booking.cash') };
-  const checkout = useMutation({
-    mutationFn: async (method: string) => (await api.post('/payments/checkout', { bookingId, method }, { headers: { 'Idempotency-Key': keyRef.current + method } })).data,
-    onSuccess: async (p) => {
-      setPay(p);
-      if (p.checkout?.redirectUrl) { window.location.href = p.checkout.redirectUrl; return; }
-      if (p.method === 'CARD' || p.method === 'APPLE_PAY' || p.method === 'GOOGLE_PAY') { try { await api.post(`/payments/${p.id}/confirm`); onDone(); } catch (e) { onErr(e); } }
-      else if (p.method === 'CASH_ON_PICKUP') onDone();
-    },
-    onError: onErr,
-  });
-  const proof = useMutation({
-    mutationFn: async () => { const fd = new FormData(); fd.append('file', file!); return api.post(`/payments/${pay.id}/cliq-proof`, fd); },
-    onSuccess: onDone, onError: onErr,
-  });
-  if (methods.isLoading) return <Spinner />;
+  const send = useMutation({ mutationFn: () => api.post('/payments/checkout', { bookingId, method: 'CASH_ON_PICKUP' }, { headers: { 'Idempotency-Key': 'send' } }), onSuccess: onDone, onError: onErr });
   return (
-    <FormSection icon={<CreditCard className="h-4 w-4" />} title={t('booking.method')} hint={t('booking.holdNotice')}>
-      {methods.error ? <ErrorBox error={methods.error} /> : null}
-      {!pay?.cliq && <div className="space-y-2">
-        {methods.data?.map((m) => {
-          const I = ICONS[m.method] ?? CreditCard; const busy = checkout.isPending && checkout.variables === m.method;
-          return (
-            <button key={m.method} className="flex w-full items-center gap-3 rounded-lg border border-zinc-200 p-4 text-start text-sm font-medium transition-colors hover:border-brand-500 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50" disabled={checkout.isPending} onClick={() => checkout.mutate(m.method)}>
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800"><I className="h-4 w-4" /></span><span className="flex-1">{label[m.method] ?? m.method}</span>{busy ? <span className="text-xs text-zinc-500">{t('common.loading')}</span> : <ChevronForward className="h-4 w-4 text-zinc-400" />}
-            </button>
-          );
-        })}
-      </div>}
-      {pay?.cliq && (
-        <div className="space-y-4">
-          <p className="text-sm">{t('booking.cliqHelp')}</p>
-          <div dir="ltr" className="space-y-1 rounded-lg bg-zinc-100 p-4 text-center font-mono dark:bg-zinc-800"><div className="text-lg font-semibold">{pay.cliq.alias}</div><div className="text-sm">{pay.cliq.amount.toFixed(3)} {pay.cliq.currency} · {pay.cliq.reference}</div></div>
-          <FileInput accept="image/*,application/pdf" icon="🧾" onFiles={(f) => setFile(f[0] ?? null)} />
-          <button className="btn-primary h-11 w-full" disabled={!file || proof.isPending} onClick={() => proof.mutate()}>{proof.isPending ? t('common.loading') : t('booking.uploadProof')}</button>
-        </div>
-      )}
+    <FormSection icon={<Banknote className="h-4 w-4" />} title={t('booking.payStore')} hint={t('booking.holdNotice')}>
+      <p className="mb-4 text-sm">{t('booking.payStoreHelp')}</p>
+      <button className="btn-primary h-11 w-full" disabled={send.isPending} onClick={() => send.mutate()}>{send.isPending ? t('common.loading') : t('booking.sendRequest')}</button>
     </FormSection>
   );
 }
-const ICONS: Record<string, typeof CreditCard> = { CARD: CreditCard, APPLE_PAY: Smartphone, GOOGLE_PAY: Smartphone, CLIQ: Landmark, CASH_ON_PICKUP: Banknote };

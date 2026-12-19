@@ -70,7 +70,7 @@ export default function BookingDetail() {
         {b.area && <p className="flex items-center gap-1.5 text-sm text-zinc-500"><MapPin className="h-4 w-4 shrink-0" /><bdi>{b.area}</bdi></p>}
         {!!err && <ErrorBox error={err} />}
         <div className="flex flex-wrap gap-2">
-          {isCustomer && b.status === 'PENDING_PAYMENT' && <Link className="btn-primary" to={`/cars/${b.car.id}/book?booking=${b.id}`}>{t('booking.payNow')}</Link>}
+          {isCustomer && b.status === 'PENDING_PAYMENT' && <Link className="btn-primary" to={`/cars/${b.car.id}/book?booking=${b.id}`}>{t('booking.sendRequest')}</Link>}
           {next.filter((x) => !stops(x)).map((x) => <button key={x} className="btn-primary" disabled={move.isPending} onClick={() => go(x)}>{ACTION[x] ?? trStatus(x)}</button>)}
           <button className="btn-ghost" disabled={chat.isPending} onClick={() => chat.mutate()}><MessageSquare className="h-4 w-4" />{tr('Chat')}</button>
           {b.contract && <button className="btn-ghost" onClick={() => void openUrl(`/bookings/${id}/contract/pdf`).catch(setErr)}><FileText className="h-4 w-4" />{t('booking.contractPdf')}</button>}
@@ -95,6 +95,7 @@ export default function BookingDetail() {
             {Number(pb.taxAmount) > 0 && <Row l={t('common.tax')} v={jod(pb.taxAmount)} />}
             <Row l={t('common.total')} v={jod(pb.total)} className="border-t border-zinc-100 pt-2 text-base font-bold dark:border-zinc-800" />
             <Row l={t('common.deposit')} v={jod(pb.depositAmount)} className="text-zinc-500" />
+            {!isOwner && b.paymentMethod === 'CASH_ON_PICKUP' && <p className="text-xs text-zinc-500">{t('booking.payStoreHelp')}</p>}
             {isOwner && <Row l={`${tr('Platform fee')} ${pb.platformFeePercent}%`} v={`-${jod(pb.platformFeeAmount)}`} className="text-zinc-500" />}
           </div>
         </FormSection>}

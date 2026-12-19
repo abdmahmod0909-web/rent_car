@@ -151,7 +151,7 @@ export class ContractsService implements OnModuleInit {
   async sign(bookingId: string, customerId: string, dto: SignContractInput, meta: SignMeta) {
     const b = await this.prisma.booking.findFirst({ where: { id: bookingId, customerId }, include: { customer: { select: { fullName: true } } } });
     if (!b) throw new NotFoundException('Booking not found');
-    if (b.status !== 'PENDING_PAYMENT') throw new BadRequestException('Contract can only be signed before payment');
+    if (b.status !== 'PENDING_PAYMENT') throw new BadRequestException('This contract can no longer be signed');
     const c = await this.prisma.contract.findUnique({ where: { bookingId }, include: { signatures: true } });
     if (!c) throw new NotFoundException('Contract not found');
     if (c.signatures.some((s) => s.signerRole === 'CUSTOMER')) throw new ConflictException('Already signed');

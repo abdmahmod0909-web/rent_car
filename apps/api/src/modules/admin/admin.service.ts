@@ -7,6 +7,7 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 import { StorageService } from '../../common/storage/storage.service';
 import { BookingsService } from '../bookings/bookings.service';
 import { LEGAL_NOTICE, TEMPLATE_PLACEHOLDERS } from '../contracts/default-templates';
+import { feeRules, hiddenStoreIds, onlinePayments } from '../../common/store-fees';
 import { PaymentsService } from '../payments/payments.service';
 
 const PAID_STATUSES = ['PENDING_APPROVAL', 'CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'COMPLETED', 'DISPUTED'] as const;
@@ -64,7 +65,8 @@ export class AdminService {
       this.prisma.store.count({ where }),
       this.prisma.store.findMany({ where, ...page(q), orderBy: { createdAt: 'desc' }, include: { owner: { select: { id: true, fullName: true, email: true, phone: true } }, _count: { select: { cars: true, bookings: true } } } }),
     ]);
-    return { total, items };
+    const hidden = await hiddenStoreIds(this.prisma, feeRules(this.config));
+    return { total, items: items.map((s) => ({ ...s, hiddenForFees: hidden.includes(s.id) })) };
   }
 
   async store(id: string) {
@@ -263,8 +265,9 @@ export class AdminService {
     return {
       platformFeePercent: Number(c.get('PLATFORM_FEE_PERCENT')), platformFeeBase: c.get('PLATFORM_FEE_BASE'), platformAccountId: c.get('PLATFORM_ACCOUNT_ID') || null,
       currency: c.get('DEFAULT_CURRENCY'), country: c.get('DEFAULT_COUNTRY'), governingLaw: c.get('GOVERNING_LAW'),
-      paymentProvider: c.get('PAYMENT_PROVIDER'), paymentMethods: [c.get('PAYMENT_PROVIDER') === 'mock' ? 'MOCK (dev only)' : 'CARD', 'APPLE_PAY', 'GOOGLE_PAY', 'CLIQ', 'CASH_ON_PICKUP (per store)'],
-      cliqAlias: c.get('CLIQ_ALIAS'), trackingIntervalSeconds: Number(c.get('TRACKING_INTERVAL_SECONDS')), locationRetentionDays: Number(c.get('LOCATION_RETENTION_DAYS')),
+      paymentProvider: onlinePayments(c) ? c.get('PAYMENT_PROVIDER') : null,
+      paymentMethods: onlinePayments(c) ? [c.get('PAYMENT_PROVIDER') === 'mock' ? 'MOCK (dev only)' : 'CARD', 'APPLE_PAY', 'GOOGLE_PAY', 'CLIQ', 'CASH_ON_PICKUP (per store)'] : ['Directly to the store'],
+      cliqAlias: c.get('CLIQ_ALIAS') || null, storeFeeLimit: Number(c.get('STORE_FEE_LIMIT')), storeFeeGraceDays: Number(c.get('STORE_FEE_GRACE_DAYS')), trackingIntervalSeconds: Number(c.get('TRACKING_INTERVAL_SECONDS')), locationRetentionDays: Number(c.get('LOCATION_RETENTION_DAYS')),
       note: 'These values come from environment variables and are read-only here.', legalNotice: LEGAL_NOTICE,
     };
   }
@@ -309,6 +312,11 @@ export class AdminService {
   async confirmCliq(adminId: string, paymentId: string, ip?: string) {
     const r = await this.payments.adminConfirmCliq(paymentId);
     await this.audit(adminId, 'CLIQ_CONFIRMED', 'Payment', paymentId, {}, ip);
+    return r;
+  }
+  async recordFeePayment(adminId: string, storeId: string, amount: number, reference: string, ip?: string) {
+    const r = await this.payments.recordFeePayment(storeId, Math.round(amount * 1000), reference);
+    await this.audit(adminId, 'STORE_FEE_PAID', 'Store', storeId, { amount, reference }, ip);
     return r;
   }
   async createPayout(adminId: string, storeId: string, ip?: string) {

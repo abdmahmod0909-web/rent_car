@@ -26,6 +26,11 @@ export const envSchema = z.object({
   LOCATION_RETENTION_DAYS: z.coerce.number().int().min(1).default(90),
   /** Shared secret for hardware GPS trackers (phase 2). Empty = hardware ingest disabled. */
   TRACKER_API_KEY: z.string().optional(),
+  /** false = no payment in the app: customers pay the store directly and the store owes the platform its fee. */
+  ONLINE_PAYMENTS: bool.default('false'),
+  /** A store's cars are hidden while at least STORE_FEE_LIMIT (in DEFAULT_CURRENCY) of unpaid fees is older than STORE_FEE_GRACE_DAYS. */
+  STORE_FEE_GRACE_DAYS: z.coerce.number().int().min(1).default(3),
+  STORE_FEE_LIMIT: z.coerce.number().positive().default(5),
   PAYMENT_PROVIDER: z.enum(['mock', 'hyperpay', 'paytabs', 'stripe']).default('mock'),
   HYPERPAY_BASE_URL: z.string().default('https://eu-test.oppwa.com'),
   HYPERPAY_ENTITY_ID: z.string().optional(),
@@ -36,7 +41,8 @@ export const envSchema = z.object({
   PAYTABS_SERVER_KEY: z.string().optional(),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
-  CLIQ_ALIAS: z.string().default('RENTGO'),
+  /** The platform's own CliQ alias, shown to stores that owe fees. */
+  CLIQ_ALIAS: z.string().optional(),
   FCM_PROJECT_ID: z.string().optional(),
   FCM_CLIENT_EMAIL: z.string().optional(),
   FCM_PRIVATE_KEY: z.string().optional(),

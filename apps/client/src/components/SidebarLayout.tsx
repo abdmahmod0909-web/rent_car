@@ -7,7 +7,7 @@ import { tr } from '../lib/tr';
 export interface NavGroup { title: string; items: [to: string, icon: string, label: string, badge?: number][] }
 
 /** Shell with a collapsible sidebar (tab bar on phones) next to the page content. Collapse chevron mirrors in RTL. */
-export default function SidebarLayout({ groups, exact, header }: { groups: NavGroup[]; exact: string; header?: React.ReactNode }) {
+export default function SidebarLayout({ groups, exact, header, banner }: { groups: NavGroup[]; exact: string; header?: React.ReactNode; banner?: React.ReactNode }) {
   const path = useLocation().pathname;
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('rentgo-sidebar') === '1');
   const toggle = () => setCollapsed((c) => { localStorage.setItem('rentgo-sidebar', c ? '0' : '1'); return !c; });
@@ -42,6 +42,7 @@ export default function SidebarLayout({ groups, exact, header }: { groups: NavGr
           ))}
         </nav>
         <section className="min-w-0 flex-1">
+          {banner}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={path} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}><Outlet /></motion.div>
           </AnimatePresence>

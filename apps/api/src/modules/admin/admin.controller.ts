@@ -28,6 +28,11 @@ export class AdminController {
   @Get('stores/:id') store(@Param('id') id: string) { return this.admin.store(id); }
   @Patch('stores/:id/status') storeStatus(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(storeStatusSchema)) b: { status: 'APPROVED' | 'REJECTED' | 'SUSPENDED'; reason?: string }, @Req() r: Request) { return this.admin.setStoreStatus(u.id, id, b.status, b.reason, ip(r)); }
 
+  @Post('stores/:id/fee-payment')
+  feePayment(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(z.object({ amount: z.number().min(0.001).max(1_000_000), reference: z.string().trim().min(2).max(100) }))) b: { amount: number; reference: string }, @Req() r: Request) {
+    return this.admin.recordFeePayment(u.id, id, b.amount, b.reference, ip(r));
+  }
+
   @Get('users') users(@Query(new ZodPipe(z.object({ role: z.string().optional(), status: z.string().optional(), q: z.string().optional(), ...pg }))) q: any) { return this.admin.users(q); }
   @Get('users/:id') user(@Param('id') id: string) { return this.admin.user(id); }
   @Patch('users/:id/status') userStatus(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(z.object({ status: z.enum(['ACTIVE', 'BLOCKED']), reason: z.string().max(500).optional() }))) b: { status: 'ACTIVE' | 'BLOCKED'; reason?: string }, @Req() r: Request) { return this.admin.setUserStatus(u.id, id, b.status, b.reason, ip(r)); }

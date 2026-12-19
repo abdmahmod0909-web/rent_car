@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { onlinePayments } from '../../common/store-fees';
 import { BookingsModule } from '../bookings/bookings.module';
 import { ContractsModule } from '../contracts/contracts.module';
 import { PaymentsController } from './payments.controller';
@@ -24,7 +25,7 @@ export function createProvider(c: ConfigService): PaymentProvider {
     case 'stripe':
       return new StripeProvider(need('STRIPE_SECRET_KEY'), c.get('STRIPE_WEBHOOK_SECRET'));
     default:
-      if (c.get('NODE_ENV') === 'production') throw new Error('PAYMENT_PROVIDER=mock is not allowed in production');
+      if (c.get('NODE_ENV') === 'production' && onlinePayments(c)) throw new Error('PAYMENT_PROVIDER=mock is not allowed in production');
       return new MockProvider();
   }
 }

@@ -44,13 +44,13 @@ export default function OwnerDashboard() {
   const d = q.data;
   const s = stats.data;
   const quick: [string, string | number][] = s ? [
-    ['Paid bookings', s.totals.bookings], ['Avg booking value', money(s.totals.avgBookingValue)], ['Cancellation rate', `${(s.totals.cancellationRate * 100).toFixed(0)}%`],
+    ['Bookings', s.totals.bookings], ['Avg booking value', money(s.totals.avgBookingValue)], ['Cancellation rate', `${(s.totals.cancellationRate * 100).toFixed(0)}%`],
     ['Repeat customers', s.totals.repeatCustomers], ['Rating', s.rating.count ? `${Number(s.rating.average).toFixed(1)} / 5 (${s.rating.count})` : '—'],
   ] : [];
   return (
     <div className="space-y-6">
       <PageHeader title={<span className="flex items-center gap-3">{d.store.name}<StatusBadge status={d.store.status} /></span>} />
-      {d.alerts.map((a: any, i: number) => {
+      {d.alerts.filter((a: any) => a.type !== 'PLATFORM_DEBT' /* shown by the layout on every page */).map((a: any, i: number) => {
         const tone = a.severity === 'danger' ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200' : a.severity === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200' : 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200';
         const I = a.severity === 'info' ? Info : AlertTriangle;
         return <div key={i} className={`flex items-start gap-2.5 rounded-lg border p-3 text-sm ${tone}`}><I className="mt-0.5 h-4 w-4 shrink-0" />{alertText(a)}</div>;
@@ -59,7 +59,7 @@ export default function OwnerDashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon="💰" label={`${t('owner.revenue')} (${tr('30 days')})`} value={money(d.earnings.last30Net)} trend={s?.previous.netChange} />
         <Kpi icon="🏦" label={t('owner.revenue')} value={money(d.earnings.net)} />
-        <Kpi icon="🪙" label={t('owner.balance')} value={money(Number(d.earnings.payableBalance ?? 0))} />
+        <Kpi icon="🪙" label={t('owner.debt')} value={money(d.fees?.owed ?? 0)} />
         <Kpi icon="📋" label={t('nav.orders')} value={`${d.pendingApprovals} / ${d.activeRentals.length}`} sub={tr('pending / active')} />
       </div>
 

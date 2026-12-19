@@ -14,7 +14,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PricingService } from '../pricing/pricing.service';
 import { ActorKind, canTransition, nextStatuses } from './booking-rules';
 
-const HOLD_MINUTES = 30; // an unpaid booking holds the car this long
+const HOLD_MINUTES = 30; // a booking that was started but not sent to the store holds the car this long
 export const BOOKING_STATUS_CHANGED = 'booking.status.changed';
 
 export interface StatusChangedEvent {
@@ -204,7 +204,7 @@ export class BookingsService {
       if (!(await this.hasPhotoSet(bookingId, 'HANDOVER', 'CUSTOMER'))) {
         throw new BadRequestException({ code: 'PHOTOS_REQUIRED', message: 'The customer must take all 5 handover photos in the app first' });
       }
-      if (!(await this.isSecured(bookingId, b.paymentMethod))) throw new BadRequestException('The booking is not paid');
+      if (!(await this.isSecured(bookingId, b.paymentMethod))) throw new BadRequestException('The booking request was not completed');
     }
     if (to === 'RETURNED' && !((await this.hasPhotoSet(bookingId, 'RETURN', 'CUSTOMER')) || (await this.hasPhotoSet(bookingId, 'RETURN', 'STORE')))) {
       throw new BadRequestException({ code: 'PHOTOS_REQUIRED', message: 'The 5 return photos are required first' });
@@ -257,21 +257,21 @@ export class BookingsService {
     return PHOTO_ANGLES.every((a) => rows.some((r) => r.angle === a));
   }
 
-  /** Money is secured: a captured payment, a confirmed CliQ transfer, or cash on pickup. */
+  /** Payment is settled between customer and store (CASH_ON_PICKUP), or was captured online. */
   private async isSecured(bookingId: string, method: string | null) {
     if (method === 'CASH_ON_PICKUP') return true;
     return (await this.prisma.payment.count({ where: { bookingId, status: 'CAPTURED' } })) > 0;
   }
 
-  private async notifyParties(b: { id: string; reference: string; customerId: string; store: { ownerId: string; name: string } }, kind: ActorKind, from: BookingStatus, to: BookingStatus) {
+  private async notifyParties(b: { id: string; reference: string; customerId: string; paymentMethod: string | null; store: { ownerId: string; name: string } }, kind: ActorKind, from: BookingStatus, to: BookingStatus) {
     const data = { bookingId: b.id, status: to };
     const toCustomer = (title: string, body: string) => this.notifications.notify(b.customerId, { type: 'BOOKING_STATUS', title, body, data }, { email: true });
     const toOwner = (title: string, body: string) => this.notifications.notify(b.store.ownerId, { type: 'BOOKING_STATUS', title, body, data });
     const ref = b.reference;
     switch (to) {
-      case 'PENDING_APPROVAL': return toOwner('New booking request', `Booking ${ref} is paid and waiting for your approval.`);
+      case 'PENDING_APPROVAL': return toOwner('New booking request', `Booking ${ref} is waiting for your approval.`);
       case 'CONFIRMED': return toCustomer('Booking confirmed', `${b.store.name} confirmed booking ${ref}.`);
-      case 'REJECTED': return toCustomer('Booking rejected', `${b.store.name} could not accept booking ${ref}. You will be refunded.`);
+      case 'REJECTED': return toCustomer('Booking rejected', `${b.store.name} could not accept booking ${ref}.${b.paymentMethod && b.paymentMethod !== 'CASH_ON_PICKUP' ? ' You will be refunded.' : ''}`);
       case 'OUT_FOR_DELIVERY': return toCustomer('Car is on its way', `Your car for booking ${ref} is out for delivery.`);
       case 'ACTIVE': return toCustomer('Rental started', `Booking ${ref} is active. Location sharing is on until the rental ends.`);
       case 'RETURNED': return toCustomer('Car returned', `The car for booking ${ref} was marked as returned.`);
@@ -282,13 +282,13 @@ export class BookingsService {
     }
   }
 
-  /** Unpaid bookings release the car after the hold expires. */
+  /** Bookings never sent to the store (or never paid, with online payments) release the car after the hold expires. */
   @Cron('*/1 * * * *')
   async expireUnpaid() {
     const stale = await this.prisma.booking.findMany({ where: { status: 'PENDING_PAYMENT', expiresAt: { lt: new Date() } }, select: { id: true }, take: 100 });
     for (const { id } of stale) {
       try {
-        await this.transition(id, 'CANCELLED', 'SYSTEM', { note: 'Payment time expired' });
+        await this.transition(id, 'CANCELLED', 'SYSTEM', { note: 'Request was not completed in time' });
       } catch (e) {
         this.log.warn(`expire ${id}: ${(e as Error).message}`);
       }

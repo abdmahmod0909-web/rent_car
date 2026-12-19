@@ -32,17 +32,16 @@ export default function Overview() {
   const stores = useList('stores', '/admin/stores', { status: 'PENDING_APPROVAL' });
   const disputesRaw = useList('disputes', '/admin/disputes', { status: 'OPEN' });
   const disputes = { data: disputesRaw.data && { items: (Array.isArray(disputesRaw.data) ? disputesRaw.data : disputesRaw.data.items).slice(0, 5) } };
-  const cliq = useList('cliq', '/admin/payments', { method: 'CLIQ', status: 'PENDING' });
   const orders = useList('orders', '/admin/orders', { pageSize: 6 });
   const audit = useList('audit', '/admin/audit', { pageSize: 6 });
   const fin = useQuery({ queryKey: ['admin-w', 'finance'], queryFn: async () => (await api.get('/admin/finance')).data });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['admin-w'] });
   const approve = useMutation({ mutationFn: (id: string) => api.patch(`/admin/stores/${id}/status`, { status: 'APPROVED' }), onSuccess: () => { refresh(); void qc.invalidateQueries({ queryKey: ['admin-overview'] }); } });
-  const confirmCliq = useMutation({ mutationFn: (id: string) => api.post(`/admin/payments/${id}/confirm-cliq`), onSuccess: refresh });
 
   if (counts.overview.isLoading) return <Spinner />;
   if (counts.overview.error) return <ErrorBox error={counts.overview.error} />;
   const d = counts.overview.data;
+  const debtors = ((fin.data?.storeBalances ?? []) as { storeId: string; name: string; platformDebt: number }[]).filter((b) => b.platformDebt > 0).sort((x, y) => y.platformDebt - x.platformDebt);
   const kpi = (icon: string, l: string, v: string | number, sub?: string) => <Kpi icon={icon} label={l} value={v} sub={sub && tr(sub)} />;
   const pie = (obj: Record<string, number>) => Object.entries(obj ?? {}).map(([name, value]) => ({ name: trStatus(name), value }));
 
@@ -59,7 +58,7 @@ export default function Overview() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpi('💰', 'GMV', money(d.gmv))}{kpi('🏦', t('admin.platformFee'), money(d.platformRevenue))}{kpi('🧾', t('common.tax'), money(d.taxCollected))}{kpi('🚗', t('status.ACTIVE'), d.activeRentals, tr('rentals now'))}
-        {kpi('👥', t('nav.users'), d.users.total)}{kpi('🏪', t('nav.stores'), d.stores.total, tr('{{n}} pending', { n: d.pendingStores }))}{kpi('🚙', t('nav.cars'), d.cars)}{kpi('📋', t('nav.orders'), d.paidBookings, tr('paid bookings'))}
+        {kpi('👥', t('nav.users'), d.users.total)}{kpi('🏪', t('nav.stores'), d.stores.total, tr('{{n}} pending', { n: d.pendingStores }))}{kpi('🚙', t('nav.cars'), d.cars)}{kpi('📋', t('nav.orders'), d.paidBookings)}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
@@ -83,9 +82,9 @@ export default function Overview() {
             <div key={x.id} className="border-t pt-2 text-sm dark:border-slate-700"><div className="font-medium">{x.booking?.reference ?? x.bookingId}</div><div className="truncate text-xs text-slate-500">{x.reason}</div></div>
           ))}
         </Widget>
-        <Widget title={tr('CliQ awaiting confirmation ({{n}})', { n: counts.cliq })} to="/admin/payments">
-          {!cliq.data?.items.length ? <Empty /> : cliq.data.items.map((p: any) => (
-            <div key={p.id} className="flex items-center justify-between gap-2 border-t pt-2 text-sm dark:border-slate-700"><div><b>{p.booking.reference}</b><div className="text-xs text-slate-500">{Number(p.amount).toFixed(3)} {p.currency} · {p.booking.store.name}</div></div><button className="btn-primary px-3 py-1 text-xs" onClick={() => confirmCliq.mutate(p.id)}>{t('common.confirm')}</button></div>
+        <Widget title={tr('Stores that owe fees')} to="/admin/stores">
+          {!debtors.length ? <Empty /> : debtors.slice(0, 5).map((b) => (
+            <div key={b.storeId} className="flex items-center justify-between gap-2 border-t pt-2 text-sm dark:border-slate-700"><b>{b.name}</b><bdi className="whitespace-nowrap tabular-nums">{money(b.platformDebt)}</bdi></div>
           ))}
         </Widget>
 
@@ -100,8 +99,8 @@ export default function Overview() {
         <Widget title={tr("Finance snapshot")} to="/admin/payments">
           {fin.data ? (
             <dl className="space-y-1 text-sm">
-              {[['Fees (online)', fin.data.feesOnOnlinePayments], ['Refunds', fin.data.refundsTotal], ['Payouts', fin.data.payoutsTotal], ['Cash fees owed', fin.data.cashFeesOwedByStores], ['Deposit liability', fin.data.depositLiability]].map(([l, v]) => <div key={l as string} className="flex justify-between"><dt className="text-slate-500">{tr(l as string)}</dt><dd className="font-medium">{money(v as number)}</dd></div>)}
-              {!!fin.data.storeBalances?.length && <div className="border-t pt-2 text-xs text-slate-500 dark:border-slate-700">{fin.data.storeBalances.slice(0, 3).map((b: any) => <div key={b.storeId} className="flex justify-between"><span>{b.name}</span><span>{money(b.payable)}</span></div>)}</div>}
+              {[['Fees owed by stores', fin.data.cashFeesOwedByStores], ['Fees (online)', fin.data.feesOnOnlinePayments], ['Refunds', fin.data.refundsTotal], ['Payouts', fin.data.payoutsTotal]].map(([l, v]) => <div key={l as string} className="flex justify-between"><dt className="text-slate-500">{tr(l as string)}</dt><dd className="font-medium">{money(v as number)}</dd></div>)}
+              {fin.data.storeBalances?.some((b: any) => b.payable > 0) && <div className="border-t pt-2 text-xs text-slate-500 dark:border-slate-700">{fin.data.storeBalances.filter((b: any) => b.payable > 0).slice(0, 3).map((b: any) => <div key={b.storeId} className="flex justify-between"><span>{b.name}</span><span>{money(b.payable)}</span></div>)}</div>}
             </dl>
           ) : <Spinner />}
         </Widget>

@@ -35,13 +35,22 @@ export default function Lists() {
   });
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [reason, setReason] = useState('');
+  const [paying, setPaying] = useState<any | null>(null);
+  const [fee, setFee] = useState({ amount: '', reference: '' });
+  const payFee = useMutation({
+    mutationFn: () => api.post(`/admin/stores/${paying.id}/fee-payment`, { amount: Number(fee.amount), reference: fee.reference }),
+    onSuccess: () => { setPaying(null); done(); void qc.invalidateQueries({ queryKey: ['admin-w'] }); }, onError: (e) => { setPaying(null); setErr(e); },
+  });
   const reject = (id: string) => { setReason(''); setRejecting(id); };
 
   const cols: Record<string, { head: string; cell: (r: any) => React.ReactNode; sort?: (r: any) => string | number }[]> = {
     stores: [
       { head: t('common.name'), sort: (r) => r.name, cell: (r) => <b>{r.name}</b> }, { head: tr('Owner'), cell: (r) => <span>{r.owner.fullName} <bdi className="text-xs text-zinc-500">· {r.owner.email ?? r.owner.phone ?? ''}</bdi></span> }, { head: t('common.city'), cell: (r) => r.city },
-      { head: t('nav.cars'), sort: (r) => r._count.cars, cell: (r) => <bdi>{r._count.cars}</bdi> }, { head: t('common.status'), cell: (r) => <StatusBadge status={r.status} /> },
+      { head: t('nav.cars'), sort: (r) => r._count.cars, cell: (r) => <bdi>{r._count.cars}</bdi> },
+      { head: tr('Owes'), sort: (r) => Number(r.platformDebt), cell: (r) => Number(r.platformDebt) > 0 ? <span className="whitespace-nowrap"><bdi className="tabular-nums">{Number(r.platformDebt).toFixed(3)}</bdi>{r.hiddenForFees && <span className="ms-1.5 rounded-md bg-red-500/10 px-1.5 py-0.5 text-[11px] font-medium text-red-600 dark:text-red-400">{tr('Hidden')}</span>}</span> : '—' },
+      { head: t('common.status'), cell: (r) => <StatusBadge status={r.status} /> },
       { head: t('common.actions'), cell: (r) => <RowMenu items={[
+        ...(Number(r.platformDebt) > 0 ? [{ label: tr('Record fee payment'), onClick: () => { setFee({ amount: String(Number(r.platformDebt)), reference: '' }); setPaying(r); } }] : []),
         ...(r.status !== 'APPROVED' ? [{ label: t('admin.approve'), onClick: () => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'APPROVED' } }) }] : []),
         ...(r.status === 'PENDING_APPROVAL' ? [{ label: t('admin.reject'), tone: 'danger' as const, onClick: () => reject(r.id) }] : []),
         ...(r.status === 'APPROVED' ? [{ label: t('admin.suspend'), tone: 'danger' as const, onClick: () => call.mutate({ m: 'patch', url: `/admin/stores/${r.id}/status`, body: { status: 'SUSPENDED', reason: 'Suspended by admin' } }) }] : []),
@@ -86,6 +95,14 @@ export default function Lists() {
         <div className="space-y-3">
           <Field label={tr('Reason')}><textarea className="input" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
           <button className="btn-danger w-full" disabled={reason.trim().length < 3} onClick={() => { call.mutate({ m: 'patch', url: `/admin/stores/${rejecting}/status`, body: { status: 'REJECTED', reason } }); setRejecting(null); }}>{t('admin.reject')}</button>
+        </div>
+      </Modal>
+      <Modal open={!!paying} onClose={() => setPaying(null)} title={tr('Record fee payment')}>
+        <div className="space-y-3">
+          <p className="text-sm">{tr('Confirm only after the money reached your account.')} <b>{paying?.name}</b></p>
+          <Field label={tr('Amount (JOD)')}><input className="input" type="number" min={0.001} step="0.001" value={fee.amount} onChange={(e) => setFee({ ...fee, amount: e.target.value })} /></Field>
+          <Field label={tr('Transfer reference')}><input className="input" value={fee.reference} onChange={(e) => setFee({ ...fee, reference: e.target.value })} /></Field>
+          <button className="btn-primary w-full" disabled={!(Number(fee.amount) > 0) || fee.reference.trim().length < 2 || payFee.isPending} onClick={() => payFee.mutate()}>{t('common.confirm')}</button>
         </div>
       </Modal>
       <Modal open={!!dispute} onClose={() => setDispute(null)} title={t('admin.resolve')}>

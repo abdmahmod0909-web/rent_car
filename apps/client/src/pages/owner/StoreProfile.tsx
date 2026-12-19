@@ -83,9 +83,8 @@ export default function StoreProfile() {
           </div>
         </FormSection>
 
-        <FormSection icon={<FileText className="h-4 w-4" />} title={tr('Payments and contract')}>
+        <FormSection icon={<FileText className="h-4 w-4" />} title={tr('Tax and contract')}>
           <div className="space-y-4">
-            <Toggle checked={f.allowCashOnPickup} onChange={(v) => put({ allowCashOnPickup: v })} label={t('owner.cashOnPickup')} />
             <Toggle checked={f.taxEnabled} onChange={(v) => put({ taxEnabled: v })} label={t('owner.taxEnabled')} />
             <div className="grid gap-4 sm:grid-cols-2">
               {f.taxEnabled && <Field label={t('owner.taxPercent')}><input className="input" type="number" min={0} max={100} step="0.01" value={f.taxPercent} onChange={set('taxPercent')} /></Field>}
