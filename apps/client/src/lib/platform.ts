@@ -67,8 +67,11 @@ export async function registerPush(send: (token: string, platform: string) => Pr
   const { PushNotifications } = await import('@capacitor/push-notifications');
   const perm = await PushNotifications.requestPermissions();
   if (perm.receive !== 'granted') return;
+  // Listen first: the token can arrive as soon as register() is called. The API expects ANDROID / IOS in capitals.
+  await PushNotifications.removeAllListeners();
+  await PushNotifications.addListener('registration', (t) => { send(t.value, Capacitor.getPlatform().toUpperCase()).catch((e) => console.error('Push: could not save the device token', e)); });
+  await PushNotifications.addListener('registrationError', (e) => console.error('Push: registration failed', e.error));
   await PushNotifications.register();
-  PushNotifications.addListener('registration', (t) => { void send(t.value, Capacitor.getPlatform()); });
 }
 
 /** Match the native status bar to the app theme. */

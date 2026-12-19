@@ -7,12 +7,14 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/common/prisma/prisma.service';
+import { MailService } from '../src/common/mail/mail.service';
 import { SmsService } from '../src/modules/auth/sms.service';
 
 describe('Auth (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let lastSms = '';
+  const mails: { to: string; text: string }[] = [];
   const suffix = Date.now();
   const email = `e2e${suffix}@test.local`;
   const phone = `+96279${String(suffix).slice(-7)}`;
@@ -21,6 +23,8 @@ describe('Auth (e2e)', () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(SmsService)
       .useValue({ send: async (_to: string, m: string) => void (lastSms = m) })
+      .overrideProvider(MailService)
+      .useValue({ enabled: true, send: async (to: string, _s: string, text: string) => { if (to.startsWith('fail')) throw new Error('refused'); mails.push({ to, text }); } })
       .compile();
     app = mod.createNestApplication();
     app.setGlobalPrefix('api');
@@ -28,7 +32,7 @@ describe('Auth (e2e)', () => {
     prisma = app.get(PrismaService);
   });
   afterAll(async () => {
-    await prisma.user.deleteMany({ where: { OR: [{ email }, { phone }] } });
+    await prisma.user.deleteMany({ where: { OR: [{ email }, { phone }, { email: { endsWith: `${suffix}@mail.local` } }] } });
     await app.close();
   });
 
@@ -93,5 +97,55 @@ describe('Auth (e2e)', () => {
     const v = await request(app.getHttpServer()).post('/api/auth/otp/verify').send({ phone, code }).expect(200);
     expect(v.body.user.phoneVerified).toBe(true);
     expect(v.body.user.status).toBe('ACTIVE');
+  });
+
+  describe('email codes', () => {
+    const http = () => request(app.getHttpServer());
+    const mine = `me${suffix}@mail.local`;
+    let tok = '';
+    const as = () => ({ Authorization: `Bearer ${tok}` });
+    const codeFor = (to: string) => /(\d{6})/.exec(mails.filter((m) => m.to === to).at(-1)!.text)![1]!;
+    const wrong = (c: string) => (c === '000000' ? '111111' : '000000');
+    const forgetCooldown = () => prisma.otpCode.updateMany({ where: { target: mine }, data: { createdAt: new Date(Date.now() - 61_000) } });
+
+    it('a typo can be corrected until the email is verified, but not to somebody else\'s address', async () => {
+      tok = (await http().post('/api/auth/register').send({ fullName: 'Mail User', email: `fail${suffix}@mail.local`, password: 'password123' }).expect(201)).body.accessToken;
+      await http().post('/api/users/me/email/request-code').set(as()).expect(500); // delivery failed…
+      await http().patch('/api/users/me').set(as()).send({ email }).expect(409);
+      await http().patch('/api/users/me').set(as()).send({ email: `  ME${suffix}@mail.local ` }).expect(200);
+      expect((await http().get('/api/users/me').set(as())).body).toMatchObject({ email: mine, emailVerified: false });
+    });
+
+    it('verifies the email with the code, once', async () => {
+      await http().post('/api/users/me/email/request-code').expect(401);
+      await http().post('/api/users/me/email/request-code').set(as()).expect(200);
+      await http().post('/api/users/me/email/request-code').set(as()).expect(400); // one a minute
+      const code = codeFor(mine);
+      await http().post('/api/users/me/email/verify').set(as()).send({ code: wrong(code) }).expect(401);
+      await http().post('/api/users/me/email/verify').set(as()).send({ code }).expect(200);
+      expect((await http().get('/api/users/me').set(as())).body.emailVerified).toBe(true);
+      await http().post('/api/users/me/email/verify').set(as()).send({ code }).expect(401);
+      await http().patch('/api/users/me').set(as()).send({ email: `other${suffix}@mail.local` }).expect(409);
+    });
+
+    it('logs in with an emailed code, only for a verified email', async () => {
+      const before = mails.length;
+      await http().post('/api/auth/email-code/request').send({ email }).expect(200); // registered above, never verified
+      await http().post('/api/auth/email-code/request').send({ email: `nobody${suffix}@mail.local` }).expect(200);
+      expect(mails.length).toBe(before);
+      await forgetCooldown();
+      await http().post('/api/auth/email-code/request').send({ email: mine.toUpperCase() }).expect(200);
+      const code = codeFor(mine);
+      await http().post('/api/auth/email-code/verify').send({ email: mine, code: wrong(code) }).expect(401);
+      expect((await http().post('/api/auth/email-code/verify').send({ email: mine, code }).expect(200)).body.accessToken).toBeTruthy();
+    });
+
+    it('five wrong tries kill a code, even when sent in parallel', async () => {
+      await forgetCooldown();
+      await http().post('/api/auth/email-code/request').send({ email: mine }).expect(200);
+      const code = codeFor(mine);
+      await Promise.all(Array.from({ length: 5 }, () => http().post('/api/auth/email-code/verify').send({ email: mine, code: wrong(code) }).expect(401)));
+      await http().post('/api/auth/email-code/verify').send({ email: mine, code }).expect(401);
+    });
   });
 });

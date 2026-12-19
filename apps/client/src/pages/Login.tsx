@@ -16,7 +16,7 @@ export default function Login() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState<unknown>(null);
@@ -28,8 +28,8 @@ export default function Login() {
     e.preventDefault();
     void run(async () => {
       if (mode === 'password') return done(await api.post('/auth/login', { identifier, password }));
-      if (!sent) { await api.post('/auth/otp/request', { phone }); setSent(true); return; }
-      done(await api.post('/auth/otp/verify', { phone, code }));
+      if (!sent) { await api.post('/auth/email-code/request', { email }); setSent(true); return; }
+      done(await api.post('/auth/email-code/verify', { email, code }));
     });
   };
   const fill = (i: string, p: string) => { setMode('password'); setIdentifier(i); setPassword(p); };
@@ -43,7 +43,7 @@ export default function Login() {
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm dark:bg-slate-800">
         {(['password', 'code'] as const).map((m) => (
           <button key={m} type="button" onClick={() => { setMode(m); setErr(null); }} className={`rounded-lg py-2 font-medium transition ${mode === m ? 'bg-white text-brand-700 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
-            {m === 'password' ? t('auth.tabPassword', { defaultValue: 'Password' }) : t('auth.tabCode', { defaultValue: 'SMS code' })}
+            {m === 'password' ? t('auth.tabPassword', { defaultValue: 'Password' }) : t('auth.tabCode', { defaultValue: 'Email code' })}
           </button>
         ))}
       </div>
@@ -60,11 +60,12 @@ export default function Login() {
           </>
         ) : (
           <>
-            <Field label={t('common.phone')}><IconInput icon="📱" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+9627XXXXXXXX" inputMode="tel" disabled={sent} required /></Field>
+            <Field label={t('common.email')}><IconInput icon="✉️" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" disabled={sent} required /></Field>
+            <p className="text-xs text-slate-500">{sent ? tr('If this email is verified on an account, a code is on its way. Check your spam folder too.') : tr('Works for accounts with a verified email.')}</p>
             {sent && (
               <Field label={t('auth.code', { defaultValue: '6-digit code' })}>
                 <IconInput icon="🔑" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus />
-                <button type="button" className="mt-1 text-xs text-brand-600" onClick={() => { setSent(false); setCode(''); }}>{t('auth.changeNumber', { defaultValue: 'Use a different number' })}</button>
+                <button type="button" className="mt-1 text-xs text-brand-600" onClick={() => { setSent(false); setCode(''); }}>{t('auth.changeEmail', { defaultValue: 'Use a different email' })}</button>
               </Field>
             )}
           </>

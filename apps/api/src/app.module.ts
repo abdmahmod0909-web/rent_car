@@ -7,6 +7,7 @@ import { CryptoModule } from './common/crypto/crypto.module';
 import { Public } from './common/decorators';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
+import { MailModule } from './common/mail/mail.service';
 import { PrismaModule } from './common/prisma/prisma.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -44,6 +45,7 @@ class HealthController {
     ScheduleModule.forRoot(),
     PrismaModule,
     CryptoModule,
+    MailModule,
     AuthModule,
     StorageModule,
     UsersModule,

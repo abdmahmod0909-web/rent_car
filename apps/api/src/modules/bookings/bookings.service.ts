@@ -55,7 +55,8 @@ export class BookingsService {
   async create(userId: string, dto: CreateBookingInput) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { customerProfile: true } });
     if (user.role !== 'CUSTOMER') throw new ForbiddenException('Only customers can book');
-    if (!user.phoneVerified) throw new BadRequestException({ code: 'PHONE_NOT_VERIFIED', message: 'Verify your phone number first' });
+    if (!user.phone) throw new BadRequestException({ code: 'PHONE_REQUIRED', message: 'Add your phone number first, so the store can reach you' });
+    if (!user.emailVerified && !user.phoneVerified) throw new BadRequestException({ code: 'CONTACT_NOT_VERIFIED', message: 'Verify your email first' });
     const p = user.customerProfile;
     if (!p?.nationalIdEnc || !p.licenseNumberEnc || !p.licenseExpiry || !p.idDocumentKey || !p.licenseDocumentKey) {
       throw new BadRequestException({ code: 'PROFILE_INCOMPLETE', message: 'Add your ID, driving license and photos of both before booking' });

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma, User } from '@prisma/client';
@@ -7,6 +7,7 @@ import { randomInt, randomUUID } from 'crypto';
 import type { LoginInput, RegisterInput } from '@rentgo/shared';
 import { durationToMs, Env } from '../../common/config/env';
 import { FieldCryptoService } from '../../common/crypto/field-crypto.service';
+import { MailService } from '../../common/mail/mail.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { SmsService } from './sms.service';
 
@@ -21,6 +22,7 @@ export interface TokenPair {
 
 const OTP_TTL_MS = 5 * 60_000;
 const OTP_MAX_ATTEMPTS = 5;
+const OTP_MAX_PER_DAY = 10; // per address and per account: protects inboxes and the mail quota
 // Pre-computed hash so unknown-user logins cost the same as real ones (no user enumeration by timing).
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 12);
 
@@ -35,12 +37,15 @@ export function toPublicUser(u: User) {
 
 @Injectable()
 export class AuthService {
+  private readonly log = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService<Env, true>,
     private readonly sms: SmsService,
     private readonly crypto: FieldCryptoService,
+    private readonly mail: MailService,
   ) {}
 
   async register(input: RegisterInput, meta: ClientMeta) {
@@ -69,7 +74,8 @@ export class AuthService {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new ConflictException('Account already exists');
       throw e;
     }
-    if (phone) await this.requestOtp(phone);
+    // The account exists either way; a missing SMS provider must not fail the sign-up.
+    if (phone) await this.requestOtp(phone).catch((e) => this.log.warn(`No SMS code sent: ${(e as Error).message}`));
     return { user: toPublicUser(user), ...(await this.issueTokens(user, meta)) };
   }
 
@@ -84,35 +90,57 @@ export class AuthService {
     return { user: toPublicUser(user), ...(await this.issueTokens(user, meta)) };
   }
 
+  // ───────── one-time codes ─────────
+
+  private async issueCode(target: string, userId: string | undefined, deliver: (code: string) => Promise<void>) {
+    const since = (ms: number) => ({ gt: new Date(Date.now() - ms) });
+    // Cool-down: one code per 60s per phone number or email address.
+    if (await this.prisma.otpCode.findFirst({ where: { target, createdAt: since(60_000) }, select: { id: true } })) {
+      throw new BadRequestException('Please wait a minute before requesting another code');
+    }
+    const today = await this.prisma.otpCode.count({ where: { createdAt: since(86_400_000), OR: [{ target }, ...(userId ? [{ userId }] : [])] } });
+    if (today >= OTP_MAX_PER_DAY) throw new BadRequestException('Too many codes requested today. Try again tomorrow.');
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const row = await this.prisma.otpCode.create({
+      data: { target, userId, codeHash: this.crypto.hmac(`${target}:${code}`), expiresAt: new Date(Date.now() + OTP_TTL_MS) },
+    });
+    try {
+      await deliver(code);
+    } catch (e) {
+      await this.prisma.otpCode.delete({ where: { id: row.id } }); // nothing arrived, so allow an immediate retry
+      throw e;
+    }
+    return { sent: true };
+  }
+
+  /** Throws unless `code` is the newest valid code for `target`. Each try is counted before comparing, so parallel guesses cannot exceed the limit. */
+  private async consumeCode(target: string, code: string, userId?: string) {
+    const bad = () => new UnauthorizedException('Invalid or expired code');
+    const otp = await this.prisma.otpCode.findFirst({
+      where: { target, consumed: false, expiresAt: { gt: new Date() }, ...(userId && { userId }) }, orderBy: { createdAt: 'desc' },
+    });
+    if (!otp) throw bad();
+    const tried = await this.prisma.otpCode.updateMany({ where: { id: otp.id, attempts: { lt: OTP_MAX_ATTEMPTS } }, data: { attempts: { increment: 1 } } });
+    if (!tried.count || otp.codeHash !== this.crypto.hmac(`${target}:${code}`)) throw bad();
+    const used = await this.prisma.otpCode.updateMany({ where: { id: otp.id, consumed: false }, data: { consumed: true } });
+    if (!used.count) throw bad();
+  }
+
+  private mailCode(to: string, locale: string, code: string) {
+    return locale === 'ar'
+      ? this.mail.send(to, `رمز التحقق: ${code}`, `رمز التحقق الخاص بك في Rentee هو ${code}\nصالح لمدة 5 دقائق. لا تشاركه مع أحد.\nإذا لم تطلبه فتجاهل هذه الرسالة.`)
+      : this.mail.send(to, `Your code: ${code}`, `Your Rentee verification code is ${code}\nIt is valid for 5 minutes. Do not share it with anyone.\nIf you did not ask for it, ignore this email.`);
+  }
+
   async requestOtp(phoneRaw: string) {
     const phone = normalizePhone(phoneRaw);
-    // Cool-down: one code per 60s per number.
-    const recent = await this.prisma.otpCode.findFirst({
-      where: { target: phone, createdAt: { gt: new Date(Date.now() - 60_000) } },
-    });
-    if (recent) throw new BadRequestException('Please wait before requesting another code');
-    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const user = await this.prisma.user.findUnique({ where: { phone }, select: { id: true } });
-    await this.prisma.otpCode.create({
-      data: { target: phone, userId: user?.id, codeHash: this.crypto.hmac(`${phone}:${code}`), expiresAt: new Date(Date.now() + OTP_TTL_MS) },
-    });
-    await this.sms.send(phone, `Your Rentee verification code is ${code}`);
-    return { sent: true };
+    return this.issueCode(phone, user?.id, (code) => this.sms.send(phone, `Your Rentee verification code is ${code}`));
   }
 
   async verifyOtp(phoneRaw: string, code: string, meta: ClientMeta) {
     const phone = normalizePhone(phoneRaw);
-    const otp = await this.prisma.otpCode.findFirst({
-      where: { target: phone, consumed: false, expiresAt: { gt: new Date() } },
-      orderBy: { createdAt: 'desc' },
-    });
-    if (!otp || otp.attempts >= OTP_MAX_ATTEMPTS) throw new UnauthorizedException('Invalid or expired code');
-    if (otp.codeHash !== this.crypto.hmac(`${phone}:${code}`)) {
-      await this.prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
-      throw new UnauthorizedException('Invalid or expired code');
-    }
-    await this.prisma.otpCode.update({ where: { id: otp.id }, data: { consumed: true } });
-
+    await this.consumeCode(phone, code);
     const existing = await this.prisma.user.findUnique({ where: { phone } });
     if (!existing) throw new BadRequestException('No account with this phone number; register first');
     this.assertNotBlocked(existing);
@@ -120,6 +148,45 @@ export class AuthService {
       where: { id: existing.id },
       data: { phoneVerified: true, status: existing.status === 'PENDING_VERIFICATION' ? 'ACTIVE' : existing.status },
     });
+    return { user: toPublicUser(user), ...(await this.issueTokens(user, meta)) };
+  }
+
+  /** Signed-in user confirms the email on their own account. */
+  async requestEmailVerification(userId: string) {
+    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!u.email) throw new BadRequestException('Add your email address first');
+    if (u.emailVerified) throw new ConflictException('This email is already verified');
+    const email = u.email;
+    return this.issueCode(email, u.id, (code) => this.mailCode(email, u.locale, code));
+  }
+
+  async verifyEmail(userId: string, code: string) {
+    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!u.email) throw new BadRequestException('Add your email address first');
+    await this.consumeCode(u.email, code, u.id);
+    // Matching on the email too: the code proves this address, not one set in the meantime.
+    const r = await this.prisma.user.updateMany({ where: { id: u.id, email: u.email }, data: { emailVerified: true, ...(u.status === 'PENDING_VERIFICATION' && { status: 'ACTIVE' }) } });
+    if (!r.count) throw new ConflictException('Your email changed; request a new code');
+    return { verified: true };
+  }
+
+  /**
+   * Log in with an emailed code. Only for emails their owner already verified from inside the account: otherwise someone
+   * could register another person's address and share the account once that person logs in. The answer never says which.
+   */
+  async requestLoginCode(emailRaw: string) {
+    const email = emailRaw.trim().toLowerCase();
+    const u = await this.prisma.user.findUnique({ where: { email } });
+    if (u?.emailVerified && u.status !== 'BLOCKED') await this.issueCode(email, u.id, (code) => this.mailCode(email, u.locale, code));
+    return { sent: true };
+  }
+
+  async loginWithCode(emailRaw: string, code: string, meta: ClientMeta) {
+    const email = emailRaw.trim().toLowerCase();
+    await this.consumeCode(email, code);
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user?.emailVerified) throw new UnauthorizedException('Invalid or expired code');
+    this.assertNotBlocked(user);
     return { user: toPublicUser(user), ...(await this.issueTokens(user, meta)) };
   }
 

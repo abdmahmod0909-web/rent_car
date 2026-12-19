@@ -54,7 +54,12 @@ describe('Pay the store directly, store owes the fee (e2e)', () => {
     }
     id.admin = (await prisma.user.create({ data: { email: emails.admin, fullName: 'Fee Admin', role: 'PLATFORM_ADMIN', status: 'ACTIVE', passwordHash: await (await import('bcryptjs')).hash(PW, 4) } })).id;
     tok.admin = (await http().post('/api/auth/login').send({ identifier: emails.admin, password: PW }).expect(200)).body.accessToken;
-    await prisma.user.update({ where: { id: id.cust! }, data: { phone: `+96277${String(sfx).slice(-7)}`, phoneVerified: true, status: 'ACTIVE' } });
+    // An email confirmed by code is enough to book; the phone number only has to be there.
+    const book = () => http().post('/api/bookings').set(auth('cust')).send({ carId: 'none', start: at(1), end: at(2), allowedArea: { areaId }, trackingConsent: true }).expect(400);
+    expect((await book()).body.code).toBe('PHONE_REQUIRED');
+    await http().patch('/api/users/me').set(auth('cust')).send({ phone: `+962 77 ${String(sfx).slice(-7)}` }).expect(200);
+    expect((await book()).body.code).toBe('CONTACT_NOT_VERIFIED');
+    await prisma.user.update({ where: { id: id.cust! }, data: { emailVerified: true } });
     await http().put('/api/users/me/profile').set(auth('cust')).send({ nationalId: '2222222222', licenseNumber: 'LIC-F', licenseExpiry: '2033-01-01' }).expect(200);
     await prisma.customerProfile.update({ where: { userId: id.cust! }, data: { idDocumentKey: 'test/id.jpg', licenseDocumentKey: 'test/lic.jpg' } });
     // allowCashOnPickup stays off: it must not matter in this mode

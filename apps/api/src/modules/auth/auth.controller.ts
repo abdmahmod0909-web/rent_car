@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { z } from 'zod';
 import {
   loginSchema, otpRequestSchema, otpVerifySchema, refreshSchema, registerSchema,
   type LoginInput, type RegisterInput,
@@ -9,6 +10,8 @@ import { Public } from '../../common/decorators';
 import { ZodPipe } from '../../common/pipes/zod.pipe';
 import { AuthService, ClientMeta } from './auth.service';
 
+const emailSchema = z.object({ email: z.string().trim().email().max(200) });
+const emailCodeSchema = emailSchema.extend({ code: z.string().regex(/^\d{6}$/) });
 const strict = { default: { limit: 10, ttl: 60_000 } };
 const meta = (req: Request): ClientMeta => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 
@@ -35,6 +38,16 @@ export class AuthController {
   @Throttle(strict) @HttpCode(200) @Post('otp/verify')
   otpVerify(@Body(new ZodPipe(otpVerifySchema)) body: { phone: string; code: string }, @Req() req: Request) {
     return this.auth.verifyOtp(body.phone, body.code, meta(req));
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } }) @HttpCode(200) @Post('email-code/request')
+  emailCode(@Body(new ZodPipe(emailSchema)) body: { email: string }) {
+    return this.auth.requestLoginCode(body.email);
+  }
+
+  @Throttle(strict) @HttpCode(200) @Post('email-code/verify')
+  emailLogin(@Body(new ZodPipe(emailCodeSchema)) body: { email: string; code: string }, @Req() req: Request) {
+    return this.auth.loginWithCode(body.email, body.code, meta(req));
   }
 
   @Throttle(strict) @HttpCode(200) @Post('refresh')

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { api, fils } from '../../lib/api';
 import { currentPosition } from '../../lib/platform';
 import { ErrorBox, Field, FormSection, Notice, SignaturePad, Skeleton, Spinner, Stepper } from '../../components/ui';
-import PhoneVerify from '../../components/PhoneVerify';
+import ContactVerify, { contactReady } from '../../components/ContactVerify';
 import DateRange from '../../components/DateRange';
 import { ProfileForm } from './Profile';
 import { ChevronBack, ChevronForward } from '../../components/Icon';
@@ -81,7 +81,7 @@ export default function BookingWizard() {
     handover === 'DELIVERY' && !loc(dLoc) && tr('Set the delivery location'),
     ret === 'PICKUP_FROM_CUSTOMER' && !loc(rLoc) && tr('Set the return location'),
     !areaId && (restricted || !(Number(radius) >= 1)) && tr('Choose a driving area or radius'),
-    !me.data.phoneVerified && tr('Verify your phone number'),
+    !contactReady(me.data) && tr('Add your phone and verify your email'),
     !profileOk && tr('Save your ID and driving licence'),
     !consent && tr('Agree to location tracking'),
   ].filter(Boolean) as string[];
@@ -146,7 +146,7 @@ export default function BookingWizard() {
               </div>
             </FormSection>
 
-            {!me.data.phoneVerified && <FormSection icon={<Smartphone className="h-4 w-4" />} title={tr('Verify your phone number')} hint={tr('The store uses it to reach you about the booking.')}><PhoneVerify user={me.data} onVerified={() => void me.refetch()} /></FormSection>}
+            {!contactReady(me.data) && <FormSection icon={<Smartphone className="h-4 w-4" />} title={tr('Phone and email')} hint={tr('The store uses it to reach you about the booking.')}><ContactVerify user={me.data} onChange={() => void me.refetch()} /></FormSection>}
 
             <FormSection icon={<IdCard className="h-4 w-4" />} title={tr('Identity and driving licence')} hint={tr('Required once, before your first booking.')}>
               {profileOk ? <Notice><bdi>{me.data.profile.nationalIdMasked} · {me.data.profile.licenseNumberMasked}</bdi></Notice> : <ProfileForm onSaved={() => void me.refetch()} />}

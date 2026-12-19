@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { ErrorBox, Field, FieldError, FormSection, Notice, Skeleton, StatusBadge } from '../../components/ui';
-import PhoneVerify from '../../components/PhoneVerify';
+import ContactVerify, { contactReady } from '../../components/ContactVerify';
 import { Avatar } from '../../components/dash';
 import { useUi } from '../../store/ui';
 import { tr } from '../../lib/tr';
@@ -92,7 +92,7 @@ export default function Profile() {
         </form>
       </FormSection>
 
-      {me.data.role === 'CUSTOMER' && !me.data.phoneVerified && <FormSection icon={<Phone className="h-4 w-4" />} title={tr('Verify your phone number')} hint={tr('Needed before you can book.')}><PhoneVerify user={me.data} onVerified={() => void qc.invalidateQueries({ queryKey: ['me'] })} /></FormSection>}
+      {me.data.role === 'CUSTOMER' && !contactReady(me.data) && <FormSection icon={<Mail className="h-4 w-4" />} title={tr('Phone and email')} hint={tr('Needed before you can book.')}><ContactVerify user={me.data} onChange={() => void qc.invalidateQueries({ queryKey: ['me'] })} /></FormSection>}
 
       <FormSection icon={<IdCard className="h-4 w-4" />} title={tr('Identity and driving licence')} hint={tr('Required once, before your first booking.')}>
         {p && <>

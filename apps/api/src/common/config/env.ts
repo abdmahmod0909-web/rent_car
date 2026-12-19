@@ -46,6 +46,8 @@ export const envSchema = z.object({
   FCM_PROJECT_ID: z.string().optional(),
   FCM_CLIENT_EMAIL: z.string().optional(),
   FCM_PRIVATE_KEY: z.string().optional(),
+  /** Brevo (free: 300 emails a day). Needed on Render's free plan, which blocks SMTP. MAIL_FROM must be a sender verified in Brevo. */
+  BREVO_API_KEY: z.string().optional(),
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('Rentee <no-reply@rentgo.local>'),
   PDF_RENDERER: z.enum(['pdflib', 'puppeteer']).default('pdflib'),
@@ -68,6 +70,9 @@ export const envSchema = z.object({
 }).superRefine((v, ctx) => {
   if (v.STORAGE_DRIVER === 'cloudinary' && !(v.CLOUDINARY_CLOUD_NAME && v.CLOUDINARY_API_KEY && v.CLOUDINARY_API_SECRET)) {
     ctx.addIssue({ code: 'custom', message: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are required when STORAGE_DRIVER=cloudinary', path: ['CLOUDINARY_CLOUD_NAME'] });
+  }
+  if (v.BREVO_API_KEY && /\.local>?$/.test(v.MAIL_FROM.trim())) {
+    ctx.addIssue({ code: 'custom', message: 'set it to the sender address you verified in Brevo, e.g. Rentee <you@example.com>', path: ['MAIL_FROM'] });
   }
   if (v.STORAGE_DRIVER === 'backblaze') {
     for (const k of ['B2_KEY_ID', 'B2_APPLICATION_KEY', 'B2_BUCKET'] as const) {

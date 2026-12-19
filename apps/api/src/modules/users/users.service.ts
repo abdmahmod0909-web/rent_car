@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { CustomerProfileInput } from '@rentgo/shared';
 import { randomUUID } from 'crypto';
 import { requireFile } from '../../common/storage/file-type';
@@ -30,9 +31,17 @@ export class UsersService {
     };
   }
 
-  async updateBasics(userId: string, data: { fullName?: string; locale?: 'en' | 'ar' }) {
-    const u = await this.prisma.user.update({ where: { id: userId }, data });
-    return toPublicUser(u);
+  /** A verified email or phone is fixed; an unverified one can still be corrected. */
+  async updateBasics(userId: string, data: { fullName?: string; locale?: 'en' | 'ar'; email?: string; phone?: string }) {
+    const now = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (data.email && data.email !== now.email && now.emailVerified) throw new ConflictException('Your email is verified and cannot be changed here');
+    if (data.phone && data.phone !== now.phone && now.phoneVerified) throw new ConflictException('Your phone number is verified and cannot be changed here');
+    try {
+      return toPublicUser(await this.prisma.user.update({ where: { id: userId }, data }));
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new ConflictException(`Another account already uses this ${data.email && String(e.meta?.target).includes('email') ? 'email' : 'phone number'}`);
+      throw e;
+    }
   }
 
   /** Stores ID/license encrypted at rest. Re-saving resets verification. */

@@ -85,7 +85,7 @@ describe('Booking lifecycle (e2e)', () => {
   // ─────────────── profile & creation ───────────────
   it('refuses to book until the profile and phone are complete', async () => {
     const r = await http().post('/api/bookings').set(auth('other')).send(bookBody()).expect(400);
-    expect(r.body.code).toBe('PHONE_NOT_VERIFIED');
+    expect(r.body.code).toBe('PHONE_REQUIRED');
     const r2 = await http().post('/api/bookings').set(auth('cust')).send(bookBody()).expect(400);
     expect(r2.body.code).toBe('PROFILE_INCOMPLETE');
   });
