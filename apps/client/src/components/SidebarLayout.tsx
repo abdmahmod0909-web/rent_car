@@ -23,7 +23,7 @@ export default function SidebarLayout({ groups, exact, header }: { groups: NavGr
           {!collapsed && header}
           {groups.map((g) => (
             <div key={g.title} className="mb-4 last:mb-0">
-              {!collapsed && <div className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{g.title}</div>}
+              {!collapsed && <div className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{g.title}</div>}
               <nav className="space-y-0.5">
                 {g.items.map(([to, icon, label, n]) => (
                   <NavLink key={to} to={to} end={to === exact} className={link} title={collapsed ? label : undefined}>

@@ -42,7 +42,7 @@ export default function Login() {
     >
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm dark:bg-slate-800">
         {(['password', 'code'] as const).map((m) => (
-          <button key={m} type="button" onClick={() => { setMode(m); setErr(null); }} className={`rounded-lg py-2 font-medium transition ${mode === m ? 'bg-white text-brand-700 shadow dark:bg-slate-700' : 'text-slate-500'}`}>
+          <button key={m} type="button" onClick={() => { setMode(m); setErr(null); }} className={`rounded-lg py-2 font-medium transition ${mode === m ? 'bg-white text-brand-700 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
             {m === 'password' ? t('auth.tabPassword', { defaultValue: 'Password' }) : t('auth.tabCode', { defaultValue: 'SMS code' })}
           </button>
         ))}

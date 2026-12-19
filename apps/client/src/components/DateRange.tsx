@@ -38,7 +38,7 @@ export default function DateRange({ from, to, onChange }: { from: string; to: st
             {i === 1 && <ArrowForward className="h-4 w-4 shrink-0 self-center text-zinc-400" />}
             <div className={`min-w-0 flex-1 rounded-lg border p-3 ${(i === 0 ? !fd || !!td : !!fd && !td) ? 'border-brand-500' : 'border-zinc-200 dark:border-zinc-800'}`}>
               <div className="text-xs text-zinc-500">{l}</div>
-              <div className={`mt-0.5 truncate text-sm font-semibold ${d ? '' : 'text-zinc-400'}`}>{label(d)}</div>
+              <div className={`mt-0.5 truncate text-sm font-semibold ${d ? '' : 'text-zinc-500'}`}>{label(d)}</div>
               <select aria-label={`${l}: ${tr('Time')}`} className="input mt-2 h-9 tabular-nums" disabled={!d} value={time} onChange={(e) => set(e.target.value)}>{times(time).map((x) => <option key={x}>{x}</option>)}</select>
             </div>
           </div>

@@ -38,7 +38,7 @@ export function Kpi({ icon, label, value, sub, subClass = '', trend }: { icon: s
       <div className="min-w-0">
         <div className="truncate text-xs font-medium text-zinc-500">{tr(label)}</div>
         <div className="mt-0.5 break-words text-xl font-semibold tabular-nums tracking-tight sm:text-2xl"><bdi>{value}</bdi></div>
-        {sub ? <div className={`mt-1 truncate text-[11px] ${subClass || 'text-zinc-400'}`}>{sub}</div> : null}
+        {sub ? <div className={`mt-1 truncate text-[11px] ${subClass || 'text-zinc-500'}`}>{sub}</div> : null}
       </div>
     </motion.div>
   );

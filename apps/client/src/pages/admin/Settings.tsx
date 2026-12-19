@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
-import { ErrorBox, Field, Spinner, Table } from '../../components/ui';
+import { ErrorBox, Field, FormSection, Notice, PageHeader, Spinner, StatusBadge, Table } from '../../components/ui';
 import { tr } from '../../lib/tr';
 
 export default function Settings() {
@@ -25,14 +25,20 @@ export default function Settings() {
   if (settings.isLoading) return <Spinner />;
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold">{t('nav.settings')}</h1>
-      <pre className="card overflow-x-auto text-xs">{JSON.stringify(settings.data, null, 2)}</pre>
-      <p className="text-xs text-slate-500">{tr("Platform fee, tracking interval and retention are set via server environment variables.")}</p>
-      <h2 className="font-semibold">{t('admin.areas')}</h2>
+      <PageHeader title={t('nav.settings')} />
+      <FormSection title={tr('Platform configuration')} hint={tr('Platform fee, tracking interval and retention are set via server environment variables.')}>
+        <dl className="grid gap-x-8 text-sm sm:grid-cols-2">
+          {Object.entries(settings.data as Record<string, unknown>).filter(([k]) => !['note', 'legalNotice'].includes(k)).map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-4 border-b border-zinc-100 py-2.5 dark:border-zinc-800"><dt className="text-zinc-500">{tr(`cfg.${k}`) === `cfg.${k}` ? k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase()) : tr(`cfg.${k}`)}</dt><dd className="min-w-0 break-words text-end font-medium"><bdi>{Array.isArray(v) ? v.join(', ') : v == null ? '—' : String(v)}</bdi></dd></div>
+          ))}
+        </dl>
+      </FormSection>
+      {(settings.data as any)?.legalNotice && <Notice tone="warn">{tr((settings.data as any).legalNotice)}</Notice>}
+      <h2 className="text-lg font-semibold">{t('admin.areas')}</h2>
       {!!err && <ErrorBox error={err} />}
       <Table rows={areas.data ?? []} cols={[
-        { head: tr('EN'), cell: (a) => a.nameEn }, { head: tr('AR'), cell: (a) => a.nameAr }, { head: tr('Type'), cell: (a) => tr(a.type) }, { head: tr('Active'), cell: (a) => (a.active ? '✓' : '—') },
-        { head: '', cell: (a) => <button className="text-red-600" onClick={() => del.mutate(a.id)}>{t('common.delete')}</button> },
+        { head: tr('EN'), cell: (a) => a.nameEn }, { head: tr('AR'), cell: (a) => a.nameAr }, { head: tr('Type'), cell: (a) => tr(a.type) }, { head: tr('Active'), cell: (a) => <StatusBadge status={a.active ? 'ACTIVE' : 'CANCELLED'} /> },
+        { head: '', cell: (a) => <button className="btn-ghost h-8 px-3 text-xs !text-red-600 dark:!text-red-400" onClick={() => del.mutate(a.id)}>{t('common.delete')}</button> },
       ]} />
       <div className="card grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label={tr("Name EN")}><input className="input" value={f.nameEn} onChange={(e) => setF({ ...f, nameEn: e.target.value })} /></Field>

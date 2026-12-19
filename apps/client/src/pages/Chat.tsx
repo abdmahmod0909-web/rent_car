@@ -34,9 +34,9 @@ export default function Chat() {
               <Link key={c.id} to={`${base}/${c.id}`} aria-current={c.id === id ? 'page' : undefined} className={`flex items-center gap-3 rounded-lg p-3 transition-colors ${c.id === id ? 'bg-brand-50 dark:bg-brand-500/10' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800/60'}`}>
                 <Avatar name={c.counterpart.name} className="!h-10 !w-10" />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{c.counterpart.name}</b>{c.lastMessageAt && <bdi className="shrink-0 text-[11px] text-zinc-500">{when(c.lastMessageAt, loc)}</bdi>}</span>
+                  <span className="flex items-center justify-between gap-2"><b className="truncate text-sm">{c.counterpart.name}</b>{c.lastMessageAt && <bdi className="shrink-0 text-[11px] text-zinc-600 dark:text-zinc-400">{when(c.lastMessageAt, loc)}</bdi>}</span>
                   <span className="flex items-center justify-between gap-2">
-                    <span className={`flex min-w-0 items-center gap-1 text-xs ${c.unread ? 'font-semibold' : 'text-zinc-500'}`}>
+                    <span className={`flex min-w-0 items-center gap-1 text-xs ${c.unread ? 'font-semibold' : 'text-zinc-600 dark:text-zinc-400'}`}>
                       {last?.type === 'OFFER' ? <><Tag className="h-3 w-3 shrink-0" />{t('chat.offer')}</> : last?.body ? <bdi className="truncate">{last.body}</bdi> : last ? <><ImageIcon className="h-3 w-3 shrink-0" />{tr('Photo')}</> : c.car ? <bdi className="truncate">{c.car.brand} {c.car.model}</bdi> : null}
                     </span>
                     {c.unread > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold text-white">{c.unread}</span>}
@@ -95,8 +95,8 @@ function Thread({ id, conv, base }: { id: string; conv?: any; base: string }) {
         <button className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 lg:hidden" onClick={() => nav(base)} aria-label={tr('Back')}><ChevronBack className="h-5 w-5" /></button>
         {conv ? <Avatar name={conv.counterpart.name} /> : <Skeleton className="h-9 w-9 !rounded-full" />}
         <div className="min-w-0 flex-1"><b className="block truncate text-sm">{conv?.counterpart.name}</b><span className="block truncate text-xs text-zinc-500">{typing ? tr('Typing…') : conv?.car && <bdi>{conv.car.brand} {conv.car.model}</bdi>}</span></div>
-        {me.role === 'CUSTOMER' && conv?.car && <button className="btn-ghost h-9 px-3 text-xs" onClick={() => setModal('request')}><Tag className="h-3.5 w-3.5" />{t('car.requestOffer')}</button>}
-        {me.role === 'RENTAL_OWNER' && conv?.car && <button className="btn-primary h-9 px-3 text-xs" onClick={() => setModal('offer')}><Tag className="h-3.5 w-3.5" />{t('chat.makeOffer')}</button>}
+        {me.role === 'CUSTOMER' && conv?.car && <button className="btn-ghost h-9 shrink-0 px-2.5 text-xs sm:px-3" aria-label={t('car.requestOffer')} onClick={() => setModal('request')}><Tag className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t('car.requestOffer')}</span></button>}
+        {me.role === 'RENTAL_OWNER' && conv?.car && <button className="btn-primary h-9 shrink-0 px-2.5 text-xs sm:px-3" aria-label={t('chat.makeOffer')} onClick={() => setModal('offer')}><Tag className="h-3.5 w-3.5" /><span className="hidden sm:inline">{t('chat.makeOffer')}</span></button>}
       </header>
       <div ref={box} role="log" tabIndex={0} aria-label={t('nav.messages')} aria-live="polite" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-zinc-50 p-4 dark:bg-zinc-950/50">
         {msgs.isLoading && <Spinner />}

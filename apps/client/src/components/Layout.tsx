@@ -82,7 +82,7 @@ export default function Layout() {
       </main>
       <Footer />
       <nav hidden={links.length === 0} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-zinc-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/90 md:hidden">
-        {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition duration-fast ${isActive ? 'text-brand-600' : 'text-zinc-500'}`}><Ico e={icons[to] ?? '🏢'} className="h-5 w-5" />{label}</NavLink>)}
+        {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/' || to === '/owner' || to === '/admin'} className={({ isActive }) => `flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition duration-fast ${isActive ? 'text-brand-600' : 'text-zinc-500'}`}><Ico e={icons[to] ?? '🏢'} className="h-5 w-5" /><span className="max-w-full truncate">{label}</span></NavLink>)}
       </nav>
     </div>
     </MotionConfig>

@@ -44,7 +44,7 @@ export default function Register() {
         <div className="grid grid-cols-2 gap-3">
           {roles.map(([val, icon, title, sub]) => (
             <button type="button" key={title} onClick={() => setOwner(val)} className={`rounded-xl border-2 p-3 text-start transition ${owner === val ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/30' : 'border-slate-200 hover:border-brand-500 dark:border-slate-700'}`}>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600/10 text-brand-600"><Ico e={icon} className="h-5 w-5" /></div><div className="mt-1 text-sm font-semibold">{title}</div><div className="text-xs text-slate-500">{sub}</div>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600/10 text-brand-600"><Ico e={icon} className="h-5 w-5" /></div><div className="mt-1 text-sm font-semibold">{title}</div><div className="text-xs text-slate-600 dark:text-slate-300">{sub}</div>
             </button>
           ))}
         </div>

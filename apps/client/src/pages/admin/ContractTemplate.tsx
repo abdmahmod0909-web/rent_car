@@ -25,7 +25,7 @@ export default function ContractTemplate() {
       <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200"><Ico e="⚠" className="inline-block h-4 w-4 align-[-3px]" /> {t('admin.templateNotice')}{q.data?.notice && <div className="mt-1 text-xs">{q.data.notice}</div>}</div>
       <div className="flex gap-2"><button className={lang === 'en' ? 'btn-primary' : 'btn-ghost'} onClick={() => setLang('en')}>EN</button><button className={lang === 'ar' ? 'btn-primary' : 'btn-ghost'} onClick={() => setLang('ar')}>AR</button></div>
       {!!err && <ErrorBox error={err} />}
-      <textarea className="input h-96 font-mono text-xs" dir={lang === 'ar' ? 'rtl' : 'ltr'} value={html} onChange={(e) => setHtml(e.target.value)} />
+      <textarea aria-label={t('nav.contract')} className="input h-96 font-mono text-xs" dir={lang === 'ar' ? 'rtl' : 'ltr'} value={html} onChange={(e) => setHtml(e.target.value)} />
       <p className="text-xs text-slate-500">{q.data?.placeholders && Object.keys(q.data.placeholders).map((k) => `{{${k}}}`).join('  ')}</p>
       <button className="btn-primary" disabled={html.length < 100 || create.isPending} onClick={() => create.mutate()}>{t('common.save')} (new version)</button>
       <div className="space-y-2">

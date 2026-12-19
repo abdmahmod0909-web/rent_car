@@ -9,10 +9,10 @@ import { ErrorBox, Spinner, StatusBadge } from '../../components/ui';
 import { useAdminCounts } from '../../components/AdminLayout';
 import { Ico, ArrowForward } from '../../components/Icon';
 import { Kpi, Section, ChartTooltip, axisProps, gridProps } from '../../components/dash';
-import { tr } from '../../lib/tr';
+import { tr, trEnum, trStatus } from '../../lib/tr';
 
 const COLORS = ['#2563eb', '#06b6d4', '#f59e0b', '#ef4444', '#64748b'];
-const money = (v: number) => `${Number(v ?? 0).toFixed(3)} JOD`;
+const money = (v: number) => `${Number(v ?? 0).toFixed(3)} ${tr('JOD')}`;
 const when = (s: string) => fmtDateTime(s);
 
 function Widget({ title, to, children, className = '' }: { title: string; to?: string; children: ReactNode; className?: string }) {
@@ -22,7 +22,7 @@ function Widget({ title, to, children, className = '' }: { title: string; to?: s
     </Section>
   );
 }
-const Empty = () => <p className="py-4 text-center text-xs text-slate-400">{tr("Nothing to show")} </p>;
+const Empty = () => <p className="py-4 text-center text-xs text-slate-500">{tr("Nothing to show")} </p>;
 const useList = (key: string, url: string, params: object) => useQuery({ queryKey: ['admin-w', key], queryFn: async () => (await api.get(url, { params: { pageSize: 5, ...params } })).data, refetchInterval: 60_000 });
 
 export default function Overview() {
@@ -44,7 +44,7 @@ export default function Overview() {
   if (counts.overview.error) return <ErrorBox error={counts.overview.error} />;
   const d = counts.overview.data;
   const kpi = (icon: string, l: string, v: string | number, sub?: string) => <Kpi icon={icon} label={l} value={v} sub={sub && tr(sub)} />;
-  const pie = (obj: Record<string, number>) => Object.entries(obj ?? {}).map(([name, value]) => ({ name, value }));
+  const pie = (obj: Record<string, number>) => Object.entries(obj ?? {}).map(([name, value]) => ({ name: trStatus(name), value }));
 
   return (
     <div className="space-y-6">
@@ -58,8 +58,8 @@ export default function Overview() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpi('💰', 'GMV', money(d.gmv))}{kpi('🏦', t('admin.platformFee'), money(d.platformRevenue))}{kpi('🧾', t('common.tax'), money(d.taxCollected))}{kpi('🚗', t('status.ACTIVE'), d.activeRentals, 'rentals now')}
-        {kpi('👥', t('nav.users'), d.users.total)}{kpi('🏪', t('nav.stores'), d.stores.total, tr('{{n}} pending', { n: d.pendingStores }))}{kpi('🚙', t('nav.cars'), d.cars)}{kpi('📋', t('nav.orders'), d.paidBookings, 'paid bookings')}
+        {kpi('💰', 'GMV', money(d.gmv))}{kpi('🏦', t('admin.platformFee'), money(d.platformRevenue))}{kpi('🧾', t('common.tax'), money(d.taxCollected))}{kpi('🚗', t('status.ACTIVE'), d.activeRentals, tr('rentals now'))}
+        {kpi('👥', t('nav.users'), d.users.total)}{kpi('🏪', t('nav.stores'), d.stores.total, tr('{{n}} pending', { n: d.pendingStores }))}{kpi('🚙', t('nav.cars'), d.cars)}{kpi('📋', t('nav.orders'), d.paidBookings, tr('paid bookings'))}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
@@ -111,7 +111,7 @@ export default function Overview() {
         </Widget>
         <Widget title={tr("Recent activity")} to="/admin/audit">
           {!audit.data?.items.length ? <Empty /> : audit.data.items.map((a: any) => (
-            <div key={a.id} className="border-t pt-2 text-xs dark:border-slate-700"><b>{a.action}</b> · {a.entity}<div className="text-slate-400">{a.actor?.fullName ?? 'system'} · {when(a.createdAt)}</div></div>
+            <div key={a.id} className="border-t pt-2 text-xs dark:border-slate-700"><b>{trEnum(a.action)}</b> · {tr(a.entity)}<div className="text-slate-500">{a.actor?.fullName ?? 'system'} · {when(a.createdAt)}</div></div>
           ))}
         </Widget>
       </div>

@@ -28,7 +28,7 @@ export default function CarCard({ c, to, footer, status, index = 0 }: { c: any; 
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1">
-          <div className="flex items-baseline justify-between gap-2"><h3 className="truncate text-base font-semibold">{c.brand} {c.model}</h3><span className="shrink-0 text-xs tabular-nums text-zinc-400">{c.year}</span></div>
+          <div className="flex items-baseline justify-between gap-2"><h3 className="truncate text-base font-semibold">{c.brand} {c.model}</h3><span className="shrink-0 text-xs tabular-nums text-zinc-500">{c.year}</span></div>
           {!c.store && c.plateNumber && <div className="text-xs tabular-nums text-zinc-500">{c.plateNumber}</div>}
           {c.store && <div className="flex items-center gap-1.5 text-xs text-zinc-500"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.store.name}{c.store.city ? ` · ${tr(c.store.city)}` : ''}</span>{c.store.ratingAvg != null && <span className="ms-auto flex shrink-0 items-center gap-0.5 font-medium text-zinc-700 dark:text-zinc-300"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{Number(c.store.ratingAvg).toFixed(1)}</span>}</div>}
         </div>
@@ -40,7 +40,7 @@ export default function CarCard({ c, to, footer, status, index = 0 }: { c: any; 
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
           {Number.isNaN(base) ? <span /> : (
             <div className="leading-tight">
-              {hasDisc && <s className="block text-xs text-zinc-400 tabular-nums">{jod(base)}</s>}
+              {hasDisc && <s className="block text-xs text-zinc-500 tabular-nums">{jod(base)}</s>}
               <span className="text-lg font-semibold tabular-nums text-brand-700 dark:text-brand-500">{jod(hasDisc ? disc : base)}</span>
               <span className="ms-1 text-xs text-zinc-500">{tr('JOD')} {t('browse.perDay')}</span>
             </div>

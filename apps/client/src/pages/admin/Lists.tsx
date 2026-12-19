@@ -70,7 +70,7 @@ export default function Lists() {
       { head: '', cell: (r) => (r.status !== 'RESOLVED' ? <button className="btn-ghost h-8 px-3 text-xs" onClick={() => setDispute(r)}>{t('admin.resolve')}</button> : null) },
     ],
     audit: [
-      { head: tr('When'), sort: (r) => r.createdAt, cell: (r) => dt(r.createdAt) }, { head: tr('Actor'), cell: (r) => r.actor?.fullName ?? '—' }, { head: tr('Action'), cell: (r) => r.action }, { head: tr('Entity'), cell: (r) => `${r.entity} ${r.entityId ?? ''}` }, { head: tr('IP'), cell: (r) => <bdi className="text-xs text-zinc-500">{r.ip ?? ''}</bdi> },
+      { head: tr('When'), sort: (r) => r.createdAt, cell: (r) => dt(r.createdAt) }, { head: tr('Actor'), cell: (r) => r.actor?.fullName ?? '—' }, { head: tr('Action'), cell: (r) => <b>{trEnum(r.action)}</b> }, { head: tr('Entity'), cell: (r) => <span>{tr(r.entity)} <bdi className="font-mono text-xs text-zinc-500">{r.entityId ?? ''}</bdi></span> }, { head: tr('IP'), cell: (r) => <bdi className="text-xs text-zinc-500">{r.ip ?? ''}</bdi> },
     ],
   };
   return (
