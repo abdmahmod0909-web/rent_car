@@ -70,7 +70,7 @@ The compose DB credentials (`rentgo/rentgo`) are local defaults; set real secret
 
 1. `NODE_ENV=production`, strong unique `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FIELD_ENCRYPTION_KEY` (losing the last one makes stored IDs/licences unreadable — back it up).
 2. `PAYMENT_PROVIDER` ≠ `mock` (the API refuses `mock` in production). Configure the gateway keys and register `https://<api>/api/webhooks/<provider>` with the provider.
-3. `STORAGE_DRIVER=cloudinary` with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (optional `CLOUDINARY_FOLDER`). Files are uploaded as private `authenticated` assets and served via expiring signed URLs; the free plan is enough (10 MB per file, matching the upload limit). The local driver is for development/single-node only and does not work on Vercel (read-only filesystem).
+3. `STORAGE_DRIVER=backblaze` with `B2_ENDPOINT`, `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET` (optional `B2_PREFIX`): use a **private** bucket and an application key with read + write access to it. Files are served via expiring presigned URLs. Alternatively `STORAGE_DRIVER=cloudinary` with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (optional `CLOUDINARY_FOLDER`). Files are uploaded as private `authenticated` assets and served via expiring signed URLs; the free plan is enough (10 MB per file, matching the upload limit). The local driver is for development/single-node only and does not work on Vercel (read-only filesystem).
 4. HTTPS in front of the API and web (needed for camera, geolocation and PWA install). Set `CLIENT_URL` for CORS and `API_PUBLIC_URL`.
 5. Replace the approximate city bounding boxes from the seed with official boundaries (Admin → Settings → areas, GeoJSON).
 6. **Have the default rental contract reviewed by a licensed lawyer in your jurisdiction** (Admin → Contract template shows this notice; also commented in `default-templates.ts`).
@@ -140,7 +140,7 @@ Android: add `google-services.json` to `apps/client/android/app/` and set `FCM_*
 ## 7. Known limits — read before launch
 
 - **Payment gateways**: HyperPay/PayTabs/Stripe adapters are covered by unit tests with faked HTTP and real signature algorithms, but have **not** been run against live or sandbox gateway accounts. Apple Pay/Google Pay need merchant setup with your gateway. Test in each gateway’s sandbox first.
-- **Cloudinary storage driver** and **FCM push** are implemented but untested against real services.
+- **Backblaze B2** and **Cloudinary storage drivers** and **FCM push** are implemented but untested against real services.
 - **Arabic contract PDF**: the built-in pdf-lib renderer is Latin-only. Arabic PDFs need the headless-browser renderer (`PDF_RENDERER=puppeteer`, needs `pnpm add puppeteer`), which is not verified here. The on-screen Arabic contract works.
 - **Web tracking** only works while the page is open (browser limit). Background tracking needs the native app (Capacitor background-geolocation plugin; on Android 10+ the user must grant “Allow all the time”).
 - The client UI was type-checked and built, and the API it calls is covered by e2e tests, but the **UI itself has no automated tests** and has only been exercised minimally by hand. Expect rough edges (e.g. forms use basic validation, delivery locations are lat/lng inputs with a GPS button rather than a map picker).

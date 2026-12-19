@@ -44,17 +44,32 @@ export const envSchema = z.object({
   MAIL_FROM: z.string().default('Rentee <no-reply@rentgo.local>'),
   PDF_RENDERER: z.enum(['pdflib', 'puppeteer']).default('pdflib'),
   API_PUBLIC_URL: z.string().default('http://localhost:3000'),
-  /** local = files on disk with signed URLs (dev). cloudinary = private Cloudinary assets (free tier OK). */
-  STORAGE_DRIVER: z.enum(['local', 'cloudinary']).default('local'),
+  /** local = files on disk with signed URLs (dev). cloudinary = private Cloudinary assets. backblaze = private B2 bucket. */
+  STORAGE_DRIVER: z.enum(['local', 'cloudinary', 'backblaze']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('./storage'),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
   /** Optional folder prefix for every asset, e.g. "rentgo". */
   CLOUDINARY_FOLDER: z.string().optional(),
+  /** Bucket's S3 endpoint, e.g. https://s3.us-east-005.backblazeb2.com */
+  B2_ENDPOINT: z.string().optional(),
+  B2_KEY_ID: z.string().optional(),
+  B2_APPLICATION_KEY: z.string().optional(),
+  B2_BUCKET: z.string().optional(),
+  /** Optional folder prefix for every file, e.g. "rentgo". */
+  B2_PREFIX: z.string().optional(),
 }).superRefine((v, ctx) => {
   if (v.STORAGE_DRIVER === 'cloudinary' && !(v.CLOUDINARY_CLOUD_NAME && v.CLOUDINARY_API_KEY && v.CLOUDINARY_API_SECRET)) {
     ctx.addIssue({ code: 'custom', message: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are required when STORAGE_DRIVER=cloudinary', path: ['CLOUDINARY_CLOUD_NAME'] });
+  }
+  if (v.STORAGE_DRIVER === 'backblaze') {
+    for (const k of ['B2_KEY_ID', 'B2_APPLICATION_KEY', 'B2_BUCKET'] as const) {
+      if (!v[k]) ctx.addIssue({ code: 'custom', message: 'required when STORAGE_DRIVER=backblaze', path: [k] });
+    }
+    if (!/^https:\/\/s3\.[^.\/]+\.backblazeb2\.com\/*$/.test(v.B2_ENDPOINT ?? '')) {
+      ctx.addIssue({ code: 'custom', message: 'must look like https://s3.<region>.backblazeb2.com', path: ['B2_ENDPOINT'] });
+    }
   }
 });
 export type Env = z.infer<typeof envSchema>;

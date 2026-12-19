@@ -41,4 +41,4 @@ Design decisions worth knowing
 - **Money**: `Decimal(12,3)` – JOD has 3 decimals. All math in `@rentgo/shared` runs in integer fils to avoid float errors.
 - **Booking snapshots**: allowed polygon, price breakdown and contract hash are copied onto the booking so later edits never alter history.
 - **Idempotency**: `Payment.idempotencyKey` and `WebhookEvent(provider,eventId)` unique constraints.
-- **PII**: national ID / license numbers encrypted at rest (`*Enc` columns); document images stored privately (Cloudinary `authenticated` assets or local disk) and served by expiring signed URLs.
+- **PII**: national ID / license numbers encrypted at rest (`*Enc` columns); document images stored privately (private Backblaze B2 bucket, Cloudinary `authenticated` assets or local disk) and served by expiring signed URLs.
