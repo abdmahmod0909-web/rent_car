@@ -383,5 +383,9 @@
  "Check your spam folder too.": "تحقّق أيضاً من مجلد الرسائل غير المرغوبة.",
  "Send again": "إعادة الإرسال",
  "Works for accounts with a verified email.": "يعمل للحسابات التي تم التحقق من بريدها.",
- "If this email is verified on an account, a code is on its way. Check your spam folder too.": "إذا كان هذا البريد موثّقاً في حساب فالرمز في الطريق. تحقّق أيضاً من مجلد الرسائل غير المرغوبة."
+ "If this email is verified on an account, a code is on its way. Check your spam folder too.": "إذا كان هذا البريد موثّقاً في حساب فالرمز في الطريق. تحقّق أيضاً من مجلد الرسائل غير المرغوبة.",
+ "Approve ID and licence": "اعتماد الهوية والرخصة",
+ "ID and licence to review": "الهوية والرخصة بانتظار المراجعة",
+ "No ID or licence yet": "لم تُضف الهوية والرخصة بعد",
+ "This customer has not added their ID and driving licence yet": "لم يُضف هذا العميل هويته ورخصة قيادته بعد"
 }

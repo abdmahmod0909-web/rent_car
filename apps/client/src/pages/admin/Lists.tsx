@@ -58,12 +58,12 @@ export default function Lists() {
     ],
     users: [
       { head: t('common.name'), sort: (r) => r.fullName, cell: (r) => <b>{r.fullName}</b> }, { head: t('common.email'), cell: (r) => <bdi>{r.email ?? r.phone ?? ''}</bdi> }, { head: tr('Role'), cell: (r) => <span className="badge whitespace-nowrap">{trEnum(r.role)}</span> }, { head: t('nav.orders'), sort: (r) => r._count.bookings, cell: (r) => <bdi>{r._count.bookings}</bdi> },
-      { head: t('common.status'), cell: (r) => <StatusBadge status={r.status} /> },
+      { head: t('common.status'), cell: (r) => <div><StatusBadge status={r.status} />{r.role === 'CUSTOMER' && r.identity !== 'VERIFIED' && <div className="mt-1 text-xs text-zinc-500">{r.identity === 'SUBMITTED' ? tr('ID and licence to review') : tr('No ID or licence yet')}</div>}</div> },
       { head: t('common.actions'), cell: (r) => <RowMenu items={[
         ...(r.role !== 'PLATFORM_ADMIN' ? [r.status === 'BLOCKED'
           ? { label: t('admin.unblock'), onClick: () => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'ACTIVE' } }) }
           : { label: t('admin.block'), tone: 'danger' as const, onClick: () => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'BLOCKED', reason: 'Blocked by admin' } }) }] : []),
-        ...(r.role === 'CUSTOMER' ? [{ label: t('admin.verify'), onClick: () => call.mutate({ m: 'post', url: `/admin/users/${r.id}/verify` }) }] : []),
+        ...(r.role === 'CUSTOMER' && r.identity === 'SUBMITTED' ? [{ label: tr('Approve ID and licence'), onClick: () => call.mutate({ m: 'post', url: `/admin/users/${r.id}/verify` }) }] : []),
       ]} /> },
     ],
     orders: [

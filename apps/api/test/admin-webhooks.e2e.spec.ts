@@ -181,12 +181,17 @@ describe('Webhooks & admin (e2e)', () => {
     });
 
     it('shows a customer\'s documents to the admin and lets them verify', async () => {
+      const row = async () => (await http().get(`/api/admin/users?q=${emails.cust}`).set(auth('admin')).expect(200)).body.items[0];
+      expect(await row()).toMatchObject({ identity: 'MISSING', emailVerified: false });
+      expect((await http().post(`/api/admin/users/${id.cust}/verify`).set(auth('admin')).expect(400)).body.message).toMatch(/has not added/);
       await http().put('/api/users/me/profile').set(auth('cust')).send({ nationalId: '7777777777', licenseNumber: 'LIC-W', licenseExpiry: '2033-01-01' }).expect(200);
+      expect((await row()).identity).toBe('SUBMITTED');
       const u = await http().get(`/api/admin/users/${id.cust}`).set(auth('admin')).expect(200);
       expect(u.body.profile).toMatchObject({ nationalId: '7777777777', verified: false });
       expect(u.body.passwordHash).toBeUndefined();
       await http().post(`/api/admin/users/${id.cust}/verify`).set(auth('admin')).expect(201);
       expect((await http().get(`/api/admin/users/${id.cust}`).set(auth('admin'))).body.profile.verified).toBe(true);
+      expect((await row()).identity).toBe('VERIFIED');
     });
 
     it('contract templates are versioned; the legal-review notice is always shown', async () => {

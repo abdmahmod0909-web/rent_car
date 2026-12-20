@@ -93,9 +93,9 @@ export class AdminService {
     const where: Prisma.UserWhereInput = { ...(q.role && { role: q.role as never }), ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ fullName: { contains: q.q, mode: 'insensitive' } }, { email: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q, mode: 'insensitive' } }] }) };
     const [total, items] = await Promise.all([
       this.prisma.user.count({ where }),
-      this.prisma.user.findMany({ where, ...page(q), orderBy: { createdAt: 'desc' }, select: { id: true, fullName: true, email: true, phone: true, role: true, status: true, phoneVerified: true, createdAt: true, _count: { select: { bookings: true } } } }),
+      this.prisma.user.findMany({ where, ...page(q), orderBy: { createdAt: 'desc' }, select: { id: true, fullName: true, email: true, phone: true, role: true, status: true, phoneVerified: true, emailVerified: true, createdAt: true, customerProfile: { select: { verified: true } }, _count: { select: { bookings: true } } } }),
     ]);
-    return { total, items };
+    return { total, items: items.map(({ customerProfile: p, ...u }) => ({ ...u, identity: p ? (p.verified ? 'VERIFIED' : 'SUBMITTED') : 'MISSING' })) };
   }
 
   async user(id: string) {
@@ -125,7 +125,7 @@ export class AdminService {
 
   async verifyCustomer(adminId: string, id: string, ip?: string) {
     const p = await this.prisma.customerProfile.findUnique({ where: { userId: id } });
-    if (!p) throw new NotFoundException('No profile');
+    if (!p) throw new BadRequestException('This customer has not added their ID and driving licence yet');
     await this.prisma.customerProfile.update({ where: { userId: id }, data: { verified: true, verifiedAt: new Date() } });
     await this.prisma.user.update({ where: { id }, data: { status: 'ACTIVE' } });
     await this.audit(adminId, 'CUSTOMER_VERIFIED', 'User', id, {}, ip);
