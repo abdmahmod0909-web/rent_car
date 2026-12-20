@@ -383,9 +383,18 @@
  "Check your spam folder too.": "تحقّق أيضاً من مجلد الرسائل غير المرغوبة.",
  "Send again": "إعادة الإرسال",
  "Works for accounts with a verified email.": "يعمل للحسابات التي تم التحقق من بريدها.",
- "If this email is verified on an account, a code is on its way. Check your spam folder too.": "إذا كان هذا البريد موثّقاً في حساب فالرمز في الطريق. تحقّق أيضاً من مجلد الرسائل غير المرغوبة.",
  "Approve ID and licence": "اعتماد الهوية والرخصة",
  "ID and licence to review": "الهوية والرخصة بانتظار المراجعة",
  "No ID or licence yet": "لم تُضف الهوية والرخصة بعد",
- "This customer has not added their ID and driving licence yet": "لم يُضف هذا العميل هويته ورخصة قيادته بعد"
+ "This customer has not added their ID and driving licence yet": "لم يُضف هذا العميل هويته ورخصة قيادته بعد",
+ "No verified account uses this email. Log in with your password, then verify your email from your profile or store page.": "لا يوجد حساب موثّق بهذا البريد. سجّل الدخول بكلمة المرور، ثم تحقّق من بريدك من صفحة ملفك الشخصي أو صفحة المعرض.",
+ "We sent a code to your email. Check your spam folder too.": "أرسلنا رمزاً إلى بريدك. تحقّق أيضاً من مجلد الرسائل غير المرغوبة.",
+ "Verify your email so you can log in with an email code.": "تحقّق من بريدك لتتمكن من تسجيل الدخول برمز عبر البريد.",
+ "Please wait a minute before requesting another code": "انتظر دقيقة قبل طلب رمز آخر",
+ "Too many codes requested today. Try again tomorrow.": "طلبت رموزاً كثيرة اليوم. حاول غداً.",
+ "Invalid or expired code": "الرمز غير صحيح أو منتهي الصلاحية",
+ "The email could not be sent. Try again in a minute.": "تعذّر إرسال البريد. حاول بعد دقيقة.",
+ "Invalid credentials": "بيانات الدخول غير صحيحة",
+ "Another account already uses this email": "يوجد حساب آخر يستخدم هذا البريد",
+ "Another account already uses this phone number": "يوجد حساب آخر يستخدم هذا الرقم"
 }

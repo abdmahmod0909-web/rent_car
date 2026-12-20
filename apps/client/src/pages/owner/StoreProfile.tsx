@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Files, FileText, LocateFixed, MapPin, Store, Truck } from 'lucide-react';
+import { ExternalLink, Files, FileText, LocateFixed, Mail, MapPin, Store, Truck } from 'lucide-react';
+import ContactVerify, { contactReady } from '../../components/ContactVerify';
 import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,7 @@ export default function StoreProfile() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['my-store'], queryFn: async () => (await api.get('/stores/me')).data, retry: false });
+  const me = useQuery({ queryKey: ['me'], queryFn: async () => (await api.get('/users/me')).data });
   const exists = !!q.data;
   const [f, setF] = useState<any>(blank);
   const [dl, setDl] = useState<any>({ enabled: false, feeType: 'FREE', fixedFee: '', perKmFee: '', maxRadiusKm: '' });
@@ -59,6 +61,7 @@ export default function StoreProfile() {
       </header>
       {exists && s.status === 'PENDING_APPROVAL' && <Notice tone="warn">{t('owner.pendingStore')}</Notice>}
       {s?.rejectionReason && <Notice tone="error">{s.rejectionReason}</Notice>}
+      {me.data && !contactReady(me.data) && <FormSection icon={<Mail className="h-4 w-4" />} title={tr('Phone and email')} hint={tr('Verify your email so you can log in with an email code.')}><ContactVerify user={me.data} onChange={() => void qc.invalidateQueries({ queryKey: ['me'] })} /></FormSection>}
 
       <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); setOk(false); if (!latErr && !lngErr) save.mutate(); }}>
         <FormSection icon={<Store className="h-4 w-4" />} title={tr('Store information')} hint={tr('What customers see on your cars and bookings.')}>

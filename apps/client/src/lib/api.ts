@@ -47,7 +47,7 @@ export function errMsg(e: unknown): string {
   const d = (e as AxiosError<any>)?.response?.data;
   const m = d?.message;
   if (Array.isArray(m)) return m.join(', ');
-  return (typeof m === 'string' && m) || (e as Error)?.message || 'Something went wrong';
+  return (typeof m === 'string' && tr(m)) || (e as Error)?.message || 'Something went wrong';
 }
 
 export const jod = (v: number | string | null | undefined) => (v == null ? '—' : `${Number(v).toFixed(3)} ${tr('JOD')}`);

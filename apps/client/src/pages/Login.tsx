@@ -61,7 +61,7 @@ export default function Login() {
         ) : (
           <>
             <Field label={t('common.email')}><IconInput icon="✉️" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" disabled={sent} required /></Field>
-            <p className="text-xs text-slate-500">{sent ? tr('If this email is verified on an account, a code is on its way. Check your spam folder too.') : tr('Works for accounts with a verified email.')}</p>
+            <p className="text-xs text-slate-500">{sent ? tr('We sent a code to your email. Check your spam folder too.') : tr('Works for accounts with a verified email.')}</p>
             {sent && (
               <Field label={t('auth.code', { defaultValue: '6-digit code' })}>
                 <IconInput icon="🔑" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus />

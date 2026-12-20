@@ -130,8 +130,10 @@ describe('Auth (e2e)', () => {
 
     it('logs in with an emailed code, only for a verified email', async () => {
       const before = mails.length;
-      await http().post('/api/auth/email-code/request').send({ email }).expect(200); // registered above, never verified
-      await http().post('/api/auth/email-code/request').send({ email: `nobody${suffix}@mail.local` }).expect(200);
+      const unverified = await http().post('/api/auth/email-code/request').send({ email }).expect(400); // registered above, never verified
+      const unknown = await http().post('/api/auth/email-code/request').send({ email: `nobody${suffix}@mail.local` }).expect(400);
+      expect(unverified.body.code).toBe('EMAIL_NOT_VERIFIED');
+      expect(unknown.body).toEqual(unverified.body); // does not reveal which emails are registered
       expect(mails.length).toBe(before);
       await forgetCooldown();
       await http().post('/api/auth/email-code/request').send({ email: mine.toUpperCase() }).expect(200);

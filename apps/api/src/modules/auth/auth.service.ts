@@ -172,13 +172,13 @@ export class AuthService {
 
   /**
    * Log in with an emailed code. Only for emails their owner already verified from inside the account: otherwise someone
-   * could register another person's address and share the account once that person logs in. The answer never says which.
+   * could register another person's address and share the account once that person logs in. Unknown and unverified emails get the same answer.
    */
   async requestLoginCode(emailRaw: string) {
     const email = emailRaw.trim().toLowerCase();
     const u = await this.prisma.user.findUnique({ where: { email } });
-    if (u?.emailVerified && u.status !== 'BLOCKED') await this.issueCode(email, u.id, (code) => this.mailCode(email, u.locale, code));
-    return { sent: true };
+    if (!u?.emailVerified || u.status === 'BLOCKED') throw new BadRequestException({ code: 'EMAIL_NOT_VERIFIED', message: 'No verified account uses this email. Log in with your password, then verify your email from your profile or store page.' });
+    return this.issueCode(email, u.id, (code) => this.mailCode(email, u.locale, code));
   }
 
   async loginWithCode(emailRaw: string, code: string, meta: ClientMeta) {
