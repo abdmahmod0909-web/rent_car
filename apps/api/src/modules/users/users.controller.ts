@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, Patch, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Put, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import { MAX_UPLOAD_BYTES } from '../../common/storage/file-type';
 import { z } from 'zod';
 import { customerProfileSchema, type CustomerProfileInput } from '@rentgo/shared';
@@ -13,6 +14,7 @@ const basicsSchema = z.object({ fullName: z.string().min(2).max(100).optional(),
   email: z.string().trim().toLowerCase().email().max(200).optional(),
   phone: z.string().transform((v) => v.replace(/[\s-]/g, '')).pipe(z.string().regex(/^\+?[0-9]{8,15}$/, 'Invalid phone number')).optional(),
 });
+const passwordSchema = z.object({ current: z.string().min(1).max(128), password: z.string().min(8).max(128) });
 const codeSchema = z.object({ code: z.string().regex(/^\d{6}$/) });
 
 @Controller('users')
@@ -34,6 +36,11 @@ export class UsersController {
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } }) @HttpCode(200) @Post('me/email/verify')
   verifyEmail(@CurrentUser() u: AuthUser, @Body(new ZodPipe(codeSchema)) body: { code: string }) { return this.auth.verifyEmail(u.id, body.code); }
+
+  @Throttle({ default: { limit: 10, ttl: 60_000 } }) @HttpCode(200) @Post('me/password')
+  password(@CurrentUser() u: AuthUser, @Body(new ZodPipe(passwordSchema)) body: { current: string; password: string }, @Req() req: Request) {
+    return this.auth.changePassword(u.id, body.current, body.password, { ip: req.ip, userAgent: req.headers['user-agent'] });
+  }
 
   @Put('me/profile')
   profile(@CurrentUser() u: AuthUser, @Body(new ZodPipe(customerProfileSchema)) body: CustomerProfileInput) {

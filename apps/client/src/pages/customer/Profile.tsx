@@ -4,7 +4,8 @@ import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
-import { ErrorBox, Field, FieldError, FormSection, Notice, Skeleton, StatusBadge } from '../../components/ui';
+import { ErrorBox, Field, FieldError, FormSection, Notice, Skeleton } from '../../components/ui';
+import ChangePassword from '../../components/ChangePassword';
 import ContactVerify, { contactReady } from '../../components/ContactVerify';
 import { Avatar } from '../../components/dash';
 import { useUi } from '../../store/ui';
@@ -43,6 +44,10 @@ export function ProfileForm({ onSaved }: { onSaved?: () => void }) {
 
 const seg = (on: boolean) => `inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 text-sm ${on ? 'bg-brand-600 text-white' : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'}`;
 
+const Check = ({ ok, yes, no }: { ok: boolean; yes: string; no: string }) => (
+  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${ok ? 'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30' : 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30'}`}>{ok ? yes : no}</span>
+);
+
 export default function Profile() {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -72,7 +77,10 @@ export default function Profile() {
             {me.data.email && <span className="inline-flex min-w-0 items-center gap-1.5"><Mail className="h-3.5 w-3.5 shrink-0" /><bdi className="truncate">{me.data.email}</bdi></span>}
             {me.data.phone && <span className="inline-flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 shrink-0" /><bdi>{me.data.phone}</bdi></span>}
           </p>
-          {p && <div className="mt-2"><StatusBadge status={p.verified ? 'VERIFIED' : 'PENDING_VERIFICATION'} /></div>}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <Check ok={me.data.emailVerified} yes={tr('Email verified')} no={tr('Email not verified')} />
+            <Check ok={!!p?.verified} yes={tr('ID and licence approved')} no={p ? tr('ID and licence under review') : tr('ID and licence missing')} />
+          </div>
         </div>
       </header>
 
@@ -104,6 +112,8 @@ export default function Profile() {
         </>}
         <ProfileForm onSaved={() => void qc.invalidateQueries({ queryKey: ['me'] })} />
       </FormSection>
+
+      <ChangePassword />
 
       <FormSection icon={<Settings className="h-4 w-4" />} title={tr('Preferences')} hint={tr('Language and appearance on this device.')}>
         <div className="flex flex-wrap gap-6">

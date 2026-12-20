@@ -12,7 +12,7 @@ export default function Login() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const setSession = useAuth((s) => s.setSession);
-  const [mode, setMode] = useState<'password' | 'code'>('password');
+  const [mode, setMode] = useState<'password' | 'code' | 'forgot'>('password');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -28,25 +28,27 @@ export default function Login() {
     e.preventDefault();
     void run(async () => {
       if (mode === 'password') return done(await api.post('/auth/login', { identifier, password }));
-      if (!sent) { await api.post('/auth/email-code/request', { email }); setSent(true); return; }
+      if (!sent) { await api.post(mode === 'forgot' ? '/auth/password/forgot' : '/auth/email-code/request', { email }); setSent(true); return; }
+      if (mode === 'forgot') return done(await api.post('/auth/password/reset', { email, code, password }));
       done(await api.post('/auth/email-code/verify', { email, code }));
     });
   };
+  const go = (m: typeof mode) => { setMode(m); setErr(null); setSent(false); setCode(''); setPassword(''); };
   const fill = (i: string, p: string) => { setMode('password'); setIdentifier(i); setPassword(p); };
 
   return (
     <AuthShell
-      title={t('auth.welcome', { defaultValue: 'Welcome back' })}
-      subtitle={t('auth.welcomeSub', { defaultValue: 'Log in to book cars, manage rentals and chat with stores.' })}
+      title={mode === 'forgot' ? tr('Reset your password') : t('auth.welcome', { defaultValue: 'Welcome back' })}
+      subtitle={mode === 'forgot' ? tr('We will email you a code to choose a new password.') : t('auth.welcomeSub', { defaultValue: 'Log in to book cars, manage rentals and chat with stores.' })}
       footer={<>{t('auth.noAccount')} <Link className="font-semibold text-brand-600 hover:underline" to="/register">{t('nav.register')}</Link></>}
     >
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm dark:bg-slate-800">
+      {mode !== 'forgot' && <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm dark:bg-slate-800">
         {(['password', 'code'] as const).map((m) => (
-          <button key={m} type="button" onClick={() => { setMode(m); setErr(null); }} className={`rounded-lg py-2 font-medium transition ${mode === m ? 'bg-white text-brand-700 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+          <button key={m} type="button" onClick={() => go(m)} className={`rounded-lg py-2 font-medium transition ${mode === m ? 'bg-white text-brand-700 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
             {m === 'password' ? t('auth.tabPassword', { defaultValue: 'Password' }) : t('auth.tabCode', { defaultValue: 'Email code' })}
           </button>
         ))}
-      </div>
+      </div>}
 
       <form onSubmit={submit} className="space-y-4">
         {!!err && <ErrorBox error={err} />}
@@ -57,22 +59,25 @@ export default function Login() {
               <IconInput icon="🔒" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required
                 trailing={<button type="button" onClick={() => setShow(!show)} className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-600" aria-label={tr("toggle password")}>{show ? t('auth.hide', { defaultValue: 'Hide' }) : t('auth.show', { defaultValue: 'Show' })}</button>} />
             </Field>
+            <button type="button" className="text-sm font-medium text-brand-600 hover:underline" onClick={() => { go('forgot'); if (identifier.includes('@')) setEmail(identifier.trim()); }}>{tr('Forgot your password?')}</button>
           </>
         ) : (
           <>
             <Field label={t('common.email')}><IconInput icon="✉️" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" disabled={sent} required /></Field>
-            <p className="text-xs text-slate-500">{sent ? tr('We sent a code to your email. Check your spam folder too.') : tr('Works for accounts with a verified email.')}</p>
+            <p className="text-xs text-slate-500">{sent ? tr('We sent a code to your email. Check your spam folder too.') : mode === 'forgot' ? '' : tr('Works for accounts with a verified email.')}</p>
             {sent && (
               <Field label={t('auth.code', { defaultValue: '6-digit code' })}>
                 <IconInput icon="🔑" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus />
                 <button type="button" className="mt-1 text-xs text-brand-600" onClick={() => { setSent(false); setCode(''); }}>{t('auth.changeEmail', { defaultValue: 'Use a different email' })}</button>
               </Field>
             )}
+            {sent && mode === 'forgot' && <Field label={tr('New password (8 characters or more)')}><IconInput icon="🔒" type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required /></Field>}
           </>
         )}
         <button className="btn-primary h-12 w-full text-base" disabled={busy}>
-          {busy ? '…' : <>{mode === 'password' ? t('nav.login') : sent ? t('auth.verify', { defaultValue: 'Verify & log in' }) : t('auth.sendCode', { defaultValue: 'Send code' })}<ArrowForward className="h-4 w-4" /></>}
+          {busy ? '…' : <>{mode === 'password' ? t('nav.login') : sent && mode === 'forgot' ? tr('Save and log in') : sent ? t('auth.verify', { defaultValue: 'Verify & log in' }) : t('auth.sendCode', { defaultValue: 'Send code' })}<ArrowForward className="h-4 w-4" /></>}
         </button>
+        {mode === 'forgot' && <button type="button" className="w-full text-center text-sm font-medium text-brand-600 hover:underline" onClick={() => go('password')}>{tr('Back to login')}</button>}
       </form>
 
       {import.meta.env.DEV && (

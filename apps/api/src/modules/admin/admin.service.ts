@@ -1,10 +1,12 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LedgerType, Prisma } from '@prisma/client';
-import { toFils } from '@rentgo/shared';
+import { randomInt } from 'crypto';
+import { BLOCKING_BOOKING_STATUSES, toFils } from '@rentgo/shared';
 import { FieldCryptoService } from '../../common/crypto/field-crypto.service';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { StorageService } from '../../common/storage/storage.service';
+import { AuthService } from '../auth/auth.service';
 import { BookingsService } from '../bookings/bookings.service';
 import { LEGAL_NOTICE, TEMPLATE_PLACEHOLDERS } from '../contracts/default-templates';
 import { feeRules, hiddenStoreIds, onlinePayments } from '../../common/store-fees';
@@ -12,13 +14,17 @@ import { PaymentsService } from '../payments/payments.service';
 
 const PAID_STATUSES = ['PENDING_APPROVAL', 'CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'COMPLETED', 'DISPUTED'] as const;
 const page = (q: { page?: number; pageSize?: number }) => ({ skip: ((q.page ?? 1) - 1) * (q.pageSize ?? 25), take: q.pageSize ?? 25 });
+const DELETED_NAME = 'Deleted user';
 const num = (d?: Prisma.Decimal | null) => Number(d?.toString() ?? 0);
 
 @Injectable()
 export class AdminService {
+  private readonly log = new Logger(AdminService.name);
+
   constructor(
     private readonly prisma: PrismaService, private readonly storage: StorageService, private readonly payments: PaymentsService,
     private readonly bookings: BookingsService, private readonly crypto: FieldCryptoService, private readonly config: ConfigService,
+    private readonly auth: AuthService,
   ) {}
 
   audit(actorId: string, action: string, entity: string, entityId: string | null, meta: object = {}, ip?: string) {
@@ -90,7 +96,7 @@ export class AdminService {
   // ───────────────────────── users ─────────────────────────
 
   async users(q: { role?: string; status?: string; q?: string; page?: number; pageSize?: number }) {
-    const where: Prisma.UserWhereInput = { ...(q.role && { role: q.role as never }), ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ fullName: { contains: q.q, mode: 'insensitive' } }, { email: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q, mode: 'insensitive' } }] }) };
+    const where: Prisma.UserWhereInput = { NOT: { fullName: DELETED_NAME, email: null, phone: null, passwordHash: null }, ...(q.role && { role: q.role as never }), ...(q.status && { status: q.status as never }), ...(q.q && { OR: [{ fullName: { contains: q.q, mode: 'insensitive' } }, { email: { contains: q.q, mode: 'insensitive' } }, { phone: { contains: q.q, mode: 'insensitive' } }] }) };
     const [total, items] = await Promise.all([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({ where, ...page(q), orderBy: { createdAt: 'desc' }, select: { id: true, fullName: true, email: true, phone: true, role: true, status: true, phoneVerified: true, emailVerified: true, createdAt: true, customerProfile: { select: { verified: true } }, _count: { select: { bookings: true } } } }),
@@ -121,6 +127,60 @@ export class AdminService {
     if (status === 'BLOCKED') await this.prisma.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
     await this.audit(adminId, `USER_${status}`, 'User', id, { from: u.status, reason }, ip);
     return { ok: true };
+  }
+
+  /** Returns a random password, shown to the admin once. Admins change their own in Settings. */
+  async resetUserPassword(adminId: string, id: string, ip?: string) {
+    const u = await this.prisma.user.findUnique({ where: { id }, select: { role: true } });
+    if (!u) throw new NotFoundException();
+    if (u.role === 'PLATFORM_ADMIN') throw new BadRequestException('Admins change their own password in Settings');
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const password = Array.from({ length: 12 }, () => A[randomInt(A.length)]).join('');
+    await this.auth.setPassword(id, password);
+    await this.audit(adminId, 'USER_PASSWORD_RESET', 'User', id, {}, ip);
+    return { password };
+  }
+
+  /**
+   * Without history the account, its store and its files are removed. With past bookings or chats the other side and the
+   * signed contracts still need the records, so only the personal data, documents and access are removed.
+   */
+  async deleteUser(adminId: string, id: string, ip?: string) {
+    const u = await this.prisma.user.findUnique({ where: { id }, include: { customerProfile: true, stores: { include: { documents: true, cars: { include: { images: true } } } } } });
+    if (!u) throw new NotFoundException();
+    if (u.role === 'PLATFORM_ADMIN') throw new BadRequestException('Admins cannot be deleted');
+    const inStores = { storeId: { in: u.stores.map((s) => s.id) } };
+    const bookings: Prisma.BookingWhereInput = { OR: [{ customerId: id }, inStores] };
+    if (await this.prisma.booking.count({ where: { AND: [bookings, { status: { in: BLOCKING_BOOKING_STATUSES } }] } })) throw new ConflictException('This user has bookings in progress. Finish or cancel them first.');
+    if (u.stores.some((s) => s.platformDebt.gt(0))) throw new ConflictException('This store still owes fees. Record the payment first, or block the user instead.');
+    const recordsKept = (await Promise.all([
+      this.prisma.booking.count({ where: bookings }), this.prisma.conversation.count({ where: { OR: [{ customerId: id }, inStores] } }),
+      this.prisma.message.count({ where: { senderId: id } }), this.prisma.review.count({ where: { authorId: id } }), this.prisma.payout.count({ where: inStores }),
+    ])).some((n) => n > 0);
+
+    const files = [u.avatarKey, u.customerProfile?.idDocumentKey, u.customerProfile?.licenseDocumentKey, ...u.stores.flatMap((s) => s.documents.map((d) => d.fileKey))];
+    if (!recordsKept) files.push(...u.stores.flatMap((s) => [s.logoKey, s.contractPdfKey, ...s.cars.flatMap((c) => c.images.map((i) => i.fileKey))]));
+    const own = { where: { userId: id } };
+    const steps: Prisma.PrismaPromise<unknown>[] = recordsKept
+      ? [
+          this.prisma.user.update({ where: { id }, data: { fullName: DELETED_NAME, email: null, phone: null, passwordHash: null, avatarKey: null, status: 'BLOCKED', emailVerified: false, phoneVerified: false } }),
+          this.prisma.customerProfile.deleteMany(own), this.prisma.refreshToken.deleteMany(own), this.prisma.otpCode.deleteMany(own), this.prisma.deviceToken.deleteMany(own), this.prisma.notification.deleteMany(own),
+          this.prisma.storeDocument.deleteMany({ where: inStores }),
+          this.prisma.car.updateMany({ where: { ...inStores, deletedAt: null }, data: { deletedAt: new Date(), status: 'MAINTENANCE' } }),
+          this.prisma.store.updateMany({ where: { ownerId: id }, data: { status: 'SUSPENDED', rejectionReason: 'Owner account deleted' } }),
+        ]
+      : [this.prisma.store.deleteMany({ where: { ownerId: id } }), this.prisma.user.delete({ where: { id } })];
+    try {
+      await this.prisma.$transaction(steps);
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') throw new ConflictException('This user just started a booking or chat. Try again.');
+      throw e;
+    }
+    for (const r of await Promise.allSettled(files.filter((k): k is string => !!k).map((k) => this.storage.delete(k)))) {
+      if (r.status === 'rejected') this.log.error(`File of deleted user ${id} was not removed: ${r.reason}`);
+    }
+    await this.audit(adminId, 'USER_DELETED', 'User', id, { role: u.role, recordsKept }, ip);
+    return { deleted: true, recordsKept };
   }
 
   async verifyCustomer(adminId: string, id: string, ip?: string) {

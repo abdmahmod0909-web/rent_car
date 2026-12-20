@@ -12,6 +12,7 @@ import { AuthService, ClientMeta } from './auth.service';
 
 const emailSchema = z.object({ email: z.string().trim().email().max(200) });
 const emailCodeSchema = emailSchema.extend({ code: z.string().regex(/^\d{6}$/) });
+const resetSchema = emailCodeSchema.extend({ password: z.string().min(8).max(128) });
 const strict = { default: { limit: 10, ttl: 60_000 } };
 const meta = (req: Request): ClientMeta => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 
@@ -48,6 +49,16 @@ export class AuthController {
   @Throttle(strict) @HttpCode(200) @Post('email-code/verify')
   emailLogin(@Body(new ZodPipe(emailCodeSchema)) body: { email: string; code: string }, @Req() req: Request) {
     return this.auth.loginWithCode(body.email, body.code, meta(req));
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } }) @HttpCode(200) @Post('password/forgot')
+  forgot(@Body(new ZodPipe(emailSchema)) body: { email: string }) {
+    return this.auth.requestPasswordReset(body.email);
+  }
+
+  @Throttle(strict) @HttpCode(200) @Post('password/reset')
+  reset(@Body(new ZodPipe(resetSchema)) body: { email: string; code: string; password: string }, @Req() req: Request) {
+    return this.auth.resetPassword(body.email, body.code, body.password, meta(req));
   }
 
   @Throttle(strict) @HttpCode(200) @Post('refresh')

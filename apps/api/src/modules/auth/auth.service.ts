@@ -190,6 +190,42 @@ export class AuthService {
     return { user: toPublicUser(user), ...(await this.issueTokens(user, meta)) };
   }
 
+  // ───────── passwords ─────────
+
+  /** Works for unverified emails too: receiving the code proves the inbox, and the reset ends every older session. */
+  async requestPasswordReset(emailRaw: string) {
+    const email = emailRaw.trim().toLowerCase();
+    const u = await this.prisma.user.findUnique({ where: { email } });
+    if (!u || u.status === 'BLOCKED') throw new BadRequestException('No active account uses this email'); // sign-up already tells which emails are taken
+    return this.issueCode(email, u.id, (code) => this.mailCode(email, u.locale, code));
+  }
+
+  async resetPassword(emailRaw: string, code: string, password: string, meta: ClientMeta) {
+    const email = emailRaw.trim().toLowerCase();
+    await this.consumeCode(email, code);
+    const u = await this.prisma.user.findUnique({ where: { email } });
+    if (!u) throw new UnauthorizedException('Invalid or expired code');
+    this.assertNotBlocked(u);
+    const user = await this.setPassword(u.id, password, { emailVerified: true, ...(u.status === 'PENDING_VERIFICATION' && { status: 'ACTIVE' as const }) });
+    return { user: toPublicUser(user), ...(await this.issueTokens(user, meta)) };
+  }
+
+  async changePassword(userId: string, current: string, password: string, meta: ClientMeta) {
+    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!u.passwordHash || !(await bcrypt.compare(current, u.passwordHash))) throw new BadRequestException('The current password is wrong');
+    return this.issueTokens(await this.setPassword(userId, password), meta);
+  }
+
+  /** Saves the password and revokes every session. */
+  async setPassword(userId: string, password: string, extra: Prisma.UserUpdateInput = {}): Promise<User> {
+    const passwordHash = await bcrypt.hash(password, 12);
+    const [user] = await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: userId }, data: { ...extra, passwordHash } }),
+      this.prisma.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } }),
+    ]);
+    return user;
+  }
+
   /** Rotating refresh tokens. Re-use of a revoked token = theft signal → revoke every session of that user. */
   async refresh(token: string, meta: ClientMeta) {
     let payload: { sub: string };

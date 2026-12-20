@@ -41,6 +41,11 @@ export default function Lists() {
     mutationFn: () => api.post(`/admin/stores/${paying.id}/fee-payment`, { amount: Number(fee.amount), reference: fee.reference }),
     onSuccess: () => { setPaying(null); done(); void qc.invalidateQueries({ queryKey: ['admin-w'] }); }, onError: (e) => { setPaying(null); setErr(e); },
   });
+  const [deleting, setDeleting] = useState<any | null>(null);
+  const remove = useMutation({ mutationFn: () => api.delete(`/admin/users/${deleting.id}`), onSuccess: done, onError: setErr, onSettled: () => setDeleting(null) });
+  const [resetting, setResetting] = useState<any | null>(null);
+  const [copied, setCopied] = useState(false);
+  const resetPw = useMutation({ mutationFn: async () => (await api.post(`/admin/users/${resetting.id}/reset-password`)).data.password as string, onSuccess: done, onError: (e) => { setResetting(null); setErr(e); } });
   const reject = (id: string) => { setReason(''); setRejecting(id); };
 
   const cols: Record<string, { head: string; cell: (r: any) => React.ReactNode; sort?: (r: any) => string | number }[]> = {
@@ -64,6 +69,10 @@ export default function Lists() {
           ? { label: t('admin.unblock'), onClick: () => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'ACTIVE' } }) }
           : { label: t('admin.block'), tone: 'danger' as const, onClick: () => call.mutate({ m: 'patch', url: `/admin/users/${r.id}/status`, body: { status: 'BLOCKED', reason: 'Blocked by admin' } }) }] : []),
         ...(r.role === 'CUSTOMER' && r.identity === 'SUBMITTED' ? [{ label: tr('Approve ID and licence'), onClick: () => call.mutate({ m: 'post', url: `/admin/users/${r.id}/verify` }) }] : []),
+        ...(r.role !== 'PLATFORM_ADMIN' ? [
+          { label: tr('Reset password'), onClick: () => { resetPw.reset(); setCopied(false); setResetting(r); } },
+          { label: tr('Delete user'), tone: 'danger' as const, onClick: () => setDeleting(r) },
+        ] : []),
       ]} /> },
     ],
     orders: [
@@ -95,6 +104,26 @@ export default function Lists() {
         <div className="space-y-3">
           <Field label={tr('Reason')}><textarea className="input" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
           <button className="btn-danger w-full" disabled={reason.trim().length < 3} onClick={() => { call.mutate({ m: 'patch', url: `/admin/stores/${rejecting}/status`, body: { status: 'REJECTED', reason } }); setRejecting(null); }}>{t('admin.reject')}</button>
+        </div>
+      </Modal>
+      <Modal open={!!deleting} onClose={() => setDeleting(null)} title={tr('Delete user')}>
+        <div className="space-y-4 text-sm">
+          <p><b><bdi>{deleting?.fullName}</bdi></b> · <bdi>{deleting?.email ?? deleting?.phone}</bdi></p>
+          <p>{tr('This cannot be undone. The account, personal data and ID photos are deleted, and the store and its cars are taken offline. Past bookings and contracts stay, without the account.')}</p>
+          <button className="btn-danger w-full" disabled={remove.isPending} onClick={() => remove.mutate()}>{remove.isPending ? t('common.loading') : tr('Delete for good')}</button>
+        </div>
+      </Modal>
+      <Modal open={!!resetting} onClose={() => setResetting(null)} title={tr('Reset password')}>
+        <div className="space-y-4 text-sm">
+          <p><b><bdi>{resetting?.fullName}</bdi></b> · <bdi>{resetting?.email ?? resetting?.phone}</bdi></p>
+          {resetPw.data ? <>
+            <p>{tr('Give this password to the user. It is shown only once.')}</p>
+            <div dir="ltr" className="select-all rounded-lg bg-zinc-100 p-4 text-center font-mono text-lg dark:bg-zinc-800">{resetPw.data}</div>
+            <button className="btn-primary w-full" onClick={() => void navigator.clipboard.writeText(resetPw.data).then(() => setCopied(true))}>{copied ? tr('Copied') : tr('Copy')}</button>
+          </> : <>
+            <p>{tr('A new password is created and the user is logged out everywhere.')}</p>
+            <button className="btn-primary w-full" disabled={resetPw.isPending} onClick={() => resetPw.mutate()}>{resetPw.isPending ? t('common.loading') : tr('Create new password')}</button>
+          </>}
         </div>
       </Modal>
       <Modal open={!!paying} onClose={() => setPaying(null)} title={tr('Record fee payment')}>

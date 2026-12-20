@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { ErrorBox, Field, FormSection, Notice, PageHeader, Spinner, StatusBadge, Table } from '../../components/ui';
+import ChangePassword from '../../components/ChangePassword';
 import { tr } from '../../lib/tr';
 
 export default function Settings() {
@@ -26,6 +27,7 @@ export default function Settings() {
   return (
     <div className="space-y-5">
       <PageHeader title={t('nav.settings')} />
+      <ChangePassword />
       <FormSection title={tr('Platform configuration')} hint={tr('Platform fee, tracking interval and retention are set via server environment variables.')}>
         <dl className="grid gap-x-8 text-sm sm:grid-cols-2">
           {Object.entries(settings.data as Record<string, unknown>).filter(([k]) => !['note', 'legalNotice'].includes(k)).map(([k, v]) => (

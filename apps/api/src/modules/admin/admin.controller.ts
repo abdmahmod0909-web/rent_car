@@ -36,6 +36,8 @@ export class AdminController {
   @Get('users') users(@Query(new ZodPipe(z.object({ role: z.string().optional(), status: z.string().optional(), q: z.string().optional(), ...pg }))) q: any) { return this.admin.users(q); }
   @Get('users/:id') user(@Param('id') id: string) { return this.admin.user(id); }
   @Patch('users/:id/status') userStatus(@Param('id') id: string, @CurrentUser() u: AuthUser, @Body(new ZodPipe(z.object({ status: z.enum(['ACTIVE', 'BLOCKED']), reason: z.string().max(500).optional() }))) b: { status: 'ACTIVE' | 'BLOCKED'; reason?: string }, @Req() r: Request) { return this.admin.setUserStatus(u.id, id, b.status, b.reason, ip(r)); }
+  @Post('users/:id/reset-password') resetPassword(@Param('id') id: string, @CurrentUser() u: AuthUser, @Req() r: Request) { return this.admin.resetUserPassword(u.id, id, ip(r)); }
+  @Delete('users/:id') deleteUser(@Param('id') id: string, @CurrentUser() u: AuthUser, @Req() r: Request) { return this.admin.deleteUser(u.id, id, ip(r)); }
   @Post('users/:id/verify') verify(@Param('id') id: string, @CurrentUser() u: AuthUser, @Req() r: Request) { return this.admin.verifyCustomer(u.id, id, ip(r)); }
 
   @Get('orders') orders(@Query(new ZodPipe(z.object({ status: z.string().optional(), storeId: z.string().optional(), from: z.coerce.date().optional(), to: z.coerce.date().optional(), q: z.string().optional(), ...pg }))) q: any) { return this.admin.orders(q); }

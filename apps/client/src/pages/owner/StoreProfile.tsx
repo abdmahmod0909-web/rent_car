@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Files, FileText, LocateFixed, Mail, MapPin, Store, Truck } from 'lucide-react';
+import ChangePassword from '../../components/ChangePassword';
 import ContactVerify, { contactReady } from '../../components/ContactVerify';
 import FileInput from '../../components/FileInput';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -125,6 +126,7 @@ export default function StoreProfile() {
           </div>
         </FormSection>
       </>}
+      <ChangePassword />
     </div>
   );
 }
