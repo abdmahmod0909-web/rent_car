@@ -12,7 +12,8 @@ import { LEGAL_NOTICE, TEMPLATE_PLACEHOLDERS } from '../contracts/default-templa
 import { feeRules, hiddenStoreIds, onlinePayments } from '../../common/store-fees';
 import { PaymentsService } from '../payments/payments.service';
 
-const PAID_STATUSES = ['PENDING_APPROVAL', 'CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'COMPLETED', 'DISPUTED'] as const;
+/** A booking counts once the store approves it. */
+const PAID_STATUSES = ['CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'COMPLETED', 'DISPUTED'] as const;
 const page = (q: { page?: number; pageSize?: number }) => ({ skip: ((q.page ?? 1) - 1) * (q.pageSize ?? 25), take: q.pageSize ?? 25 });
 const DELETED_NAME = 'Deleted user';
 const num = (d?: Prisma.Decimal | null) => Number(d?.toString() ?? 0);

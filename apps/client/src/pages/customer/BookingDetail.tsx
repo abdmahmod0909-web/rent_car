@@ -51,7 +51,7 @@ export default function BookingDetail() {
   const stops = (x: string) => ['CANCELLED', 'REJECTED'].includes(x);
   // Buttons say what they do, not the status they lead to.
   const ACTION: Record<string, string> = { CONFIRMED: tr('Approve booking'), REJECTED: tr('Reject booking'), CANCELLED: t('booking.cancel'), OUT_FOR_DELIVERY: tr('Send out for delivery'), ACTIVE: tr('Start rental'), RETURNED: tr('Mark as returned'), COMPLETED: tr('Complete rental') };
-  const go = (x: string) => (x === 'COMPLETED' && isOwner ? setModal('complete') : stops(x) ? setStopping(x) : move.mutate({ to: x }));
+  const go = (x: string) => (x === 'COMPLETED' && isOwner && Number(pb?.depositAmount) > 0 ? setModal('complete') : stops(x) ? setStopping(x) : move.mutate({ to: x }));
   const paid = b.payments?.some((p: any) => p.status === 'SUCCEEDED' || p.status === 'CAPTURED');
 
   return (
@@ -94,7 +94,10 @@ export default function BookingDetail() {
             {Number(pb.deliveryFee) > 0 && <Row l={t('common.delivery')} v={jod(pb.deliveryFee)} />}
             {Number(pb.taxAmount) > 0 && <Row l={t('common.tax')} v={jod(pb.taxAmount)} />}
             <Row l={t('common.total')} v={jod(pb.total)} className="border-t border-zinc-100 pt-2 text-base font-bold dark:border-zinc-800" />
-            <Row l={t('common.deposit')} v={jod(pb.depositAmount)} className="text-zinc-500" />
+            {Number(pb.depositAmount) > 0 && <>
+              <Row l={t('common.deposit')} v={jod(pb.depositAmount)} className="text-zinc-500" />
+              <Row l={isOwner ? tr('Total to collect from the customer') : tr('Total to pay the store')} v={jod(Number(pb.total) + Number(pb.depositAmount))} className="border-t border-zinc-100 pt-2 font-bold dark:border-zinc-800" />
+            </>}
             {!isOwner && b.paymentMethod === 'CASH_ON_PICKUP' && <p className="text-xs text-zinc-500">{t('booking.payStoreHelp')}</p>}
             {isOwner && <Row l={`${tr('Platform fee')} ${pb.platformFeePercent}%`} v={`-${jod(pb.platformFeeAmount)}`} className="text-zinc-500" />}
           </div>

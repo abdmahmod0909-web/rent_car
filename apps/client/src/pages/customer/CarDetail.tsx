@@ -56,7 +56,7 @@ export default function CarDetail() {
           <div><PriceTag base={p?.pricePerDay} discounted={d.perDay} suffix={`/ ${t('common.day')}`} /></div>
           {p?.pricePerWeek != null && <div><PriceTag base={p.pricePerWeek} discounted={d.perWeek} suffix={`/ ${t('common.week')}`} /></div>}
           {p?.pricePerMonth != null && <div><PriceTag base={p.pricePerMonth} discounted={d.perMonth} suffix={`/ ${t('common.month')}`} /></div>}
-          {c.depositAmount != null && <div className="text-slate-500">{t('common.deposit')}: <bdi>{jod(c.depositAmount)}</bdi></div>}
+          {Number(c.depositAmount) > 0 && <div className="text-slate-500">{t('common.deposit')}: <bdi>{jod(c.depositAmount)}</bdi></div>}
         </div>
         <Field label={t('common.from')}><input className="input" type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label={t('common.to')}><input className="input" type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
@@ -69,7 +69,10 @@ export default function CarDetail() {
             {q.discountTotal > 0 && <div className="flex justify-between text-brand-700"><dt>{t('common.discount')}</dt><dd>-{fils(q.discountTotal)}</dd></div>}
             {q.taxAmount > 0 && <div className="flex justify-between"><dt>{t('common.tax')} {q.taxPercent}%</dt><dd>{fils(q.taxAmount)}</dd></div>}
             <div className="flex justify-between text-base font-bold"><dt>{t('common.total')}</dt><dd>{fils(q.total)}</dd></div>
-            <div className="flex justify-between text-slate-500"><dt>{t('common.deposit')}</dt><dd>{fils(q.deposit)}</dd></div>
+            {q.deposit > 0 && <>
+              <div className="flex justify-between text-slate-500"><dt>{t('common.deposit')}</dt><dd>{fils(q.deposit)}</dd></div>
+              <div className="flex justify-between border-t pt-1 font-bold dark:border-slate-700"><dt>{tr('Total to pay the store')}</dt><dd>{fils(q.total + q.deposit)}</dd></div>
+            </>}
           </dl>
         )}
         {user?.role === 'CUSTOMER' || !user ? (

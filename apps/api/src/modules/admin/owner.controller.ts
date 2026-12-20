@@ -6,7 +6,8 @@ import { feeRules, feeStatus } from '../../common/store-fees';
 import { PaymentsService } from '../payments/payments.service';
 import { StoresService } from '../stores/stores.service';
 
-const PAID = ['PENDING_APPROVAL', 'CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'COMPLETED'] as const;
+/** A booking counts as income once the store approves it. */
+const ACCEPTED = ['CONFIRMED', 'OUT_FOR_DELIVERY', 'ACTIVE', 'RETURNED', 'COMPLETED'] as const;
 const n = (d: { toString(): string } | null | undefined) => Number(d?.toString() ?? 0);
 
 /** Owner dashboard: earnings, active rentals, upcoming bookings, utilisation and alerts. */
@@ -28,7 +29,7 @@ export class OwnerController {
         where: { storeId, createdAt: { gte: since } },
         select: { createdAt: true, status: true, startAt: true, endAt: true, carId: true, customerId: true, car: { select: { brand: true, model: true } }, priceBreakdown: { select: { total: true, storeNet: true } } },
       }),
-      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...PAID] }, createdAt: { gte: prevSince, lt: since } } }, _sum: { storeNet: true }, _count: true }),
+      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...ACCEPTED] }, createdAt: { gte: prevSince, lt: since } } }, _sum: { storeNet: true }, _count: true }),
       this.prisma.booking.groupBy({ by: ['status'], where: { storeId }, _count: true }),
       this.prisma.review.aggregate({ where: { storeId, target: 'STORE' }, _avg: { rating: true }, _count: true }),
       this.prisma.store.findUniqueOrThrow({ where: { id: storeId }, select: { ratingAvg: true, ratingCount: true } }),
@@ -45,7 +46,7 @@ export class OwnerController {
       const row = series.get(b.createdAt.toISOString().slice(0, 10));
       if (row) row.requests++;
       if (b.status === 'CANCELLED' || b.status === 'REJECTED') cancelled++;
-      if (!(PAID as readonly string[]).includes(b.status) || !b.priceBreakdown) continue;
+      if (!(ACCEPTED as readonly string[]).includes(b.status) || !b.priceBreakdown) continue;
       paid++; gross += n(b.priceBreakdown.total); net += n(b.priceBreakdown.storeNet); rentalMs += b.endAt.getTime() - b.startAt.getTime();
       if (row) { row.bookings++; row.revenue += n(b.priceBreakdown.storeNet); }
       const c = cars.get(b.carId) ?? { carId: b.carId, name: `${b.car.brand} ${b.car.model}`, bookings: 0, revenue: 0 };
@@ -76,8 +77,8 @@ export class OwnerController {
     const now = new Date();
     const d30 = new Date(now.getTime() - 30 * 86_400_000);
     const [earn, month, active, upcoming, pending, cars, exits, lost] = await Promise.all([
-      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...PAID] } } }, _sum: { total: true, platformFeeAmount: true, taxAmount: true, storeNet: true } }),
-      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...PAID] }, createdAt: { gte: d30 } } }, _sum: { total: true, storeNet: true } }),
+      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...ACCEPTED] } } }, _sum: { total: true, platformFeeAmount: true, taxAmount: true, storeNet: true } }),
+      this.prisma.bookingPriceBreakdown.aggregate({ where: { booking: { storeId, status: { in: [...ACCEPTED] }, createdAt: { gte: d30 } } }, _sum: { total: true, storeNet: true } }),
       this.prisma.booking.findMany({ where: { storeId, status: 'ACTIVE' }, select: { id: true, reference: true, endAt: true, geofenceState: true, trackingLost: true, car: { select: { brand: true, model: true } }, customer: { select: { fullName: true } } } }),
       this.prisma.booking.findMany({ where: { storeId, status: { in: ['CONFIRMED', 'OUT_FOR_DELIVERY'] }, startAt: { gte: now } }, orderBy: { startAt: 'asc' }, take: 10, select: { id: true, reference: true, startAt: true, status: true, handoverMethod: true, car: { select: { brand: true, model: true } }, customer: { select: { fullName: true } } } }),
       this.prisma.booking.count({ where: { storeId, status: 'PENDING_APPROVAL' } }),
@@ -86,11 +87,11 @@ export class OwnerController {
       this.prisma.booking.count({ where: { storeId, status: 'ACTIVE', trackingLost: true } }),
     ]);
 
-    // Utilisation = rented days in the last 30 days / 30
-    const rented = await this.prisma.booking.findMany({ where: { storeId, status: { in: ['ACTIVE', 'RETURNED', 'COMPLETED'] }, endAt: { gte: d30 }, startAt: { lte: now } }, select: { carId: true, startAt: true, endAt: true } });
+    // Utilisation = days booked by rentals that ran in the last 30 days / 30. Booked days, not elapsed time: a car returned early was still paid for.
+    const rented = await this.prisma.booking.findMany({ where: { storeId, status: { in: ['ACTIVE', 'RETURNED', 'COMPLETED'] }, endAt: { gte: d30 } }, select: { carId: true, startAt: true, endAt: true } });
     const utilization = cars.map((c) => {
-      const ms = rented.filter((b) => b.carId === c.id).reduce((s, b) => s + Math.max(0, Math.min(b.endAt.getTime(), now.getTime()) - Math.max(b.startAt.getTime(), d30.getTime())), 0);
-      return { carId: c.id, name: `${c.brand} ${c.model}`, status: c.status, rate: Math.min(1, ms / (30 * 86_400_000)) };
+      const ms = rented.filter((b) => b.carId === c.id).reduce((s, b) => s + Math.max(0, b.endAt.getTime() - Math.max(b.startAt.getTime(), d30.getTime())), 0);
+      return { carId: c.id, name: `${c.brand} ${c.model}`, status: c.status, days: Math.round(ms / 8_640_000) / 10, rate: Math.min(1, ms / (30 * 86_400_000)) };
     });
 
     const fees = { ...(await feeStatus(this.prisma, feeRules(this.config), storeId)), cliqAlias: this.config.get<string>('CLIQ_ALIAS') || null };

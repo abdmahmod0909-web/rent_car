@@ -72,6 +72,7 @@ export class ContractsService implements OnModuleInit {
       [L ? 'رسوم التوصيل' : 'Delivery fee', money(toFils(bd.deliveryFee.toString()), cur)],
       [L ? 'الإجمالي' : 'Total', money(toFils(bd.total.toString()), cur)],
       [L ? 'تأمين مسترد' : 'Refundable deposit', money(toFils(bd.depositAmount.toString()), cur)],
+      [L ? 'الإجمالي مع التأمين المسترد' : 'Total including deposit', money(toFils(bd.total.add(bd.depositAmount).toString()), cur)],
     ];
     const priceTable = `<table border="1" cellpadding="4" style="border-collapse:collapse;width:100%">${rows
       .map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join('')}</table>`;

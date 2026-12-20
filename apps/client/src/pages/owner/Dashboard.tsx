@@ -89,7 +89,7 @@ export default function OwnerDashboard() {
 
       {d.utilization.length > 0 && (
         <Section title={tr('Car utilization (30 days)')}>
-          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">{d.utilization.map((u: any) => <div key={u.carId} className="space-y-1.5"><div className="flex justify-between text-sm"><span className="truncate">{u.name}</span><span className="font-semibold tabular-nums">{Math.round(u.rate * 100)}%</span></div><Bar value={u.rate} /></div>)}</div>
+          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">{d.utilization.map((u: any) => <div key={u.carId} className="space-y-1.5"><div className="flex justify-between text-sm"><span className="truncate">{u.name}</span><span className="tabular-nums"><span className="me-2 text-xs text-zinc-500">{tr('{{n}} days booked', { n: u.days ?? 0 })}</span><b>{Math.round(u.rate * 100)}%</b></span></div><Bar value={u.rate} /></div>)}</div>
         </Section>
       )}
     </div>

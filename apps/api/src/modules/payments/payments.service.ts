@@ -381,6 +381,7 @@ export class PaymentsService {
     const rows: [string, string][] = [
       ['Rental', bd.subtotal.toString()], ['Discount', `-${bd.discountTotal}`], [`Tax (${bd.taxPercent}%)`, bd.taxAmount.toString()],
       ['Delivery', bd.deliveryFee.toString()], ['Total', bd.total.toString()], ['Refundable deposit', bd.depositAmount.toString()],
+      ['Total including deposit', bd.total.add(bd.depositAmount).toString()],
       ...(forStore ? ([[`Platform fee (${bd.platformFeePercent}%)`, `-${bd.platformFeeAmount}`], ['Net to store', bd.storeNet.toString()]] as [string, string][]) : []),
     ];
     const html = `<h1>${forStore ? 'Store statement' : 'Invoice / receipt'} ${escapeHtml(b.reference)}</h1>

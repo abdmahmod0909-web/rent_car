@@ -132,6 +132,16 @@ describe('Webhooks & admin (e2e)', () => {
       await http().get('/api/admin/overview').set(auth('cust')).expect(403);
     });
 
+    it('counts a booking as revenue only after the store approves it', async () => {
+      const gmv = async () => (await http().get('/api/admin/overview?days=7').set(auth('admin')).expect(200)).body.gmv;
+      const before = await gmv();
+      const { b } = await makeBooking('PENDING_PAYMENT', 7);
+      await prisma.booking.update({ where: { id: b.id }, data: { status: 'PENDING_APPROVAL' } });
+      expect(await gmv()).toBe(before);
+      await prisma.booking.update({ where: { id: b.id }, data: { status: 'CONFIRMED' } });
+      expect(await gmv()).toBe(before + 60);
+    });
+
     it('overview KPIs and chart series', async () => {
       const r = await http().get('/api/admin/overview?days=7').set(auth('admin')).expect(200);
       expect(r.body).toMatchObject({ currency: 'JOD', series: expect.any(Array) });

@@ -103,7 +103,6 @@
  "all requests": "كل الطلبات",
  "close": "إغلاق",
  "economy, suv…": "اقتصادية، دفع رباعي…",
- "paid ·": "مدفوع ·",
  "remove": "إزالة",
  "…or GeoJSON Polygon (city boundary)": "…أو مضلع GeoJSON (حدود المدينة)",
  "Orders by status (all time)": "الطلبات حسب الحالة (كل الفترات)",
@@ -428,5 +427,11 @@
  "Email not verified": "البريد غير موثّق",
  "ID and licence approved": "الهوية والرخصة معتمدة",
  "ID and licence under review": "الهوية والرخصة قيد المراجعة",
- "ID and licence missing": "الهوية والرخصة غير مضافة"
+ "ID and licence missing": "الهوية والرخصة غير مضافة",
+ "{{n}} days booked": "{{n}} يوم محجوز",
+ "Accepted bookings": "الحجوزات المقبولة",
+ "accepted ·": "مقبول ·",
+ "Ask the customer for a refundable deposit (optional)": "طلب تأمين مسترد من العميل (اختياري)",
+ "Total to pay the store": "المبلغ الكامل للدفع للمعرض",
+ "Total to collect from the customer": "المبلغ الكامل المطلوب من العميل"
 }

@@ -30,7 +30,7 @@ export default function OwnerStats() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon="💰" label="Net revenue" value={money(t.net)} trend={d.previous.netChange} sub={d.previous.net != null ? tr('{{n}} previous period', { n: money(d.previous.net) }) : undefined} />
-        <Kpi icon="📋" label="Paid bookings" value={t.bookings} sub={tr('{{n}} previous period', { n: d.previous.bookings })} />
+        <Kpi icon="📋" label="Accepted bookings" value={t.bookings} sub={tr('{{n}} previous period', { n: d.previous.bookings })} />
         <Kpi icon="🧮" label="Avg booking value" value={money(t.avgBookingValue)} sub={tr('{{n}} days avg rental', { n: t.avgRentalDays.toFixed(1) })} />
         <Kpi icon="⭐" label="Rating" value={d.rating.count ? `${Number(d.rating.average).toFixed(1)} / 5` : '—'} sub={tr('{{n}} reviews', { n: d.rating.count })} />
         <Kpi icon="📨" label="Booking requests" value={t.requests} />
@@ -56,9 +56,9 @@ export default function OwnerStats() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Section title={tr('Bookings per day')} action={<span className="flex items-center gap-3 text-[11px] text-zinc-500"><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-brand-600" />{tr('paid ·').replace(/[·\s]+$/, '')}</span><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-cyan-500" />{tr('all requests')}</span></span>}>
+        <Section title={tr('Bookings per day')} action={<span className="flex items-center gap-3 text-[11px] text-zinc-500"><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-brand-600" />{tr('accepted ·').replace(/[·\s]+$/, '')}</span><span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-cyan-500" />{tr('all requests')}</span></span>}>
           <div dir="ltr" className="h-52"><ResponsiveContainer><BarChart data={d.series} margin={{ left: -24, right: 4, top: 4 }}><CartesianGrid {...gridProps} /><XAxis dataKey="date" tickFormatter={(s) => s.slice(5)} minTickGap={28} {...axisProps} /><YAxis allowDecimals={false} {...axisProps} />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: '#a1a1aa22' }} /><RBar name={tr('paid ·').replace(/[·\s]+$/, '')} dataKey="bookings" fill="#2563eb" radius={[4, 4, 0, 0]} animationDuration={600} /><RBar name={tr('all requests')} dataKey="requests" fill="#06b6d4" radius={[4, 4, 0, 0]} animationDuration={600} /></BarChart></ResponsiveContainer></div>
+            <Tooltip content={<ChartTooltip />} cursor={{ fill: '#a1a1aa22' }} /><RBar name={tr('accepted ·').replace(/[·\s]+$/, '')} dataKey="bookings" fill="#2563eb" radius={[4, 4, 0, 0]} animationDuration={600} /><RBar name={tr('all requests')} dataKey="requests" fill="#06b6d4" radius={[4, 4, 0, 0]} animationDuration={600} /></BarChart></ResponsiveContainer></div>
         </Section>
         <Section title={tr('Top cars by revenue')}>
           {!d.topCars.length ? <Empty title={tr('No data yet')} /> : (

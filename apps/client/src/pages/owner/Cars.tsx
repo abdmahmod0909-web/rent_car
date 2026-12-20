@@ -11,7 +11,7 @@ import { tr } from '../../lib/tr';
 import { Plus } from 'lucide-react';
 import CarCard from '../../components/CarCard';
 
-const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()), color: '', plateNumber: '', transmission: 'AUTOMATIC', fuelType: 'PETROL', seats: '5', category: '', mileagePolicy: '', insuranceInfo: '', depositAmount: '', features: '', perDay: '', perWeek: '', perMonth: '', deliveryAllowed: true, status: 'AVAILABLE', allowedAreaIds: [] as string[], discountIds: [] as string[] };
+const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()), color: '', plateNumber: '', transmission: 'AUTOMATIC', fuelType: 'PETROL', seats: '5', category: '', mileagePolicy: '', insuranceInfo: '', hasDeposit: false, depositAmount: '', features: '', perDay: '', perWeek: '', perMonth: '', deliveryAllowed: true, status: 'AVAILABLE', allowedAreaIds: [] as string[], discountIds: [] as string[] };
 
 export default function Cars() {
   const { t } = useTranslation();
@@ -50,7 +50,7 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
   const isNew = !car.id;
   const [f, setF] = useState<any>(isNew ? blankCar : {
     ...blankCar, ...car, year: String(car.year), seats: String(car.seats), category: car.category ?? '', mileagePolicy: car.mileagePolicy ?? '', insuranceInfo: car.insuranceInfo ?? '',
-    depositAmount: car.depositAmount ?? '', features: (car.features ?? []).join(', '), perDay: car.pricing?.pricePerDay ?? '', perWeek: car.pricing?.pricePerWeek ?? '', perMonth: car.pricing?.pricePerMonth ?? '',
+    hasDeposit: Number(car.depositAmount) > 0, depositAmount: Number(car.depositAmount) > 0 ? car.depositAmount : '', features: (car.features ?? []).join(', '), perDay: car.pricing?.pricePerDay ?? '', perWeek: car.pricing?.pricePerWeek ?? '', perMonth: car.pricing?.pricePerMonth ?? '',
     allowedAreaIds: car.allowedAreaIds ?? [], discountIds: (car.discounts ?? []).map((d: any) => d.id),
   });
   const [files, setFiles] = useState<File[]>([]);
@@ -66,7 +66,7 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
     mutationFn: async () => {
       const body = {
         brand: f.brand, model: f.model, year: Number(f.year), color: f.color, plateNumber: f.plateNumber, transmission: f.transmission, fuelType: f.fuelType, seats: Number(f.seats),
-        category: f.category || undefined, mileagePolicy: f.mileagePolicy || undefined, insuranceInfo: f.insuranceInfo || undefined, depositAmount: num(String(f.depositAmount)),
+        category: f.category || undefined, mileagePolicy: f.mileagePolicy || undefined, insuranceInfo: f.insuranceInfo || undefined, depositAmount: f.hasDeposit ? Number(f.depositAmount) : null,
         features: String(f.features).split(',').map((s) => s.trim()).filter(Boolean), deliveryAllowed: f.deliveryAllowed, status: f.status, allowedAreaIds: f.allowedAreaIds,
         pricing: { perDay: Number(f.perDay), perWeek: num(String(f.perWeek)), perMonth: num(String(f.perMonth)) },
       };
@@ -97,7 +97,10 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
         <Field label={`${t('common.price')} / ${t('common.day')}`}><input className="input" type="number" step="0.001" value={f.perDay} onChange={set('perDay')} required /></Field>
         <Field label={`${t('common.price')} / ${t('common.week')}`}><input className="input" type="number" step="0.001" value={f.perWeek} onChange={set('perWeek')} /></Field>
         <Field label={`${t('common.price')} / ${t('common.month')}`}><input className="input" type="number" step="0.001" value={f.perMonth} onChange={set('perMonth')} /></Field>
-        <Field label={t('common.deposit')}><input className="input" type="number" step="0.001" value={f.depositAmount} onChange={set('depositAmount')} /></Field>
+        <div className="col-span-2 space-y-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+          <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={f.hasDeposit} onChange={set('hasDeposit')} />{tr('Ask the customer for a refundable deposit (optional)')}</label>
+          {f.hasDeposit && <Field label={`${t('common.deposit')} (${tr('JOD')})`}><input className="input" type="number" min={0.001} step="0.001" value={f.depositAmount} onChange={set('depositAmount')} required /></Field>}
+        </div>
         <div className="col-span-2"><Field label={t('car.features')}><input className="input" value={f.features} onChange={set('features')} placeholder={tr("A/C, Bluetooth")} /></Field></div>
         <div className="col-span-2"><Field label={t('car.mileage')}><input className="input" value={f.mileagePolicy} onChange={set('mileagePolicy')} /></Field></div>
         <div className="col-span-2"><Field label={t('car.insurance')}><input className="input" value={f.insuranceInfo} onChange={set('insuranceInfo')} /></Field></div>

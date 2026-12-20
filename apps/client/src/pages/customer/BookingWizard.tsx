@@ -176,7 +176,10 @@ export default function BookingWizard() {
             {q.deliveryFee > 0 && <Row l={t('common.delivery')} v={fils(q.deliveryFee)} />}
             {q.taxAmount > 0 && <Row l={<>{t('common.tax')} <bdi>{q.taxPercent}%</bdi></>} v={fils(q.taxAmount)} />}
             <Row l={t('common.total')} v={fils(q.total)} className="border-t border-zinc-100 pt-2 text-base font-bold dark:border-zinc-800" />
-            <Row l={t('common.deposit')} v={fils(q.deposit)} className="text-zinc-500" />
+            {q.deposit > 0 && <>
+              <Row l={t('common.deposit')} v={fils(q.deposit)} className="text-zinc-500" />
+              <Row l={tr('Total to pay the store')} v={fils(q.total + q.deposit)} className="border-t border-zinc-100 pt-2 font-bold dark:border-zinc-800" />
+            </>}
           </div>}
           {!ready && step === 'setup' && <p className="border-t border-zinc-100 pt-3 text-sm text-zinc-500 dark:border-zinc-800">{tr('Choose your dates to see the price.')}</p>}
           {!!quote.error && <ErrorBox error={quote.error} />}
