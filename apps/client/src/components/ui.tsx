@@ -26,8 +26,11 @@ export function PageHeader({ title, description, actions }: { title: ReactNode; 
     </div>
   );
 }
+/** Scrolls itself into view: in long forms the message is far from the save button. */
 export function ErrorBox({ error }: { error: unknown }) {
-  return <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><span>{errMsg(error)}</span></div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { ref.current?.scrollIntoView({ block: 'nearest' }); }, [error]);
+  return <div ref={ref} role="alert" className="scroll-mt-24 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><span className="whitespace-pre-line">{errMsg(error)}</span></div>;
 }
 export function Empty({ title, hint, action }: { title?: ReactNode; hint?: ReactNode; action?: ReactNode } = {}) {
   const { t } = useTranslation();

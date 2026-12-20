@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { tr } from '../lib/tr';
+import { cleanPhone } from '../lib/validation';
 import { api } from '../lib/api';
 import { useAuth } from '../store/auth';
 import { useUi } from '../store/ui';
@@ -27,7 +28,7 @@ export default function Register() {
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null);
     try {
-      const body = { fullName: f.fullName, password: f.password, role: owner ? 'RENTAL_OWNER' : 'CUSTOMER', locale: lang, ...(f.email && { email: f.email }), ...(f.phone && { phone: f.phone }) };
+      const body = { fullName: f.fullName, password: f.password, role: owner ? 'RENTAL_OWNER' : 'CUSTOMER', locale: lang, ...(f.email && { email: f.email }), ...(f.phone && { phone: cleanPhone(f.phone) }) };
       const r = await api.post('/auth/register', body); setSession(r.data); nav('/', { replace: true });
     } catch (x) { setErr(x); } finally { setBusy(false); }
   };

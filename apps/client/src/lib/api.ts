@@ -1,4 +1,5 @@
 import { tr } from './tr';
+import { validationText } from './validation';
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useAuth } from '../store/auth';
 
@@ -46,6 +47,7 @@ api.interceptors.response.use(
 export function errMsg(e: unknown): string {
   const d = (e as AxiosError<any>)?.response?.data;
   const m = d?.message;
+  if (Array.isArray(d?.errors) && d.errors.length) return validationText(d.errors);
   if (Array.isArray(m)) return m.join(', ');
   return (typeof m === 'string' && tr(m)) || (e as Error)?.message || 'Something went wrong';
 }

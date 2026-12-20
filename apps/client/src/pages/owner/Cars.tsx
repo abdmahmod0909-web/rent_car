@@ -7,10 +7,13 @@ import { api } from '../../lib/api';
 import { fmtDate } from '../../lib/date';
 import { ArrowForward } from '../../components/Icon';
 import { Empty, ErrorBox, Field, Modal, RowMenu, Spinner, StatusBadge, Table } from '../../components/ui';
-import { tr } from '../../lib/tr';
+import { tr, trEnum } from '../../lib/tr';
 import { Plus } from 'lucide-react';
 import CarCard from '../../components/CarCard';
 
+/** RENTED is set by the booking, never by hand. */
+const EDITABLE_STATUS = ['AVAILABLE', 'MAINTENANCE'];
+const APPLIES: Record<string, () => string> = { ALL: () => tr('All durations'), DAY: () => tr('Daily price'), WEEK: () => tr('Weekly price'), MONTH: () => tr('Monthly price') };
 const blankCar = { brand: '', model: '', year: String(new Date().getFullYear()), color: '', plateNumber: '', transmission: 'AUTOMATIC', fuelType: 'PETROL', seats: '5', category: '', mileagePolicy: '', insuranceInfo: '', hasDeposit: false, depositAmount: '', features: '', perDay: '', perWeek: '', perMonth: '', deliveryAllowed: true, status: 'AVAILABLE', allowedAreaIds: [] as string[], discountIds: [] as string[] };
 
 export default function Cars() {
@@ -67,7 +70,7 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
       const body = {
         brand: f.brand, model: f.model, year: Number(f.year), color: f.color, plateNumber: f.plateNumber, transmission: f.transmission, fuelType: f.fuelType, seats: Number(f.seats),
         category: f.category || undefined, mileagePolicy: f.mileagePolicy || undefined, insuranceInfo: f.insuranceInfo || undefined, depositAmount: f.hasDeposit ? Number(f.depositAmount) : null,
-        features: String(f.features).split(',').map((s) => s.trim()).filter(Boolean), deliveryAllowed: f.deliveryAllowed, status: f.status, allowedAreaIds: f.allowedAreaIds,
+        features: String(f.features).split(',').map((s) => s.trim()).filter(Boolean), deliveryAllowed: f.deliveryAllowed, ...(EDITABLE_STATUS.includes(f.status) && { status: f.status }), allowedAreaIds: f.allowedAreaIds,
         pricing: { perDay: Number(f.perDay), perWeek: num(String(f.perWeek)), perMonth: num(String(f.perMonth)) },
       };
       const r = isNew ? await api.post('/cars/mine', body) : await api.patch(`/cars/mine/${car.id}`, body);
@@ -90,10 +93,10 @@ function CarForm({ car, onClose }: { car: any; onClose: () => void }) {
         <Field label={tr("Color")}><input className="input" value={f.color} onChange={set('color')} required /></Field>
         <Field label={tr("Plate")}><input className="input" value={f.plateNumber} onChange={set('plateNumber')} required /></Field>
         <Field label={tr("Category")}><input className="input" value={f.category} onChange={set('category')} placeholder={tr("economy, suv…")} /></Field>
-        <Field label={t('browse.transmission')}><select className="input" value={f.transmission} onChange={set('transmission')}><option>{tr("AUTOMATIC")}</option><option>{tr("MANUAL")}</option></select></Field>
-        <Field label={t('browse.fuel')}><select className="input" value={f.fuelType} onChange={set('fuelType')}>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x}>{x}</option>)}</select></Field>
+        <Field label={t('browse.transmission')}><select className="input" value={f.transmission} onChange={set('transmission')}>{['AUTOMATIC', 'MANUAL'].map((x) => <option key={x} value={x}>{trEnum(x)}</option>)}</select></Field>
+        <Field label={t('browse.fuel')}><select className="input" value={f.fuelType} onChange={set('fuelType')}>{['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'].map((x) => <option key={x} value={x}>{trEnum(x)}</option>)}</select></Field>
         <Field label={t('browse.seats')}><input className="input" type="number" value={f.seats} onChange={set('seats')} /></Field>
-        <Field label={t('common.status')}><select className="input" value={f.status} onChange={set('status')}><option>{tr("AVAILABLE")}</option><option>{tr("MAINTENANCE")}</option></select></Field>
+        <Field label={t('common.status')}><select className="input" value={f.status} disabled={!EDITABLE_STATUS.includes(f.status)} onChange={set('status')}>{[...EDITABLE_STATUS, ...(EDITABLE_STATUS.includes(f.status) ? [] : [f.status])].map((x) => <option key={x} value={x}>{trEnum(x)}</option>)}</select></Field>
         <Field label={`${t('common.price')} / ${t('common.day')}`}><input className="input" type="number" step="0.001" value={f.perDay} onChange={set('perDay')} required /></Field>
         <Field label={`${t('common.price')} / ${t('common.week')}`}><input className="input" type="number" step="0.001" value={f.perWeek} onChange={set('perWeek')} /></Field>
         <Field label={`${t('common.price')} / ${t('common.month')}`}><input className="input" type="number" step="0.001" value={f.perMonth} onChange={set('perMonth')} /></Field>
@@ -151,7 +154,7 @@ function DiscountModal({ open, onClose, onCreated, discount }: { open: boolean; 
         <Field label={t('common.from')}><input className="input" type="date" value={f.startsAt} onChange={set('startsAt')} /></Field>
         <Field label={t('common.to')}><input className="input" type="date" value={f.endsAt} onChange={set('endsAt')} /></Field>
         <Field label={tr("Min days")}><input className="input" type="number" min={1} value={f.minDays} onChange={set('minDays')} /></Field>
-        <Field label={tr("Applies to")}><select className="input" value={f.appliesTo} onChange={set('appliesTo')}>{['ALL', 'DAY', 'WEEK', 'MONTH'].map((x) => <option key={x}>{x}</option>)}</select></Field>
+        <Field label={tr("Applies to")}><select className="input" value={f.appliesTo} onChange={set('appliesTo')}>{['ALL', 'DAY', 'WEEK', 'MONTH'].map((x) => <option key={x} value={x}>{APPLIES[x]!()}</option>)}</select></Field>
         <div className="col-span-2"><Field label={t('car.promo')}><input className="input" value={f.promoCode} onChange={set('promoCode')} /></Field></div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.stackable} onChange={set('stackable')} />{tr("Stackable")}</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={set('active')} />{tr("Active")}</label>

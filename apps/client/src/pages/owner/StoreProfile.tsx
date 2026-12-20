@@ -9,6 +9,7 @@ import { api } from '../../lib/api';
 import { ErrorBox, Field, FieldError, FormSection, MapView, Notice, Skeleton, StatusBadge } from '../../components/ui';
 import { currentPosition } from '../../lib/platform';
 import { tr, trEnum } from '../../lib/tr';
+import { cleanPhone, latinDigits } from '../../lib/validation';
 
 const blank = { name: '', description: '', phone: '', city: '', address: '', lat: '', lng: '', commercialRegNumber: '', taxEnabled: false, taxPercent: '0', allowCashOnPickup: false, contractSource: 'PLATFORM_DEFAULT', contractTemplateHtml: '' };
 
@@ -29,7 +30,7 @@ export default function StoreProfile() {
     if (s.delivery) setDl({ enabled: s.delivery.enabled, feeType: s.delivery.feeType, fixedFee: s.delivery.fixedFee ?? '', perKmFee: s.delivery.perKmFee ?? '', maxRadiusKm: s.delivery.maxRadiusKm ?? '' });
   }, [q.data]);
   const body = () => ({
-    name: f.name, description: f.description || undefined, phone: f.phone, city: f.city, address: f.address, lat: Number(f.lat), lng: Number(f.lng),
+    name: f.name, description: f.description || undefined, phone: cleanPhone(f.phone), city: f.city, address: f.address, lat: Number(f.lat), lng: Number(f.lng),
     commercialRegNumber: f.commercialRegNumber, taxEnabled: f.taxEnabled, taxPercent: Number(f.taxPercent), allowCashOnPickup: f.allowCashOnPickup,
     contractSource: f.contractSource, ...(f.contractSource === 'STORE_TEMPLATE' && { contractTemplateHtml: f.contractTemplateHtml }),
   });
@@ -78,8 +79,8 @@ export default function StoreProfile() {
             <Field label={t('common.phone')}><input className="input rtl:text-right" dir="ltr" type="tel" value={f.phone} onChange={set('phone')} required placeholder="+9626…" /></Field>
             <Field label={t('common.city')}><input className="input" value={f.city} onChange={set('city')} required /></Field>
             <div className="sm:col-span-2"><Field label={tr('Address')}><input className="input" value={f.address} onChange={set('address')} required /></Field></div>
-            <div><Field label={tr('Latitude')}><input className="input" inputMode="decimal" value={f.lat} onChange={set('lat')} required aria-invalid={!!latErr} /></Field><FieldError>{latErr}</FieldError></div>
-            <div><Field label={tr('Longitude')}><input className="input" inputMode="decimal" value={f.lng} onChange={set('lng')} required aria-invalid={!!lngErr} /></Field><FieldError>{lngErr}</FieldError></div>
+            <div><Field label={tr('Latitude')}><input className="input" inputMode="decimal" value={f.lat} onChange={(e) => put({ lat: latinDigits(e.target.value) })} required aria-invalid={!!latErr} /></Field><FieldError>{latErr}</FieldError></div>
+            <div><Field label={tr('Longitude')}><input className="input" inputMode="decimal" value={f.lng} onChange={(e) => put({ lng: latinDigits(e.target.value) })} required aria-invalid={!!lngErr} /></Field><FieldError>{lngErr}</FieldError></div>
             <div className="space-y-3 sm:col-span-2">
               <button type="button" className="btn-ghost" onClick={here}><LocateFixed className="h-4 w-4" />{tr('Use my current location')}</button>
               {pinned && <MapView key={`${f.lat},${f.lng}`} height={200} points={[{ id: 's', lat: Number(f.lat), lng: Number(f.lng), label: f.name }]} />}

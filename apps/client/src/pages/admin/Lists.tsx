@@ -138,7 +138,7 @@ export default function Lists() {
         <div className="space-y-3">
           <p className="text-sm">{dispute?.reason}</p>
           <Field label={tr("Resolution")}><textarea className="input" rows={3} value={res.resolution} onChange={(e) => setRes({ ...res, resolution: e.target.value })} /></Field>
-          <Field label={tr("Outcome")}><select className="input" value={res.outcome} onChange={(e) => setRes({ ...res, outcome: e.target.value })}><option>{tr("COMPLETED")}</option><option>{tr("CANCELLED")}</option></select></Field>
+          <Field label={tr("Outcome")}><select className="input" value={res.outcome} onChange={(e) => setRes({ ...res, outcome: e.target.value })}>{['COMPLETED', 'CANCELLED'].map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select></Field>
           <Field label={`${t('common.deposit')} deduction`}><input className="input" type="number" step="0.001" value={res.depositDeduction} onChange={(e) => setRes({ ...res, depositDeduction: e.target.value })} /></Field>
           <Field label={`${t('admin.refund')} (JOD)`}><input className="input" type="number" step="0.001" value={res.refundAmount} onChange={(e) => setRes({ ...res, refundAmount: e.target.value })} /></Field>
           <button className="btn-primary w-full" disabled={res.resolution.length < 5} onClick={() => resolve.mutate()}>{t('common.confirm')}</button>

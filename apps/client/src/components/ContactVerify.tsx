@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { tr } from '../lib/tr';
+import { cleanPhone } from '../lib/validation';
 import { ErrorBox, Field, Notice } from './ui';
 
 export interface Contact { phone?: string | null; email?: string | null; emailVerified?: boolean; phoneVerified?: boolean }
@@ -17,7 +18,7 @@ export default function ContactVerify({ user, onChange }: { user: Contact; onCha
   const [sentTo, setSentTo] = useState('');
   const [code, setCode] = useState('');
   const verified = user.emailVerified || user.phoneVerified;
-  const savePhone = useMutation({ mutationFn: () => api.patch('/users/me', { phone: phone.replace(/[\s-]/g, '') }), onSuccess: onChange });
+  const savePhone = useMutation({ mutationFn: () => api.patch('/users/me', { phone: cleanPhone(phone) }), onSuccess: onChange });
   const request = useMutation({
     mutationFn: async () => {
       const to = email.trim().toLowerCase();
@@ -35,7 +36,7 @@ export default function ContactVerify({ user, onChange }: { user: Contact; onCha
       {user.phone ? <Notice><bdi>{user.phone}</bdi></Notice> : (
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1"><Field label={t('common.phone')}><input className="input" dir="ltr" type="tel" inputMode="tel" autoComplete="tel" placeholder="+9627XXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field></div>
-          <button type="button" className="btn-primary" disabled={phone.replace(/\D/g, '').length < 8 || savePhone.isPending} onClick={() => savePhone.mutate()}>{t('common.save')}</button>
+          <button type="button" className="btn-primary" disabled={cleanPhone(phone).length < 8 || savePhone.isPending} onClick={() => savePhone.mutate()}>{t('common.save')}</button>
         </div>
       )}
       {verified ? <Notice><bdi>{user.emailVerified ? user.email : user.phone}</bdi> · {tr('Verified')}</Notice> : <>
